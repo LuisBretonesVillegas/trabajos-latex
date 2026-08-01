@@ -1,0 +1,37 @@
+# Salida de compilación
+build/
+*.pdf
+!figuras/*.pdf
+
+# Auxiliares LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ilg
+*.ind
+*.xdv
+
+# TikZ externalize
+*.auxlock
+*.dpth
+*.md5
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

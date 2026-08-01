@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage{microtype}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{
+  locale = DE,                    % coma decimal, punto de millares
+  per-mode = symbol,
+  separate-uncertainty = true
+}
+\DeclareSIUnit{\Wp}{Wp}           % vatio pico
+
+% ---- Tablas y figuras ----
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+
+% ---- Código fuente ----
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{blue!70!black}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  numbersep        = 8pt,
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b,
+  extendedchars    = true,
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+                     {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1
+                     {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+}
+
+% ---- Gráficos vectoriales ----
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric}
+
+% ---- Página ----
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- Bibliografía (descomenta las dos líneas cuando la necesites) ----
+% \usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+% \addbibresource{referencias.bib}
+
+% ---- Enlaces y referencias cruzadas (hyperref antes que cleveref) ----
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+% ---- Metadatos ----
+\newcommand{\asignatura}{Nombre de la asignatura}
+\newcommand{\practica}{Práctica 1: título}
+
+\title{\practica}
+\author{Luis Bretones Villegas \\ \small \asignatura{} --- Grado en Ingeniería Informática, UAL}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introducción}
+\label{sec:introduccion}
+
+Texto de ejemplo. Unidades siempre con \texttt{siunitx}: \qty{10}{\kilo\watt},
+\qty{605}{\Wp}, \qty{400}{\volt}. Números sueltos con \num{12100}.
+
+% \input{secciones/01-analisis}
+
+\section{Ejemplo de tabla}
+\label{sec:tabla}
+
+\begin{table}[H]
+  \centering
+  \caption{Tabla de ejemplo con columnas numéricas alineadas.}
+  \label{tab:ejemplo}
+  \begin{tabular}{lS[table-format=5.1]l}
+    \toprule
+    Parámetro & {Valor} & Unidad \\
+    \midrule
+    Potencia pico     & 12100 & \unit{\Wp}        \\
+    Potencia nominal  &  10.0 & \unit{\kilo\watt} \\
+    Número de módulos &    20 & --                \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Como se ve en la \cref{tab:ejemplo}, la relación es de 1{,}21.
+
+\section{Ejemplo de código}
+\label{sec:codigo}
+
+\begin{lstlisting}[language=Java,caption={Método de ejemplo.},label=lst:ejemplo]
+public static int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+\end{lstlisting}
+
+También se puede incluir un fichero entero:
+% \lstinputlisting[language=Java,caption={Clase principal.}]{codigo/Main.java}
+
+\section{Ejemplo de ecuación}
+\label{sec:ecuacion}
+
+\begin{equation}
+  \Delta U = \frac{2 \cdot L \cdot I}{\sigma \cdot S}
+  \label{eq:ejemplo}
+\end{equation}
+
+La \cref{eq:ejemplo} relaciona la caída de tensión con la longitud del conductor.
+
+% \printbibliography
+
+\end{document}
