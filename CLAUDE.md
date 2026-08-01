@@ -59,6 +59,62 @@ Ignora los `Underfull \vbox` y los overfull pequeños salvo que se pidan.
 - Figuras: en `figuras/`, vectoriales (PDF/SVG) cuando sea posible.
 - Secciones largas: fichero propio en `secciones/`, incluido con `\input`.
 - Codificación de todos los `.tex`: **UTF-8 sin BOM**.
+## Criterios de evaluación del profesor — NO NEGOCIABLE
+
+Algunas prácticas llevan criterios de evaluación o requisitos de formato
+impuestos por el profesor (en el enunciado, en una rúbrica, o en un archivo
+que dejo en el proyecto).
+
+### Detección obligatoria al empezar
+
+Antes de escribir o modificar cualquier práctica:
+
+1. Busca en la raíz del proyecto un archivo `CRITERIOS.md` (o `criterios.md`,
+   `rubrica.md`, `RUBRICA.md`). Si existe, léelo ENTERO antes de tocar nada.
+2. Si te paso un PDF o texto de enunciado, extrae de él todo requisito de
+   formato o evaluación: apartados obligatorios, orden de secciones, límites
+   de páginas, elementos exigidos (portada, índice, capturas, tablas de
+   verdad, código comentado, bibliografía, reflexión personal...), formato
+   de entrega y cualquier criterio con el que se puntúe.
+3. Si extraes criterios de un enunciado y no existe `CRITERIOS.md`, créalo tú
+   con la lista de requisitos como checklist, y dime que lo has creado.
+4. Si NO hay criterios por ningún lado, dímelo explícitamente y aplica solo
+   las convenciones generales de este documento.
+
+### Cumplimiento
+
+- Los criterios del profesor tienen PRIORIDAD ABSOLUTA sobre las convenciones
+  de este CLAUDE.md y sobre cualquier preferencia de estilo. Si un criterio
+  contradice una convención mía, gana el criterio, y me avisas del conflicto.
+- Los criterios NO son orientativos. Cada requisito se cumple o el trabajo
+  está mal. No hay interpretación laxa: "se recomienda incluir X" en un
+  enunciado de práctica se trata como obligatorio.
+- Si un criterio es ambiguo (p. ej. "extensión razonable"), NO decidas tú:
+  pregúntame antes de asumir una interpretación.
+
+### Verificación obligatoria antes de dar nada por terminado
+
+Al acabar cualquier tarea sobre una práctica con criterios:
+
+1. Repasa `CRITERIOS.md` punto por punto contra el documento actual.
+2. Genera una checklist de verificación con este formato:
+   - [x] Criterio cumplido — dónde (sección/página)
+   - [ ] Criterio NO cumplido — qué falta
+3. Si algún criterio no se cumple, CORRÍGELO ANTES de reportar. No me
+   entregues el resumen con criterios pendientes salvo que corregirlo
+   requiera información que solo yo tengo (p. ej. capturas del simulador,
+   número de grupo, decisiones de diseño). En ese caso, dime exactamente
+   qué necesitas de mí y deja el hueco marcado con un comando visible:
+   \todo{FALTA: descripción} (define \newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+   en el preámbulo si no existe).
+4. La checklist final se incluye SIEMPRE en tu último mensaje. Sin checklist,
+   la tarea no está terminada.
+
+### Regla de compilación final
+
+Un documento que cumple todos los criterios pero no compila, o compila con
+referencias rotas (??), NO está terminado. La verificación incluye una
+compilación limpia final.
 
 ## Reglas
 

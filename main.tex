@@ -114,6 +114,33 @@ Texto de ejemplo. Unidades siempre con \texttt{siunitx}: \qty{10}{\kilo\watt},
 
 Como se ve en la \cref{tab:ejemplo}, la relación es de 1{,}21.
 
+\section{Análisis de resultados}
+\label{sec:analisis}
+
+Los datos recogidos en la \cref{tab:ejemplo} describen un generador fotovoltaico de
+\qty{12100}{\Wp} formado por \num{20} módulos, lo que supone \qty{605}{\Wp} por módulo,
+conectado a un inversor de potencia nominal \qty{10}{\kilo\watt}. La potencia pico del
+campo generador es, por tanto, superior a la que el inversor puede entregar en el lado
+de alterna: existe un sobredimensionado deliberado de la parte de continua frente a la
+de alterna.
+
+Este sobredimensionado se cuantifica mediante la relación DC/AC, definida como el
+cociente entre la potencia pico del generador, $P_{\mathrm{DC}}$, y la potencia nominal
+del inversor, $P_{\mathrm{AC}}$:
+
+\begin{equation}
+  R_{\mathrm{DC/AC}} = \frac{P_{\mathrm{DC}}}{P_{\mathrm{AC}}}
+  = \frac{\qty{12100}{\Wp}}{\qty{10}{\kilo\watt}}
+  = \num{1.21}
+  \label{eq:relacion-dc-ac}
+\end{equation}
+
+El valor obtenido en la \cref{eq:relacion-dc-ac} se sitúa dentro del margen habitual de
+diseño (\numrange{1.1}{1.3}): aprovecha que el generador solo alcanza su potencia pico
+durante unas pocas horas al año, de modo que el inversor trabaja más tiempo cerca de su
+punto de máximo rendimiento. El recorte de potencia en los picos de irradiancia es
+marginal frente a la energía adicional captada el resto del tiempo.
+
 \section{Ejemplo de código}
 \label{sec:codigo}
 

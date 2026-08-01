@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(latexmk:*)",
+      "Bash(pdflatex:*)",
+      "Bash(lualatex:*)",
+      "Bash(biber:*)",
+      "Bash(bibtex:*)",
+      "Bash(makeindex:*)",
+      "Bash(texify:*)",
+      "Bash(miktex:*)",
+      "Bash(kpsewhich:*)",
+      "Bash(dir:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(pwd)",
+      "Bash(Get-ChildItem:*)",
+      "Bash(Get-Content:*)",
+      "Bash(Test-Path:*)",
+      "Bash(mkdir:*)",
+      "Bash(New-Item:*)",
+      "Bash(Copy-Item:*)",
+      "Bash(copy:*)",
+      "Bash(Move-Item:*)",
+      "Bash(move:*)",
+      "Bash(Rename-Item:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git branch:*)",
+      "Bash(git show:*)",
+      "Bash(python:*)"
+    ],
+    "deny": [
+      "Bash(Remove-Item:*)",
+      "Bash(del:*)",
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Read(**/.env)"
+    ]
+  }
+}
