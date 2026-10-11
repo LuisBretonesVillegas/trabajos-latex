@@ -1,0 +1,748 @@
+% Hermagas SL — Preguntas, árboles, funcionalidades y contenidos
+% Tecnologías Web · Subproblema 4 · Grupo 12
+% Compilar con pdflatex (dos pasadas para el índice y las tablas largas).
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\usepackage[edges]{forest}
+
+% Estilo común de los árboles de contenidos
+\forestset{
+  arbol/.style={
+    for tree={
+      grow'=0,
+      draw,
+      rounded corners=3pt,
+      font=\small,
+      inner xsep=5pt,
+      inner ysep=3pt,
+      l sep=9mm,
+      s sep=1.6mm,
+      child anchor=west,
+      parent anchor=east,
+      anchor=west,
+      edge={line width=0.5pt},
+    },
+    forked edges,
+    where level=0{
+      font=\small\bfseries,
+      fill=ualazul!12,
+      draw=ualazul,
+      line width=0.9pt,
+      text width=2.7cm, align=left,
+    }{},
+    where level=1{font=\small\bfseries, text width=4.0cm, align=left}{},
+    where level=2{text width=5.0cm, align=left}{},
+  },
+  fase2/.style={
+    dashed,
+    text=gray,
+    edge+={dashed},
+    for descendants={dashed, text=gray, edge+={dashed}},
+  },
+}
+
+% ---- Página ----
+\usepackage[a4paper,top=3.2cm,bottom=3cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=2cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{Subproblema 4: Hermagas SL}
+\newcommand{\subtitulo}{Preguntas al cliente, árboles de contenidos, funcionalidades y descripción de contenidos}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Octubre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section*{Alcance y convenciones}
+\addcontentsline{toc}{section}{Alcance y convenciones}
+
+Este documento cubre los pasos 1--4 de la fase de diseño UX (preguntas al cliente $\rightarrow$ árbol de contenidos $\rightarrow$ lista de funcionalidades $\rightarrow$ descripción de contenidos) a partir del listado final de 30 preguntas respondido por Hermagas.
+
+La versión 1 tiene dos tipos de usuario: \textbf{Visitante} y \textbf{Administrador}. El cliente no quiere zona privada por ahora (pregunta 18), así que el \textbf{Cliente registrado} se diseña como fase 2, una ampliación que se activaría «más adelante».
+
+La web es de captación, no de comercio electrónico. No hay pago online ni se publican precios: el objetivo es que el visitante llame, escriba por WhatsApp o pida presupuesto (preguntas 14, 16 y 27).
+
+\begin{itemize}
+  \item \textbf{Numeración cruzada.} Cada página tiene el mismo número en el árbol, en la lista de funcionalidades y en la descripción de contenidos. \O{} es la página de inicio del rol; los niveles son 1, 2\ldots{} y 1.1, 1.2\ldots
+  \item \textbf{Referencias.} Entre corchetes, la pregunta que justifica cada funcionalidad o contenido: \p{14} es la pregunta 14.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Preguntas al cliente y respuestas}
+
+Las respuestas del cliente al listado final de 30 preguntas, resumidas, cambian tres cosas: no habrá zona privada de clientes por ahora (18), habrá un único formulario de presupuesto (14) y el precio nunca se publica (9, 22). La columna «Alimenta» indica qué entregable sale de cada respuesta: Árbol (Á), Funcionalidades (F) o Contenidos (C).
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\filasazules
+\begin{longtable}{L{0.6cm} L{4.0cm} L{8.3cm} L{1.7cm}}
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Pregunta} & \textbf{Respuesta del cliente (resumen)} & \textbf{Alimenta} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Pregunta} & \textbf{Respuesta del cliente (resumen)} & \textbf{Alimenta} \\
+\midrule
+\endhead
+\midrule
+\rowcolor{white}\multicolumn{4}{r}{\footnotesize\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\bloque{Actividad y servicios}
+1 & ¿Qué producen exactamente? & Maquinaria de construcción y elevación: plataformas elevadoras, manipuladores telescópicos, grúas y algún vehículo de transporte. La mayoría es de segunda mano, revisada y reparada en su taller; algo nuevo por encargo. Quieren que se vea que lo de segunda mano llega revisado. & Á, C \\
+2 & ¿Qué servicios son los más rentables o quieren potenciar? & El negocio base es la compraventa y el alquiler. Quieren potenciar la elevación con operador y el alquiler, que dan ingresos constantes. & Á, C \\
+3 & ¿Quieren mostrar todos los servicios? & Todos, con jerarquía: primero maquinaria y alquiler; después transporte, reparación y montaje. & Á \\
+4 & ¿Qué los diferencia de la competencia? & Todo en un mismo sitio: venden o alquilan, transportan, montan y reparan. El cliente trata con una sola empresa. & C \\
+\addlinespace
+\bloque{Clientes y público objetivo}
+5 & ¿Quiénes son sus 5 clientes? & Constructoras y algún autónomo, todos habituales. Dependen demasiado de ellos. & C \\
+6 & ¿A qué clientes nuevos quieren llegar? & Constructoras, empresas de reformas y contratistas de Almería y provincias cercanas; y a quien necesite transportar maquinaria a cualquier punto del país. & C \\
+7 & ¿Solo Almería o también a nivel nacional? & Taller y alquiler, Almería. Transporte y compraventa, nacional, y quieren que se vea. & Á, C \\
+8 & ¿Cómo los encuentran hoy? & Por recomendación y contacto directo. En Google no aparecen. & C \\
+\addlinespace
+\bloque{Contenido de la web}
+9 & ¿Quieren catálogo de maquinaria? & Sí, es lo más importante: máquinas y vehículos en venta o alquiler, con foto, nombre, año y características básicas. Precio: «Consultar». & Á, F, C \\
+10 & ¿Quién lo actualiza y cada cuánto? & El personal de administración, una o dos veces al mes. Tiene que poder editarse sin saber programar. & Á, F \\
+11 & ¿Qué secciones quieren? & Inicio, Quiénes somos, Servicios, Maquinaria (venta y alquiler), Transporte y Contacto; una por servicio importante. & Á \\
+12 & ¿Tienen fotos, vídeos, logo y textos? & Fotos de máquinas y de algunos trabajos. No tienen logotipo. Los textos los redacta el grupo. & C \\
+13 & ¿Mostrar trabajos realizados o clientes? & Sí, una sección de trabajos o fotos de obra. Nombres de clientes, solo con su permiso. & Á, C \\
+\addlinespace
+\bloque{Funcionalidades}
+14 & ¿Presupuesto o alquiler desde la web? & Un formulario «Solicitar presupuesto» con la máquina o servicio y las fechas. Sin pago online. & Á, F, C \\
+15 & ¿Formulario, teléfono, WhatsApp, correo? & Todos. Teléfono y WhatsApp visibles en cada página. & F, C \\
+16 & ¿Venta online? & No. Captar el contacto y cerrar la venta ellos. & F \\
+17 & ¿Mapa y horarios? & Sí: Google Maps, horario y teléfono. Muchos clientes van a ver la máquina antes de decidir. & C \\
+18 & ¿Zona privada de clientes? & Ahora no; con cinco clientes lo gestionan directamente. Quizá más adelante. & Á \\
+\addlinespace
+\bloque{Diseño e imagen}
+19 & ¿Logotipo y colores? & No tienen. Quieren seriedad y fuerza, que se reconozca que son de maquinaria. Se inclinan por azul marino con un toque de naranja (también mencionan amarillo). & C \\
+20 & ¿Webs que les gustan? & Webs de alquiler de maquinaria claras: fotos grandes, botón de contacto visible y poco texto. & C \\
+21 & ¿Qué imagen quieren transmitir? & Seriedad, experiencia y cercanía. Profesional, no «de catálogo frío». & C \\
+22 & ¿Algo que no quieran? & Nada anticuado ni confuso, precios que luego cambien, música ni animaciones. & C \\
+\addlinespace
+\bloque{Aspectos técnicos y legales}
+23 & ¿Dominio, correo y hosting? & Sin dominio ni hosting. Sí tienen correo corporativo. & C \\
+24 & ¿Redes sociales o Google Business? & Nada activo. & C \\
+25 & ¿Quieren aparecer en Google? & Es el objetivo principal: salir al buscar «alquiler de maquinaria Almería» o «elevación con operador». & C \\
+26 & ¿Aviso legal y privacidad? & No lo tienen: la web debe incluir aviso legal, privacidad y cookies. & Á, C \\
+\addlinespace
+\bloque{Objetivos, plazos y presupuesto}
+27 & ¿Cómo medirán el éxito? & Llamadas y solicitudes de presupuesto desde la web, y clientes que digan que los encontraron en Google. & F \\
+28 & ¿Cuántos clientes nuevos esperan? & Con 2 clientes nuevos al año ya les compensa. & -- \\
+29 & ¿Persona de contacto y quién aprueba? & El diseño lo aprueba quien responde; el día a día, la persona de administración. & -- \\
+\addlinespace
+\bloque{Cierre}
+30 & ¿Algo que no hayan preguntado? & Que se vea bien en el móvil, porque los miran desde la obra, y que sea fácil de mantener. & F, C \\
+\end{longtable}
+\finfilasazules
+}
+
+% ---------------------------------------------------------------
+\section{Árboles de contenidos}
+
+Los tres árboles tienen como máximo dos niveles por debajo de la página de inicio de cada rol. La numeración es la misma que en las secciones 3 y 4; lo dibujado con líneas discontinuas es fase 2.
+
+\subsection{Visitante}
+
+\begin{figure}[H]
+\centering
+\begin{forest}
+arbol
+[\O{} Inicio
+  [1 Maquinaria
+    [1.1 Ficha de máquina]]
+  [2 Servicios
+    [2.1 Compraventa de maquinaria]
+    [2.2 Alquiler de maquinaria]
+    [2.3 Elevación con operador]
+    [2.4 Reparación y montaje]]
+  [3 Transporte]
+  [4 Trabajos realizados]
+  [5 Quiénes somos]
+  [6 Contacto]
+  [7 Solicitar presupuesto]
+  [8 Legal (pie)
+    [8.1 Aviso legal]
+    [8.2 Política de privacidad]
+    [8.3 Política de cookies]]
+]
+\end{forest}
+\caption{Árbol del Visitante: 8 secciones y 8 subpáginas. Teléfono, WhatsApp y el botón de presupuesto aparecen en todas las páginas.}
+\end{figure}
+
+El menú sigue las secciones que pidió el cliente \p{11}, añade Trabajos realizados \p{13} y ordena por la jerarquía de la pregunta 3: maquinaria y alquiler primero. Solicitar presupuesto tiene su propia página porque es la conversión que se mide \p{14, P27}.
+
+\subsection{Administrador}
+
+\begin{figure}[H]
+\centering
+\begin{forest}
+arbol
+[{\O{} Panel de\\administración}
+  [1 Maquinaria
+    [1.1 Alta de máquina]
+    [1.2 Editar o retirar máquina]]
+  [2 Trabajos realizados
+    [2.1 Alta de trabajo]
+    [2.2 Editar o retirar trabajo]]
+  [3 Solicitudes
+    [3.1 Detalle de solicitud]]
+  [4 Clientes, fase2
+    [4.1 Alta de cliente]
+    [4.2 Ficha de cliente]]
+  [5 Alquileres, fase2
+    [5.1 Detalle de alquiler]]
+]
+\end{forest}
+\caption{Árbol del Administrador. En línea discontinua, lo que solo existe en fase 2.}
+\end{figure}
+
+En la versión 1 el panel solo cubre lo que la persona de administración actualiza una o dos veces al mes \p{10}: máquinas, trabajos y solicitudes. Clientes y Alquileres solo existen para alimentar la zona privada de fase 2.
+
+\subsection{Cliente registrado (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{forest}
+arbol
+[{\O{} Panel\\de cliente}, fase2
+  [1 Mis solicitudes
+    [1.1 Detalle de solicitud]]
+  [2 Mis alquileres
+    [2.1 Detalle de alquiler]]
+  [3 Solicitar presupuesto]
+  [4 Mi cuenta
+    [4.1 Datos de empresa y contacto]
+    [4.2 Cambiar contraseña]]
+]
+\end{forest}
+\caption{Árbol del Cliente registrado, solo si Hermagas abre la zona privada (pregunta 18).}
+\end{figure}
+
+El cliente no quiere zona privada por ahora \p{18}. Este árbol queda diseñado como ampliación para cuando tenga más clientes.
+
+% ---------------------------------------------------------------
+\section{Listas de funcionalidades}
+
+Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con la pregunta que lo justifica.
+
+\subsection{Visitante}
+
+\begin{itemize}
+  \item \textbf{Todas las páginas}
+  \begin{itemize}
+    \item Llamar con un toque al teléfono de la cabecera \p{15, P30}
+    \item Abrir WhatsApp desde el botón fijo, con un mensaje inicial ya escrito \p{15}
+    \item Ir a Solicitar presupuesto desde el botón de la cabecera \p{14, P27}
+    \item Navegar con un menú adaptado al móvil \p{30}
+  \end{itemize}
+  \item \textbf{\O{} Inicio}
+  \begin{itemize}
+    \item Ir a Maquinaria y a Alquiler desde los accesos principales \p{3}
+    \item Ver las máquinas destacadas y abrir su ficha \p{9}
+    \item Acceder al resto de servicios y a Trabajos realizados \p{3, P13}
+  \end{itemize}
+  \item \textbf{1 Maquinaria}
+  \begin{itemize}
+    \item Listar las máquinas y vehículos en venta o alquiler \p{9}
+    \item Filtrar por venta o alquiler y por tipo: plataforma elevadora, manipulador telescópico, grúa, vehículo \p{1, P9}
+    \item Abrir la ficha de una máquina
+  \end{itemize}
+  \item \textbf{1.1 Ficha de máquina}
+  \begin{itemize}
+    \item Ver la galería de fotos ampliada \p{9, P20}
+    \item Pedir presupuesto de esta máquina: abre 7 con la máquina ya cargada \p{14}
+    \item Preguntar por WhatsApp por esta máquina, con su nombre en el mensaje \p{15}
+    \item Volver al listado con los filtros conservados
+  \end{itemize}
+  \item \textbf{2 Servicios}
+  \begin{itemize}
+    \item Ver todos los servicios en orden de prioridad y abrir cada uno \p{3}
+  \end{itemize}
+  \item \textbf{2.1 Compraventa de maquinaria}
+  \begin{itemize}
+    \item Ir a Maquinaria filtrada por «Venta» \p{9}
+    \item Pedir presupuesto con el servicio ya seleccionado \p{14}
+  \end{itemize}
+  \item \textbf{2.2 Alquiler de maquinaria}
+  \begin{itemize}
+    \item Ir a Maquinaria filtrada por «Alquiler» \p{9}
+    \item Pedir presupuesto con el servicio seleccionado y las fechas \p{14}
+  \end{itemize}
+  \item \textbf{2.3 Elevación con operador}
+  \begin{itemize}
+    \item Pedir presupuesto indicando con o sin operador y las fechas \p{2, P14}
+  \end{itemize}
+  \item \textbf{2.4 Reparación y montaje}
+  \begin{itemize}
+    \item Pedir presupuesto con el servicio ya seleccionado \p{14}
+    \item Ver dónde está el taller (enlace a Contacto) \p{7, P17}
+  \end{itemize}
+  \item \textbf{3 Transporte}
+  \begin{itemize}
+    \item Pedir presupuesto de transporte con origen, destino y fecha \p{6, P7, P14}
+  \end{itemize}
+  \item \textbf{4 Trabajos realizados}
+  \begin{itemize}
+    \item Ver la galería de trabajos y ampliar las fotos \p{13}
+    \item Pedir presupuesto de un servicio parecido \p{14}
+  \end{itemize}
+  \item \textbf{5 Quiénes somos}
+  \begin{itemize}
+    \item Leer la presentación de la empresa \p{4, P21}
+    \item Ir a Trabajos realizados y a Contacto \p{13, P17}
+  \end{itemize}
+  \item \textbf{6 Contacto}
+  \begin{itemize}
+    \item Llamar, escribir por WhatsApp o enviar un correo con un toque \p{15}
+    \item Abrir la ubicación en Google Maps y pedir indicaciones \p{17}
+    \item Enviar un formulario de contacto breve \p{15}
+  \end{itemize}
+  \item \textbf{7 Solicitar presupuesto}
+  \begin{itemize}
+    \item Elegir la máquina o el servicio e indicar las fechas \p{14}
+    \item Enviar la solicitud sin registrarse, con la casilla de privacidad \p{18, P26}
+    \item Ver la confirmación; la solicitud llega al correo corporativo \p{23, P27}
+  \end{itemize}
+  \item \textbf{8 Legal} (enlaces en el pie: 8.1 Aviso legal, 8.2 Privacidad, 8.3 Cookies)
+  \begin{itemize}
+    \item Leer los textos legales \p{26}
+    \item Aceptar, rechazar o configurar las cookies desde el aviso \p{26}
+  \end{itemize}
+\end{itemize}
+
+\subsection{Administrador}
+
+Toda la gestión se hace con formularios guiados, sin tocar código, porque la actualiza la persona de administración una o dos veces al mes \p{10, P30}.
+
+\begin{itemize}
+  \item \textbf{\O{} Panel de administración}
+  \begin{itemize}
+    \item Ver las solicitudes nuevas y el número de máquinas publicadas \p{10, P27}
+    \item Cerrar sesión
+  \end{itemize}
+  \item \textbf{1 Maquinaria}
+  \begin{itemize}
+    \item Listar todas las máquinas, publicadas y ocultas \p{10}
+    \item Publicar u ocultar una máquina con un clic \p{10}
+  \end{itemize}
+  \item \textbf{1.1 Alta de máquina}
+  \begin{itemize}
+    \item Rellenar la ficha y subir fotos \p{9, P10}
+    \item Guardar como borrador o publicar \p{10}
+  \end{itemize}
+  \item \textbf{1.2 Editar o retirar máquina}
+  \begin{itemize}
+    \item Modificar datos y fotos; marcar como vendida o alquilada \p{10}
+    \item Eliminar la máquina, con confirmación previa \p{10}
+  \end{itemize}
+  \item \textbf{2 Trabajos realizados}
+  \begin{itemize}
+    \item Listar los trabajos; publicar u ocultar \p{13}
+  \end{itemize}
+  \item \textbf{2.1 Alta de trabajo}
+  \begin{itemize}
+    \item Subir fotos y rellenar los datos del trabajo \p{13}
+    \item Marcar si el cliente autoriza mostrar su nombre; sin esa marca, el nombre no se publica \p{13}
+  \end{itemize}
+  \item \textbf{2.2 Editar o retirar trabajo}
+  \begin{itemize}
+    \item Modificar o eliminar un trabajo publicado \p{13}
+  \end{itemize}
+  \item \textbf{3 Solicitudes de presupuesto}
+  \begin{itemize}
+    \item Listar las solicitudes y filtrar por estado, servicio y fecha \p{27}
+    \item Ver cuántas llegan al mes y por qué vía nos conocieron \p{27}
+  \end{itemize}
+  \item \textbf{3.1 Detalle de solicitud}
+  \begin{itemize}
+    \item Cambiar el estado: Nueva $\rightarrow$ Contactada $\rightarrow$ Cerrada \p{27}
+    \item Llamar, escribir por WhatsApp o responder por correo con un toque \p{15}
+    \item Añadir notas internas
+  \end{itemize}
+  \item \textbf{Fase 2: 4 Clientes y 5 Alquileres}
+  \begin{itemize}
+    \item Dar de alta clientes y enviarles el acceso; editar o desactivar la cuenta \p{18}
+    \item Registrar los alquileres de cada cliente para que los vea en su área \p{18}
+  \end{itemize}
+\end{itemize}
+
+\subsection{Cliente registrado (fase 2)}
+
+Solo se activa si Hermagas decide abrir la zona privada \p{18}. Ve además todas las páginas del Visitante.
+
+\begin{itemize}
+  \item \textbf{\O{} Panel de cliente}
+  \begin{itemize}
+    \item Ver el resumen de solicitudes abiertas y alquileres en curso
+    \item Cerrar sesión
+  \end{itemize}
+  \item \textbf{1 Mis solicitudes}
+  \begin{itemize}
+    \item Listar sus solicitudes y su estado; abrir el detalle
+  \end{itemize}
+  \item \textbf{1.1 Detalle de solicitud}
+  \begin{itemize}
+    \item Ver los datos enviados y el estado
+  \end{itemize}
+  \item \textbf{2 Mis alquileres}
+  \begin{itemize}
+    \item Listar alquileres en curso y finalizados; abrir el detalle
+  \end{itemize}
+  \item \textbf{2.1 Detalle de alquiler}
+  \begin{itemize}
+    \item Ver máquina, fechas y ubicación de la obra
+    \item Pedir una ampliación (abre 3 con los datos cargados)
+  \end{itemize}
+  \item \textbf{3 Solicitar presupuesto}
+  \begin{itemize}
+    \item Enviar el formulario de 7 del Visitante con sus datos ya rellenados
+  \end{itemize}
+  \item \textbf{4 Mi cuenta}
+  \begin{itemize}
+    \item 4.1 Editar persona de contacto, teléfono y correo
+    \item 4.2 Cambiar la contraseña
+  \end{itemize}
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Descripción de contenidos}
+
+Cada página lista sus textos (con límite de extensión), imágenes y campos de datos; * = obligatorio. Los textos los redacta el grupo a partir de las respuestas \p{12}. En ninguna página aparece un precio: siempre «Precio: consultar» \p{9, P22}.
+
+\textbf{Comunes a todas las páginas públicas.} La cabecera lleva el logotipo (pendiente de diseñar \p{12, P19}), el menú, el teléfono y el botón «Solicitar presupuesto». Hay un botón fijo de WhatsApp \p{15}. El pie lleva dirección, horario, teléfono, correo corporativo y enlaces a 8.1--8.3. Sin música ni animaciones \p{22}; paleta azul marino con acento naranja \p{19}.
+
+\subsection{Visitante}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\filasazules
+\begin{longtable}{L{0.9cm} L{2.1cm} L{3.9cm} L{2.4cm} L{5.2cm}}
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endhead
+\midrule
+\rowcolor{white}\multicolumn{5}{r}{\footnotesize\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\O{} & Inicio & Titular (máx. 10 palabras) con la idea «todo en una sola empresa» \p{4} y la palabra clave «alquiler de maquinaria en Almería» \p{25}; subtítulo de 2 líneas con los cinco servicios; franja «Segunda mano revisada en nuestro taller» \p{1} & Foto grande de una máquina propia \p{20} & Bloques por orden de prioridad: Maquinaria y Alquiler, Elevación con operador, Transporte, Reparación y montaje \p{2, P3}; 3--6 máquinas destacadas (foto, nombre, año, Venta/Alquiler); 3 trabajos recientes \p{13} \\
+\addlinespace
+1 & Maquinaria & 1 línea: la maquinaria se revisa en el taller antes de venderla o alquilarla \p{1} & Foto principal por máquina & Filtros: Venta/Alquiler y tipo. Tarjeta: nombre, tipo, año, etiqueta Venta/Alquiler, etiqueta Nueva o Revisada, «Precio: consultar» \p{9} \\
+\addlinespace
+1.1 & Ficha de máquina & Descripción (máx. 5 líneas) & Galería de hasta 8 fotos & Nombre*, tipo, marca, modelo, año, estado (nueva o segunda mano revisada), modalidad (venta, alquiler o ambas), características básicas (3--5 datos técnicos según el tipo), «Precio: consultar»; botones «Pedir presupuesto» y «Preguntar por WhatsApp» \p{9, P14, P15} \\
+\addlinespace
+2 & Servicios & Nombre y 2 líneas por servicio & Foto o icono por servicio & Tarjetas en el orden de la pregunta 3: Compraventa, Alquiler, Elevación con operador, Transporte (enlaza a 3), Reparación y montaje \\
+\addlinespace
+2.1--2.4 & Página de cada servicio & Título con palabra clave (p.\,ej. «Elevación con operador en Almería») \p{25}; descripción (máx. 120 palabras) y 3--4 puntos de lo que incluye; en 2.3, con y sin operador & 1--3 fotos propias del servicio o de obra \p{12} & Botón de presupuesto con el servicio seleccionado; en 2.1 y 2.2, enlace a Maquinaria filtrada; en 2.4, dirección del taller \p{7} \\
+\addlinespace
+3 & Transporte & Descripción (máx. 120 palabras): maquinaria y materiales a cualquier punto de España \p{6, P7} & 1--3 fotos de transportes & Botón de presupuesto con «Transporte» seleccionado \\
+\addlinespace
+4 & Trabajos realizados & Título y 1--2 líneas por trabajo & 1--4 fotos por trabajo \p{12, P13} & Servicio, municipio y año; nombre del cliente solo si lo autoriza \p{13} \\
+\addlinespace
+5 & Quiénes somos & Presentación (máx. 150 palabras): empresa pequeña, todo en un mismo sitio, seriedad, experiencia y cercanía \p{4, P21} & Fotos del taller, la flota o el equipo & Ámbito: taller y alquiler en Almería; transporte y compraventa en toda España \p{7} \\
+\addlinespace
+6 & Contacto & Horario & -- & Teléfono, WhatsApp, correo corporativo, dirección y mapa de Google Maps \p{17, P23}. Formulario: nombre*, teléfono o correo*, mensaje*, casilla de privacidad* \\
+\addlinespace
+7 & Solicitar presupuesto & Información básica de protección de datos \p{26}; mensaje de confirmación & -- & Nombre*, empresa, teléfono*, correo, qué necesita* (compra, alquiler, elevación con operador, elevación sin operador, transporte, reparación, montaje), máquina (precargada desde 1.1), fecha desde* y hasta, municipio de la obra; si es transporte, origen* y destino*; mensaje; «¿Cómo nos ha conocido?» (Google, recomendación, otro) \p{27}; casilla de privacidad* \p{14} \\
+\addlinespace
+8.1--8.3 & Legal & Aviso legal, política de privacidad y política de cookies; aviso de cookies de 2 líneas \p{26} & -- & Botones Aceptar, Rechazar y Configurar \\
+\end{longtable}
+\finfilasazules
+}
+
+\subsection{Administrador}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\filasazules
+\begin{longtable}{L{0.9cm} L{2.1cm} L{3.0cm} L{2.6cm} L{5.9cm}}
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endhead
+\midrule
+\rowcolor{white}\multicolumn{5}{r}{\footnotesize\textit{Continúa en la página siguiente}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\O{} & Panel de administración & -- & -- & Contadores: solicitudes nuevas, solicitudes del mes, máquinas publicadas \p{27}; últimas 10 solicitudes (fecha, nombre, servicio, estado) \\
+\addlinespace
+1 & Maquinaria & -- & Miniatura & Tabla: nombre, tipo, año, modalidad, estado de publicación (Borrador, Publicada, Oculta, Vendida/Alquilada); botón «Nueva máquina» \\
+\addlinespace
+1.1 & Alta de máquina & Ayuda de 1 línea por campo \p{10} & Subida de hasta 8 fotos; la primera es la principal & Nombre*, tipo* (lista), marca, modelo, año*, estado* (nueva o segunda mano revisada), modalidad*, características básicas (hasta 5 pares dato--valor), descripción (máx. 5 líneas), destacada en Inicio (sí/no), estado de publicación*. Sin campo de precio \p{9, P22} \\
+\addlinespace
+1.2 & Editar o retirar máquina & Confirmación antes de eliminar & Fotos actuales, reordenables & Formulario de 1.1 precargado; botones «Marcar como vendida o alquilada» y «Eliminar» \\
+\addlinespace
+2 & Trabajos realizados & -- & Miniatura & Tabla: título, servicio, municipio, año, publicado (sí/no); botón «Nuevo trabajo» \\
+\addlinespace
+2.1 & Alta de trabajo & -- & 1--4 fotos* & Título*, servicio*, municipio, año, descripción (1--2 líneas), nombre del cliente y casilla «el cliente autoriza publicarlo» \p{13} \\
+\addlinespace
+2.2 & Editar o retirar trabajo & Confirmación antes de eliminar & Fotos actuales & Formulario de 2.1 precargado; botón «Eliminar» \\
+\addlinespace
+3 & Solicitudes de presupuesto & -- & -- & Tabla: fecha, nombre, empresa, servicio, máquina, cómo nos conoció, estado; filtros; recuento mensual \p{27} \\
+\addlinespace
+3.1 & Detalle de solicitud & Notas internas & -- & Todos los campos enviados; botones Llamar, WhatsApp y Correo; selector de estado (Nueva, Contactada, Cerrada) \\
+\addlinespace
+4--5 & Clientes y Alquileres (fase 2) & Correo de bienvenida con el acceso & -- & Cliente: razón social*, CIF*, contacto*, teléfono*, correo* (usuario), cuenta activa. Alquiler: cliente*, máquina*, fechas*, municipio de la obra*, estado \p{18} \\
+\end{longtable}
+\finfilasazules
+}
+
+\subsection{Cliente registrado (fase 2)}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\filasazules
+\begin{longtable}{L{1.2cm} L{2.4cm} L{3.0cm} L{2.4cm} L{5.5cm}}
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{white}\textbf{Nº} &\textbf{Página} & \textbf{Textos} & \textbf{Imágenes} & \textbf{Datos y campos} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\O{} & Panel de cliente & Saludo con la razón social & -- & Contadores de solicitudes abiertas y alquileres en curso; últimas 5 solicitudes \\
+\addlinespace
+1 / 1.1 & Mis solicitudes / Detalle & -- & -- & Fecha, servicio, máquina, estado; en el detalle, los datos enviados \\
+\addlinespace
+2 / 2.1 & Mis alquileres / Detalle & -- & Foto principal de la máquina & Máquina, fecha de inicio y de fin, municipio de la obra, estado; botón «Pedir ampliación» \\
+\addlinespace
+3 & Solicitar presupuesto & Como 7 del Visitante & -- & Mismos campos, con empresa, teléfono y correo ya rellenados \\
+\addlinespace
+4.1 / 4.2 & Mi cuenta & Requisito de contraseña: mínimo 8 caracteres & -- & Razón social y CIF (solo lectura), contacto*, teléfono*, correo*; contraseña actual*, nueva*, repetir* \\
+\end{longtable}
+\finfilasazules
+}
+
+% ---------------------------------------------------------------
+\section{Pendiente de cerrar con Hermagas}
+
+Las respuestas dejan dos discrepancias con el Plan de trabajo: hay un único formulario de presupuesto en lugar de cuatro, y no existe logotipo, cuando la fase 4 lo da por hecho.
+
+\begin{checklist}
+  \item Color de acento: la respuesta 19 habla de naranja y también de amarillo
+  \item Logotipo: confirmar si lo diseña el grupo \p{12, P19}
+  \item Dominio y hosting: no tienen, hay que contratarlos antes del lanzamiento \p{23}
+  \item Google Business Profile: nada activo; el alta ya está en la fase 7 del plan \p{24}
+  \item Trabajos realizados: reunir fotos y pedir permiso a los clientes que se vayan a nombrar \p{13}
+  \item Ficha de máquina: qué 3--5 datos técnicos lleva cada tipo de máquina \p{9}
+  \item Fase 2: cuándo se activaría el área de clientes \p{18}
+\end{checklist}
+
+\end{document}

@@ -26,11 +26,10 @@ Lee `CLAUDE.md`, donde está el comando de compilación y las convenciones.
 
 ## Un trabajo por rama o por carpeta
 
-Opción A — un repo por asignatura, ramas por práctica.
-Opción B — este repo como plantilla: copia la carpeta y renombra.
+Este repo es una plantilla. Copia la carpeta y renombra.
 
 ## Avisos
 
-- No metas el proyecto en OneDrive: bloquea ficheros durante la compilación.
+- No metas el proyecto en OneDrive. Bloquea ficheros durante la compilación.
 - Evita rutas con tildes o espacios.
 - Guarda los .tex en UTF-8.
