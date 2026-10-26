@@ -386,35 +386,36 @@ Los tres árboles tienen como máximo dos niveles por debajo de la página de in
 \centering
 \begin{forest}
 arbol,
-% Solo 4 columnas: hay sitio para nodos más anchos
-where level=1{text width=3.0cm}{},
-where={level()>=2}{text width=2.8cm}{},
+% 5 columnas: un poco más anchas que las del Administrador
+where level=1{text width=2.5cm}{},
+where={level()>=2}{text width=2.3cm}{},
 [{\O{} Inicio: máquinas y\\trabajos destacados}
-  [1 Catálogo de maquinaria y servicios
-    [{Filtros: venta, alquiler y servicios}, apartado]
-    [1.1 Ficha de máquina en venta o alquiler]
-    [1.2 Elevación con operador]
-    [1.3 Transporte de maquinaria]
-    [1.4 Reparación y montaje]]
-  [2 Quiénes somos y contacto
+  [1 Venta y alquiler de maquinaria
+    [{Filtros: venta o alquiler y tipo de máquina}, apartado]
+    [1.1 Ficha de la máquina]]
+  [2 Servicios para maquinaria
+    [2.1 Elevación con operador]
+    [2.2 Transporte de maquinaria]
+    [2.3 Reparación y montaje]]
+  [3 Quiénes somos y contacto
     [Presentación de la empresa, apartado]
     [{Teléfono, WhatsApp y correo}, apartado]
     [Mapa y horario del taller, apartado]]
-  [3 Cesta: comprar o pedir presupuesto
+  [4 Cesta: comprar o pedir presupuesto
     [Comprar: pago con tarjeta, apartado]
     [Solicitar presupuesto, apartado]
-    [3.1 Presupuesto recibido: aceptar o pedir otro]]
-  [{4 Aviso legal, privacidad y cookies}
+    [4.1 Presupuesto recibido: aceptar o pedir otro]]
+  [{5 Aviso legal, privacidad y cookies}
     [Aviso legal, apartado]
     [Política de privacidad, apartado]
     [Política de cookies, apartado]
     [Condiciones de compra, apartado]]
 ]
 \end{forest}
-\caption{Árbol del Visitante: 4 secciones y 5 subpáginas numeradas. Sin número y en cursiva, los apartados de la misma página, que se ven sin hacer clic. Teléfono, WhatsApp y la cesta aparecen en todas las páginas; a 3.1 se llega desde el enlace del correo.}
+\caption{Árbol del Visitante: 5 secciones y 5 subpáginas numeradas. Sin número y en cursiva, los apartados de la misma página, que se ven sin hacer clic. Teléfono, WhatsApp y la cesta aparecen en todas las páginas; a 4.1 se llega desde el enlace del correo.}
 \end{figure}
 
-El menú ordena el contenido por la jerarquía de la pregunta 3: maquinaria y alquiler primero. Sus entradas «Venta», «Alquiler» y «Servicios» abren el catálogo ya filtrado, así que el cliente conserva las secciones que pidió \p{11} sin páginas intermedias. Para ahorrar clics se juntan páginas: los servicios (transporte incluido) son fichas del catálogo, Quiénes somos y Contacto comparten página, los trabajos realizados se muestran como destacados en Inicio \p{13} y el presupuesto se pide desde la cesta, junto al botón de compra \p{14, P27}. Los textos legales van en una sola página, con un apartado cada uno \p{26}. Los cambios que se apartan de las respuestas del cliente se justifican en el \cref{sec:cambios}.
+El menú ordena el contenido por la jerarquía de la pregunta 3: primero la venta y el alquiler de maquinaria, que es el negocio base, y después los servicios para maquinaria \p{2, P3, P11}. Compraventa y alquiler comparten sección, con un filtro, porque son el mismo listado de máquinas. Para ahorrar clics se juntan páginas: el transporte es un servicio más, Quiénes somos y Contacto comparten página, los trabajos realizados se muestran como destacados en Inicio \p{13} y el presupuesto se pide desde la cesta, junto al botón de compra \p{14, P27}. Los textos legales van en una sola página, con un apartado cada uno \p{26}. Los cambios que se apartan de las respuestas del cliente se justifican en el \cref{sec:cambios}.
 
 \subsection{Administrador}
 
@@ -422,19 +423,19 @@ El menú ordena el contenido por la jerarquía de la pregunta 3: maquinaria y al
 \centering
 \begin{forest}
 arbol
-[{\O{} Panel de administración:\\resumen de solicitudes y pedidos}
-  [1 Catálogo: máquinas y servicios
+[{\O{} Panel de administración:\\resumen de presupuestos y pedidos}
+  [1 Gestión del catálogo: máquinas y servicios
     [{Publicar, ocultar o destacar con un clic}, apartado]
     [1.1 Alta y edición de máquina o servicio]]
   [2 Trabajos destacados en Inicio
     [Mostrar u ocultar en Inicio, apartado]
     [2.1 Alta y edición de trabajo]]
-  [3 Solicitudes de presupuesto
+  [3 Presupuestos solicitados
     [Filtros y recuento mensual, apartado]
-    [3.1 Conversación y envío de presupuesto]]
-  [4 Pedidos online
+    [3.1 Responder al presupuesto: conversación]]
+  [4 Seguimiento de pedidos
     [Filtro por estado, apartado]
-    [4.1 Detalle del pedido]]
+    [4.1 Detalle y estado del pedido]]
   [5 Clientes registrados, fase2
     [5.1 Alta y edición de cliente]]
   [6 Alquileres de clientes, fase2
@@ -489,38 +490,44 @@ Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con 
   \end{itemize}
   \item \textbf{\O{} Inicio: máquinas y trabajos destacados}
   \begin{itemize}
-    \item Ir al catálogo ya filtrado (Venta, Alquiler o Servicios) desde los accesos principales, en el orden de la pregunta 3 \p{3}
+    \item Ir a Venta y alquiler (ya filtrada por venta o por alquiler) o a Servicios desde los accesos principales, en el orden de la pregunta 3 \p{3}
     \item Ver las máquinas destacadas, abrir su ficha o añadirlas a la cesta sin salir de Inicio \p{9}
     \item Ver los trabajos destacados y ampliar sus fotos, sin cambiar de página \p{13}
   \end{itemize}
-  \item \textbf{1 Catálogo de maquinaria y servicios}
+  \item \textbf{1 Venta y alquiler de maquinaria}
   \begin{itemize}
-    \item Listar las máquinas y vehículos en venta o alquiler y los servicios: elevación con operador, transporte, reparación y montaje \p{3, P9}
-    \item Filtrar por Venta, Alquiler o Servicios y por tipo: plataforma elevadora, manipulador telescópico, grúa, vehículo \p{1, P9}. Las entradas del menú abren el catálogo ya filtrado \p{11}
-    \item Añadir una máquina o un servicio a la cesta desde su tarjeta, sin abrir la ficha
-    \item Abrir la ficha de una máquina o de un servicio
+    \item Listar las máquinas y vehículos en venta o alquiler \p{9}
+    \item Filtrar por venta o alquiler y por tipo: plataforma elevadora, manipulador telescópico, grúa, vehículo \p{1, P9}
+    \item Añadir una máquina a la cesta desde su tarjeta, sin abrir la ficha
+    \item Abrir la ficha de una máquina
   \end{itemize}
-  \item \textbf{1.1 Ficha de máquina en venta o alquiler}
+  \item \textbf{1.1 Ficha de la máquina}
   \begin{itemize}
     \item Ver la galería de fotos ampliada \p{9, P20}
     \item Añadir la máquina a la cesta, para comprarla o alquilarla (con fechas) \p{14}
     \item Preguntar por WhatsApp por esta máquina, con su nombre en el mensaje \p{15}
-    \item Volver al catálogo con los filtros conservados
+    \item Volver al listado con los filtros conservados
+  \end{itemize}
+  \item \textbf{2 Servicios para maquinaria}
+  \begin{itemize}
+    \item Ver los servicios en el orden de la pregunta 3, con su tarifa \p{2, P3}
+    \item Añadir un servicio a la cesta desde su tarjeta, sin abrir la ficha
+    \item Abrir la ficha de un servicio
   \end{itemize}
   \needspace{6\baselineskip}
-  \item \textbf{1.2 Elevación con operador}, \textbf{1.3 Transporte de maquinaria} y \textbf{1.4 Reparación y montaje} (fichas de servicio)
+  \item \textbf{2.1 Elevación con operador}, \textbf{2.2 Transporte de maquinaria} y \textbf{2.3 Reparación y montaje} (fichas de servicio)
   \begin{itemize}
-    \item Añadir el servicio a la cesta con sus opciones: en 1.2, con o sin operador y fechas \p{2}; en 1.3, transporte suelto (por ejemplo, de maquinaria propia) con origen, destino y fecha \p{6, P7}; en 1.4, una descripción breve de la avería o del montaje \p{14}
-    \item En 1.4, ver dónde está el taller (enlace al mapa de 2) \p{7, P17}
+    \item Añadir el servicio a la cesta con sus opciones: en 2.1, con o sin operador y fechas \p{2}; en 2.2, transporte suelto (por ejemplo, de maquinaria propia) con origen, destino y fecha \p{6, P7}; en 2.3, una descripción breve de la avería o del montaje \p{14}
+    \item En 2.3, ver dónde está el taller (enlace al mapa de 3) \p{7, P17}
     \item Preguntar por WhatsApp por este servicio, con su nombre en el mensaje \p{15}
-    \item Volver al catálogo con los filtros conservados
   \end{itemize}
-  \item \textbf{2 Quiénes somos y contacto}
+  \item \textbf{3 Quiénes somos y contacto}
   \begin{itemize}
     \item Leer la presentación de la empresa \p{4, P21}
     \item Llamar, escribir por WhatsApp o enviar un correo con un toque \p{15}
-    \item Abrir la ubicación en Google Maps y pedir indicaciones \p{17}  \end{itemize}
-  \item \textbf{3 Cesta: comprar o pedir presupuesto}
+    \item Abrir la ubicación en Google Maps y pedir indicaciones \p{17}
+  \end{itemize}
+  \item \textbf{4 Cesta: comprar o pedir presupuesto}
   \begin{itemize}
     \item Revisar los artículos, cambiar las fechas o quitar alguno
     \item Añadir el transporte, que es opcional. Si el cliente lo quita, el importe no baja
@@ -528,14 +535,14 @@ Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con 
     \item \textbf{Comprar}: pagar online con tarjeta en la pasarela del banco y recibir el correo de confirmación del pedido (requisito de la asignatura). Si en la cesta hay algún artículo con «Precio: consultar», el botón queda desactivado con un aviso y solo se puede solicitar presupuesto
     \item \textbf{Solicitar presupuesto}, con uno o varios artículos (por ejemplo, para pedir un descuento sobre una sola máquina): enviar la cesta sin registrarse, con la casilla de privacidad \p{18, P26}. La solicitud abre un ticket y el cliente recibe un correo de confirmación con su número \p{23, P27}
   \end{itemize}
-  \item \textbf{3.1 Presupuesto recibido: aceptar o pedir otro} (se abre desde el enlace del correo con el que Hermagas envía cada presupuesto)
+  \item \textbf{4.1 Presupuesto recibido: aceptar o pedir otro} (se abre desde el enlace del correo con el que Hermagas envía cada presupuesto)
   \begin{itemize}
     \item Ver el presupuesto recibido y el historial de la conversación
     \item \textbf{Aceptar} el presupuesto: el ticket se cierra como aceptado y el cliente puede pagarlo online, igual que en una compra
-    \item \textbf{Pedir otro}: explicar qué quiere cambiar y, si quiere, proponer un importe. Hermagas responde con un presupuesto nuevo y vuelve a 3.1
+    \item \textbf{Pedir otro}: explicar qué quiere cambiar y, si quiere, proponer un importe. Hermagas responde con un presupuesto nuevo y vuelve a 4.1
     \item Solo se pueden aceptar los presupuestos recibidos de Hermagas, nunca una propuesta enviada por el propio cliente
   \end{itemize}
-  \item \textbf{4 Aviso legal, privacidad y cookies} (enlace en el pie)
+  \item \textbf{5 Aviso legal, privacidad y cookies} (enlace en el pie)
   \begin{itemize}
     \item Leer los textos legales, cada uno en su apartado de la misma página \p{26}
     \item Aceptar, rechazar o configurar las cookies desde el aviso \p{26}
@@ -547,13 +554,13 @@ Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con 
 Toda la gestión se hace con formularios guiados, sin tocar código, porque la actualiza la persona de administración una o dos veces al mes \p{10, P30}.
 
 \begin{itemize}
-  \item \textbf{\O{} Panel de administración: resumen de solicitudes y pedidos}
+  \item \textbf{\O{} Panel de administración: resumen de presupuestos y pedidos}
   \begin{itemize}
-    \item Ver las solicitudes pendientes de respuesta, los pedidos nuevos y el número de máquinas publicadas \p{10, P27}
-    \item Abrir directamente una solicitud o un pedido desde el resumen
+    \item Ver los presupuestos pendientes de respuesta, los pedidos nuevos y el número de máquinas publicadas \p{10, P27}
+    \item Abrir directamente un presupuesto o un pedido desde el resumen
     \item Cerrar sesión
   \end{itemize}
-  \item \textbf{1 Catálogo: máquinas y servicios}
+  \item \textbf{1 Gestión del catálogo: máquinas y servicios}
   \begin{itemize}
     \item Listar todas las máquinas y servicios, publicados y ocultos, y filtrar por tipo de ficha \p{10}
     \item Publicar u ocultar una ficha, o marcar una máquina como destacada en Inicio, con un clic \p{10}
@@ -574,24 +581,24 @@ Toda la gestión se hace con formularios guiados, sin tocar código, porque la a
     \item Marcar si el cliente autoriza mostrar su nombre; sin esa marca, el nombre no se publica \p{13}
     \item Eliminar el trabajo, con confirmación previa
   \end{itemize}
-  \item \textbf{3 Solicitudes de presupuesto}
+  \item \textbf{3 Presupuestos solicitados}
   \begin{itemize}
     \item Listar los tickets y filtrar por estado, servicio y fecha \p{27}
     \item Ver cuántas llegan al mes y por qué vía nos conocieron \p{27}
   \end{itemize}
-  \item \textbf{3.1 Conversación y envío de presupuesto}
+  \item \textbf{3.1 Responder al presupuesto: conversación}
   \begin{itemize}
     \item Ver la cesta solicitada y todo el historial: presupuestos enviados y peticiones del cliente
-    \item Enviar un presupuesto, que le llega al cliente por correo con el enlace a 3.1 del Visitante
+    \item Enviar un presupuesto, que le llega al cliente por correo con el enlace a 4.1 del Visitante
     \item Seguir el estado, que cambia solo: Pendiente de Hermagas $\rightarrow$ Pendiente del cliente $\rightarrow$ Aceptado. El administrador no puede marcar un presupuesto como aceptado: solo lo acepta el cliente \p{27}
     \item Llamar, escribir por WhatsApp o responder por correo con un toque \p{15}
     \item Añadir notas internas o cerrar el ticket sin acuerdo
   \end{itemize}
-  \item \textbf{4 Pedidos online}
+  \item \textbf{4 Seguimiento de pedidos}
   \begin{itemize}
     \item Listar los pedidos pagados (compras y presupuestos aceptados) y filtrar por estado
   \end{itemize}
-  \item \textbf{4.1 Detalle del pedido}
+  \item \textbf{4.1 Detalle y estado del pedido}
   \begin{itemize}
     \item Ver los artículos, el transporte, los datos del cliente y el pago
     \item Cambiar el estado: Pagado $\rightarrow$ En preparación $\rightarrow$ Entregado; el cliente recibe un correo en cada cambio
@@ -619,7 +626,7 @@ Solo se activa si Hermagas decide abrir la zona privada \p{18}. Ve además todas
   \end{itemize}
   \item \textbf{1.1 Conversación del presupuesto: aceptar o pedir otro}
   \begin{itemize}
-    \item Las mismas acciones que 3.1 del Visitante, sin tener que buscar el correo
+    \item Las mismas acciones que 4.1 del Visitante, sin tener que buscar el correo
   \end{itemize}
   \item \textbf{2 Mis pedidos y alquileres}
   \begin{itemize}
@@ -641,7 +648,7 @@ Solo se activa si Hermagas decide abrir la zona privada \p{18}. Ve además todas
 
 Cada página lista sus textos (con límite de extensión), imágenes y campos de datos; * = obligatorio. Los textos los redacta el grupo a partir de las respuestas \p{12}. Por requisito de la asignatura, las máquinas y servicios muestran su precio, como en las webs de maquinaria pesada de referencia (el cliente pedía lo contrario \p{9, P22}). Solo las que necesitan un precio a medida muestran «Precio: consultar»; esas se pueden añadir a la cesta, pero no comprar: se piden por presupuesto.
 
-\textbf{Comunes a todas las páginas públicas.} La cabecera lleva el logotipo (lo diseña el grupo \p{12, P19}), el menú (Inicio, Venta, Alquiler, Servicios, Quiénes somos y contacto), el teléfono y el icono de la cesta con el número de artículos. Hay un botón fijo de WhatsApp \p{15}. El pie lleva dirección, horario, teléfono, correo corporativo y el enlace a 4. Sin música ni animaciones \p{22}; paleta azul marino con acento naranja \p{19}.
+\textbf{Comunes a todas las páginas públicas.} La cabecera lleva el logotipo (lo diseña el grupo \p{12, P19}), el menú (Inicio, Venta y alquiler, Servicios, Quiénes somos y contacto), el teléfono y el icono de la cesta con el número de artículos. Hay un botón fijo de WhatsApp \p{15}. El pie lleva dirección, horario, teléfono, correo corporativo y el enlace a 5. Sin música ni animaciones \p{22}; paleta azul marino con acento naranja \p{19}.
 
 \subsection{Visitante}
 
@@ -664,19 +671,21 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \endlastfoot
 \O{} & Inicio: máquinas y trabajos destacados & Titular (máx. 10 palabras) con la idea «todo en una sola empresa» \p{4} y la palabra clave «alquiler de maquinaria en Almería» \p{25}; subtítulo de 2 líneas con los servicios; franja «Segunda mano revisada en nuestro taller» \p{1}; título y 1--2 líneas por trabajo destacado & Foto grande de una máquina propia \p{20}; 1--4 fotos por trabajo destacado \p{12, P13} & Bloques por orden de prioridad: Maquinaria y Alquiler, Elevación con operador, Transporte, Reparación y montaje \p{2, P3}; 3--6 máquinas destacadas (foto, nombre, año, Venta/Alquiler, precio, botón «Añadir a la cesta»); 3--6 trabajos destacados (servicio, municipio, año; nombre del cliente solo si lo autoriza \p{13}) \\
 \addlinespace
-1 & Catálogo de maquinaria y servicios & 1 línea: la maquinaria se revisa en el taller antes de venderla o alquilarla \p{1}; con el filtro Servicios, 1 línea con la idea «todo en una sola empresa» \p{4} & Foto principal por máquina; foto o icono por servicio & Filtros: Venta, Alquiler o Servicios, y tipo. Tarjeta de máquina: nombre, tipo, año, etiqueta Venta/Alquiler, etiqueta Nueva o Revisada, precio de venta o de alquiler por día (o «Precio: consultar») \p{9}. Tarjeta de servicio: nombre, 2 líneas y tarifa (o «Precio: consultar»). Botón «Añadir a la cesta» en cada tarjeta \\
+1 & Venta y alquiler de maquinaria & 1 línea: la maquinaria se revisa en el taller antes de venderla o alquilarla \p{1} & Foto principal por máquina & Filtros: Venta/Alquiler y tipo. Tarjeta: nombre, tipo, año, etiqueta Venta/Alquiler, etiqueta Nueva o Revisada, precio de venta o de alquiler por día (o «Precio: consultar») \p{9}, botón «Añadir a la cesta» \\
 \addlinespace
-1.1 & Ficha de máquina en venta o alquiler & Descripción (máx. 5 líneas) & Galería de hasta 8 fotos & Nombre*, tipo, marca, modelo, año, estado (nueva o segunda mano revisada), modalidad (venta, alquiler o ambas), características básicas (3--5 datos técnicos según el tipo), precio de venta o de alquiler por día (o «Precio: consultar»); fechas si es alquiler; botones «Añadir a la cesta» y «Preguntar por WhatsApp» \p{9, P14, P15} \\
+1.1 & Ficha de la máquina & Descripción (máx. 5 líneas) & Galería de hasta 8 fotos & Nombre*, tipo, marca, modelo, año, estado (nueva o segunda mano revisada), modalidad (venta, alquiler o ambas), características básicas (3--5 datos técnicos según el tipo), precio de venta o de alquiler por día (o «Precio: consultar»); fechas si es alquiler; botones «Añadir a la cesta» y «Preguntar por WhatsApp» \p{9, P14, P15} \\
 \addlinespace
-1.2--1.4 & Fichas de servicio: elevación, transporte, reparación y montaje & Título con palabra clave (p.\,ej. «Elevación con operador en Almería», «Transporte de maquinaria a toda España») \p{6, P7, P25}; descripción (máx. 120 palabras) y 3--4 puntos de lo que incluye & 1--3 fotos propias del servicio o de obra \p{12} & Tarifa (por día, por hora o por trayecto, o «Precio: consultar»); en 1.2, con o sin operador y fechas; en 1.3, origen*, destino* y fecha*; en 1.4, descripción breve y dirección del taller \p{7}; botones «Añadir a la cesta» y «Preguntar por WhatsApp» \p{14, P15} \\
+2 & Servicios para maquinaria & 1 línea con la idea «todo en una sola empresa» \p{4}; nombre y 2 líneas por servicio & Foto o icono por servicio & Tarjetas en el orden de la pregunta 3: Elevación con operador, Transporte, Reparación y montaje \p{3}; tarifa (o «Precio: consultar») y botón «Añadir a la cesta» en cada una \\
 \addlinespace
-2 & Quiénes somos y contacto & Presentación (máx. 150 palabras): empresa pequeña, todo en un mismo sitio, seriedad, experiencia y cercanía \p{4, P21}; horario & Fotos del taller, la flota o el equipo & Ámbito: taller y alquiler en Almería; transporte y compraventa en toda España \p{7}. Teléfono, WhatsApp, correo corporativo, dirección y mapa de Google Maps \p{17, P23} \\
+2.1--2.3 & Fichas de servicio: elevación, transporte, reparación y montaje & Título con palabra clave (p.\,ej. «Elevación con operador en Almería», «Transporte de maquinaria a toda España») \p{6, P7, P25}; descripción (máx. 120 palabras) y 3--4 puntos de lo que incluye & 1--3 fotos propias del servicio o de obra \p{12} & Tarifa (por día, por hora o por trayecto, o «Precio: consultar»); en 2.1, con o sin operador y fechas; en 2.2, origen*, destino* y fecha*; en 2.3, descripción breve y dirección del taller \p{7}; botones «Añadir a la cesta» y «Preguntar por WhatsApp» \p{14, P15} \\
 \addlinespace
-3 & Cesta: comprar o pedir presupuesto & Nota junto al transporte: «El transporte es opcional y va incluido en el precio; si lo quita, el importe no cambia»; información básica de protección de datos \p{26}; mensajes de confirmación de compra y de solicitud; aviso «Hay artículos con precio a consultar: solicite presupuesto» cuando corresponda & Miniatura de cada artículo & Artículos (máquina o servicio, modalidad, fechas, precio o «Precio: consultar»), casilla «Incluir transporte» con origen y destino, total. Datos comunes: nombre*, empresa, teléfono*, correo*, municipio de la obra, mensaje, «¿Cómo nos ha conocido?» (Google, recomendación, otro) \p{27}, casilla de privacidad* \p{14}. Solo para comprar: NIF/CIF*, dirección de facturación* y de entrega*. Botones «Comprar» (desactivado si algún artículo es a consultar) y «Solicitar presupuesto» \\
+3 & Quiénes somos y contacto & Presentación (máx. 150 palabras): empresa pequeña, todo en un mismo sitio, seriedad, experiencia y cercanía \p{4, P21}; horario & Fotos del taller, la flota o el equipo & Ámbito: taller y alquiler en Almería; transporte y compraventa en toda España \p{7}. Teléfono, WhatsApp, correo corporativo, dirección y mapa de Google Maps \p{17, P23} \\
 \addlinespace
-3.1 & Presupuesto recibido: aceptar o pedir otro & Correos: confirmación de solicitud (con número de ticket), presupuesto recibido (con enlace a esta página), confirmación de aceptación & -- & Número de ticket, artículos, importe total con el transporte incluido, validez del presupuesto, historial de la conversación; botones «Aceptar presupuesto» y «Pedir otro» (motivo* e importe propuesto opcional) \\
+4 & Cesta: comprar o pedir presupuesto & Nota junto al transporte: «El transporte es opcional y va incluido en el precio; si lo quita, el importe no cambia»; información básica de protección de datos \p{26}; mensajes de confirmación de compra y de solicitud; aviso «Hay artículos con precio a consultar: solicite presupuesto» cuando corresponda & Miniatura de cada artículo & Artículos (máquina o servicio, modalidad, fechas, precio o «Precio: consultar»), casilla «Incluir transporte» con origen y destino, total. Datos comunes: nombre*, empresa, teléfono*, correo*, municipio de la obra, mensaje, «¿Cómo nos ha conocido?» (Google, recomendación, otro) \p{27}, casilla de privacidad* \p{14}. Solo para comprar: NIF/CIF*, dirección de facturación* y de entrega*. Botones «Comprar» (desactivado si algún artículo es a consultar) y «Solicitar presupuesto» \\
 \addlinespace
-4 & Aviso legal, privacidad y cookies & Aviso legal, política de privacidad, política de cookies y condiciones de compra, cada uno en su apartado; aviso de cookies de 2 líneas \p{26} & -- & Índice con enlaces a los apartados; botones Aceptar, Rechazar y Configurar \\
+4.1 & Presupuesto recibido: aceptar o pedir otro & Correos: confirmación de solicitud (con número de ticket), presupuesto recibido (con enlace a esta página), confirmación de aceptación & -- & Número de ticket, artículos, importe total con el transporte incluido, validez del presupuesto, historial de la conversación; botones «Aceptar presupuesto» y «Pedir otro» (motivo* e importe propuesto opcional) \\
+\addlinespace
+5 & Aviso legal, privacidad y cookies & Aviso legal, política de privacidad, política de cookies y condiciones de compra, cada uno en su apartado; aviso de cookies de 2 líneas \p{26} & -- & Índice con enlaces a los apartados; botones Aceptar, Rechazar y Configurar \\
 \end{longtable}
 \finfilasazules
 }
@@ -700,9 +709,9 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \endfoot
 \bottomrule
 \endlastfoot
-\O{} & Panel de administración: resumen de solicitudes y pedidos & -- & -- & Contadores: solicitudes pendientes de Hermagas, solicitudes del mes, pedidos nuevos, máquinas publicadas \p{27}; últimas 10 solicitudes y últimos 10 pedidos (fecha, nombre, estado) \\
+\O{} & Panel de administración: resumen de presupuestos y pedidos & -- & -- & Contadores: presupuestos pendientes de Hermagas, presupuestos solicitados en el mes, pedidos nuevos, máquinas publicadas \p{27}; últimos 10 presupuestos y últimos 10 pedidos (fecha, nombre, estado) \\
 \addlinespace
-1 & Catálogo: máquinas y servicios & -- & Miniatura & Tabla: nombre, máquina o servicio, tipo, año, modalidad, precio o tarifa, destacada (sí/no), estado de publicación (Borrador, Publicada, Oculta, Vendida/Alquilada); botones «Nueva máquina» y «Nuevo servicio» \\
+1 & Gestión del catálogo: máquinas y servicios & -- & Miniatura & Tabla: nombre, máquina o servicio, tipo, año, modalidad, precio o tarifa, destacada (sí/no), estado de publicación (Borrador, Publicada, Oculta, Vendida/Alquilada); botones «Nueva máquina» y «Nuevo servicio» \\
 \addlinespace
 1.1 & Alta y edición de máquina o servicio & Ayuda de 1 línea por campo \p{10}; confirmación antes de eliminar & Subida de hasta 8 fotos, reordenables; la primera es la principal & Servicio: nombre*, descripción (máx. 120 palabras), puntos que incluye, opciones que pide al añadirlo a la cesta (fechas, operador, origen y destino, descripción), tarifa por día, hora o trayecto, o casilla «Precio: consultar», estado de publicación*. Máquina: nombre*, tipo* (lista), marca, modelo, año*, estado* (nueva o segunda mano revisada), modalidad*, precio de venta y de alquiler por día según la modalidad, o casilla «Precio: consultar» (la máquina no se podrá comprar online, solo pedir por presupuesto), características básicas (hasta 5 pares dato--valor), descripción (máx. 5 líneas), destacada en Inicio (sí/no), estado de publicación*; botones «Marcar como vendida o alquilada» y «Eliminar» \\
 \addlinespace
@@ -710,13 +719,13 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \addlinespace
 2.1 & Alta y edición de trabajo & Confirmación antes de eliminar & 1--4 fotos* & Título*, servicio*, municipio, año, descripción (1--2 líneas), nombre del cliente y casilla «el cliente autoriza publicarlo» \p{13}; botón «Eliminar» \\
 \addlinespace
-3 & Solicitudes de presupuesto & -- & -- & Tabla: número de ticket, fecha, nombre, empresa, artículos, cómo nos conoció, estado (Pendiente de Hermagas, Pendiente del cliente, Aceptado, Cerrado sin acuerdo); filtros; recuento mensual \p{27} \\
+3 & Presupuestos solicitados & -- & -- & Tabla: número de ticket, fecha, nombre, empresa, artículos, cómo nos conoció, estado (Pendiente de Hermagas, Pendiente del cliente, Aceptado, Cerrado sin acuerdo); filtros; recuento mensual \p{27} \\
 \addlinespace
-3.1 & Conversación y envío de presupuesto & Notas internas; plantilla del correo de presupuesto & -- & Cesta y datos enviados; historial (presupuestos de Hermagas y peticiones del cliente con su importe propuesto). Formulario de presupuesto: importe por artículo*, transporte incluido, total*, validez*, mensaje; botones «Enviar presupuesto», Llamar, WhatsApp, Correo y «Cerrar sin acuerdo» \\
+3.1 & Responder al presupuesto: conversación & Notas internas; plantilla del correo de presupuesto & -- & Cesta y datos enviados; historial (presupuestos de Hermagas y peticiones del cliente con su importe propuesto). Formulario de presupuesto: importe por artículo*, transporte incluido, total*, validez*, mensaje; botones «Enviar presupuesto», Llamar, WhatsApp, Correo y «Cerrar sin acuerdo» \\
 \addlinespace
-4 & Pedidos online & -- & -- & Tabla: número de pedido, fecha, cliente, origen (compra o presupuesto aceptado), importe, estado (Pagado, En preparación, Entregado) \\
+4 & Seguimiento de pedidos & -- & -- & Tabla: número de pedido, fecha, cliente, origen (compra o presupuesto aceptado), importe, estado (Pagado, En preparación, Entregado) \\
 \addlinespace
-4.1 & Detalle del pedido & Correo al cliente en cada cambio de estado & Miniaturas de los artículos & Artículos, fechas, transporte (origen y destino), datos de facturación y entrega, referencia del pago; selector de estado \\
+4.1 & Detalle y estado del pedido & Correo al cliente en cada cambio de estado & Miniaturas de los artículos & Artículos, fechas, transporte (origen y destino), datos de facturación y entrega, referencia del pago; selector de estado \\
 \addlinespace
 5--6 & Clientes registrados y Alquileres de clientes (fase 2) & Correo de bienvenida con el acceso & -- & Cliente: razón social*, CIF*, contacto*, teléfono*, correo* (usuario), cuenta activa. Alquiler: cliente*, máquina*, fechas*, municipio de la obra*, estado \p{18} \\
 \end{longtable}
@@ -741,7 +750,7 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \endlastfoot
 \O{} & Panel de cliente: presupuestos y pedidos en curso & Saludo con la razón social & -- & Contadores de presupuestos pendientes de su respuesta, pedidos y alquileres en curso; últimos 5 presupuestos \\
 \addlinespace
-1 / 1.1 & Mis presupuestos / Conversación & Como 3.1 del Visitante & -- & Número de ticket, fecha, artículos, estado; en la conversación, los mismos datos y botones que 3.1 \\
+1 / 1.1 & Mis presupuestos / Conversación & Como 4.1 del Visitante & -- & Número de ticket, fecha, artículos, estado; en la conversación, los mismos datos y botones que 4.1 \\
 \addlinespace
 2 / 2.1 & Mis pedidos y alquileres / Detalle & -- & Foto principal de la máquina & Máquina, fecha de inicio y de fin, municipio de la obra, importe, estado; botón «Pedir ampliación» \\
 \addlinespace
@@ -794,7 +803,7 @@ El diseño se aparta de algunas respuestas de Hermagas por dos motivos: porque l
 9, 22 & Precio «Consultar» en todas las máquinas & Cada máquina y servicio muestra su precio; solo los que necesitan un precio a medida llevan «Precio: consultar», y con ellos en la cesta no se puede comprar, solo pedir presupuesto & El profesor exige que el precio se vea, como en las webs de maquinaria pesada de referencia. La excepción es criterio del grupo: hay máquinas cuyo precio depende de cada caso. Un precio publicado no cambia sin avisar, que era lo que preocupaba al cliente \p{22} \\
 \addlinespace
 \bloque{Criterio profesional}
-3, 11 & Una sección Servicios con una página por servicio importante, y Transporte como sección aparte & Los servicios (elevación con operador, transporte, reparación y montaje) son fichas del catálogo. «Venta», «Alquiler» y «Servicios» siguen en el menú, pero abren el catálogo ya filtrado & Las páginas de compraventa y alquiler repetían el catálogo filtrado, y los demás servicios se contratan igual que una máquina: precio, opciones y «Añadir a la cesta». Se ahorra un clic y una página, el administrador gestiona máquinas y servicios con un solo formulario, y cada servicio conserva su ficha con título propio para Google \p{25} \\
+3, 11 & Una página por servicio importante (también compraventa y alquiler), y Transporte como sección aparte & Compraventa y alquiler comparten la sección «Venta y alquiler de maquinaria», con un filtro. El transporte es una ficha dentro de «Servicios para maquinaria», junto a elevación con operador y reparación y montaje & Las páginas de compraventa y alquiler serían el mismo listado de máquinas con distinto filtro, y el transporte se contrata igual que cualquier otro servicio: tarifa, opciones y «Añadir a la cesta». Se ahorran páginas y clics, y cada servicio conserva su ficha con título propio para Google \p{25} \\
 11 & Quiénes somos y Contacto como secciones separadas & Una sola página «Quiénes somos y contacto» & Las dos son información de la empresa y se consultan juntas: quien lee quiénes somos suele querer llamar o ir a ver una máquina \p{17}. Un clic menos \\
 13 & Una sección de trabajos o fotos de obra & Bloque de trabajos destacados en Inicio, sin página propia & Los trabajos sirven para dar confianza; en Inicio los ve todo el que entra, sin tener que buscarlos \\
 14 & Un formulario «Solicitar presupuesto» con la máquina o servicio y las fechas & El presupuesto se pide desde la cesta, con uno o varios artículos, y se gestiona como un ticket: correo de confirmación, presupuesto de Hermagas por correo y respuesta del cliente (aceptar o pedir otro) hasta que acepta & Se puede presupuestar un pedido completo de una vez, en lugar de un formulario por máquina. El cliente queda informado en cada paso y puede negociar, por ejemplo un descuento sobre una sola máquina. Solo el cliente acepta, y solo presupuestos recibidos, así nadie da por cerrado un precio que la otra parte no ha confirmado \\
