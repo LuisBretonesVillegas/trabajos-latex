@@ -1,0 +1,1328 @@
+% Hermagas SL — Diagramas de flujo de las páginas de la web
+% Tecnologías Web · Subproblema 4 · Grupo 12
+% Compilar con pdflatex (dos pasadas para el índice y las tablas largas).
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+% ---- Diagramas de flujo (notación vista en clase) ----
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\tikzset{
+  % y=1.5cm: las coordenadas verticales de los diagramas van en «filas»
+  df/.style={font=\footnotesize, >={Stealth[length=2mm]}, y=1.15cm,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000}}},
+  % Inicio: círculo relleno, con el número de página al lado
+  inicio/.style={circle, draw=ualazul, fill=ualazul, minimum size=4mm, inner sep=0pt},
+  pag/.style={draw=ualazul, text=ualazul, font=\footnotesize\bfseries,
+    inner sep=2pt, minimum height=4.5mm},
+  % Operación: rectángulo
+  op/.style={draw, rectangle, align=center, text width=2.3cm,
+    minimum height=7mm, inner sep=2pt},
+  % Elegir entre caminos: rombo
+  dec/.style={draw, diamond, aspect=2.2, align=center, inner sep=0.5pt,
+    font=\scriptsize},
+  % Entrada/salida de datos: paralelogramo
+  es/.style={draw, trapezium, trapezium left angle=72, trapezium right angle=108,
+    trapezium stretches body, align=center, text width=2.2cm,
+    minimum height=7mm, inner sep=1pt},
+  % Saltar a otra página o web: rectángulo con doble barra lateral
+  salto/.style={draw, rectangle, align=center, text width=2.0cm,
+    minimum height=7mm, inner xsep=7pt, fill=ualazul!8,
+    path picture={
+      \draw ([xshift=3pt]path picture bounding box.north west)
+         -- ([xshift=3pt]path picture bounding box.south west);
+      \draw ([xshift=-3pt]path picture bounding box.north east)
+         -- ([xshift=-3pt]path picture bounding box.south east);}},
+  % Unión de caminos: círculo pequeño
+  union/.style={circle, draw, minimum size=2.4mm, inner sep=0pt},
+  % Fin del recorrido: círculo relleno dentro de otro círculo
+  fin/.style={circle, draw=ualazul, line width=0.8pt, minimum size=4.5mm,
+    inner sep=0pt, path picture={
+      \fill[ualazul] (path picture bounding box.center) circle (1.1mm);}},
+  flecha/.style={->, draw},
+  etq/.style={font=\scriptsize\itshape, text=ualgris, inner sep=1pt, align=left},
+}
+% \inicio{nombre}{posición}{número de página}
+\newcommand{\inicio}[3]{%
+  \node[inicio] (#1) at #2 {};
+  \node[pag, right=2mm of #1] {#3};}
+% \rama{rombo}{destino}{etiqueta}: salida del rombo hacia abajo
+\newcommand{\rama}[4][3mm]{%
+  \draw[flecha] (#2.south) -- ++(0,-#1) -| node[etq, pos=0.72, right]{#4} (#3.north);}
+% \volver{nodo}{unión}{carril}: vuelve a la unión por el carril de la izquierda
+\newcommand{\volver}[3]{%
+  \draw[flecha] (#1.south) -- ++(0,-2.5mm) coordinate (aux) -- (aux -| #3) |- (#2);}
+% \pagina{número}{título}: el título del diagrama lleva el número de la página
+% en el árbol, no el de la subsección
+\newcommand{\pagina}[2]{%
+  \subsection*{#1\quad #2}%
+  \phantomsection\addcontentsline{toc}{subsection}{#1\texorpdfstring{\quad}{ }#2}}
+
+% ---- Página ----
+\usepackage[a4paper,top=3.2cm,bottom=3cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=2cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{Diagramas de flujo: Hermagas SL}
+\newcommand{\subtitulo}{Diagramas de flujo de las páginas de la web}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Octubre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Símbolos}
+\label{sec:simbolos}
+
+Hay un diagrama por página de cada rol (Visitante, Administrador y Cliente registrado), y cada diagrama lleva el mismo número que su página en los árboles de contenidos del subproblema 4 (\O{} es la página de inicio de cada rol). Cada rol tiene su propia numeración: cuando un diagrama salta a una página de otro rol, se indica (por ejemplo, «4.1 del Visitante»). Los elementos comunes a todas las páginas públicas (menú, teléfono, WhatsApp, cesta, aviso de cookies y enlace «Configurar cookies» del pie) solo se dibujan en Inicio. Las tres fichas de servicio funcionan igual y comparten diagrama.
+
+Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son páginas de la web: se dibujan como operaciones y terminan en un nodo Fin. El doble rectángulo queda solo para los saltos a otra página de la web o a otra web.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\centering\arraybackslash}m{3.2cm} m{9cm}}
+\toprule
+\textbf{Símbolo} & \textbf{Significado} \\
+\midrule
+\tikz[df]{\node[inicio] (s) {}; \node[pag, right=2mm of s] {3.1};} & Inicio de la página, con su número en el árbol \\
+\addlinespace
+\tikz[df]{\draw[flecha] (0,0) -- (1.2,0);} & Flujo \\
+\addlinespace
+\tikz[df]{\node[op, text width=1.6cm] {Operación};} & Operación que hace la web o el visitante (por ejemplo, llamar por teléfono) \\
+\addlinespace
+\tikz[df]{\node[dec] {¿Pulsa\\Salvar?};} & Elegir entre dos o más caminos \\
+\addlinespace
+\tikz[df]{\node[es, text width=1.5cm] {Datos};} & Entrada o salida de datos: formularios y correos \\
+\addlinespace
+\tikz[df]{\node[salto, text width=1.6cm] {Ir a la cesta (4)};} & Saltar a otra página de la web o a otra web (Google Maps, pasarela del banco) \\
+\addlinespace
+\tikz[df]{\node[union] {};} & Unión de caminos \\
+\addlinespace
+\tikz[df]{\node[fin] {};} & Fin: el visitante sale de la web o termina lo que estaba haciendo \\
+\bottomrule
+\end{tabular}
+\caption{Símbolos de los diagramas de flujo.}
+\label{tab:simbolos}
+\end{table}
+
+% ---------------------------------------------------------------
+% El primer diagrama no cabe bajo los símbolos: el título no se queda solo
+\clearpage
+\section{Visitante}
+\label{sec:visitante}
+
+\pagina{\O}{Inicio: máquinas destacadas, trabajos destacados y accesos a cada sección}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{\O{} Inicio}
+\node[dec] (dk) at (0,-1.1) {¿Ha elegido ya\\las cookies?};
+\node[es, text width=2.6cm] (k1) at (3.8,-1.1) {Aviso de cookies: acepta, rechaza o elige cuáles permite};
+\node[op] (k2) at (3.8,-2.4) {Guardar las preferencias de cookies};
+\node[union] (u) at (0,-2.4) {};
+\node[op, text width=3.4cm] (a) at (0,-3.4) {Mostrar las máquinas destacadas, los trabajos destacados y los accesos a cada sección};
+\node[dec] (d) at (0,-5.1) {¿Qué hace el\\visitante?};
+\coordinate (rail) at (-7.1,0);
+\node[op] (b1) at (-5.6,-7.3) {Ampliar las fotos del trabajo destacado};
+\node[salto] (b2) at (-2.8,-7.3) {Ir a la ficha de la máquina (1.1)};
+\node[dec] (m) at (0,-7.3) {¿Qué sección\\elige?};
+\node[op] (b3) at (2.8,-7.3) {Llamar a Hermagas};
+\node[op, text width=2.3cm] (b4) at (5.6,-7.3) {Abrir WhatsApp con un mensaje ya escrito};
+\node[fin] (f) at (7.3,-8.1) {};
+\node[salto] (m1) at (-5.6,-9.9) {Ir a Venta y alquiler de maquinaria (1)};
+\node[salto] (m2) at (-2.8,-9.9) {Ir a Servicios para maquinaria (2)};
+\node[salto] (m3) at (0,-9.9) {Ir a Quiénes somos y contacto (3)};
+\node[salto] (m4) at (2.8,-9.9) {Ir a la cesta (4)};
+\node[salto] (m5) at (5.6,-9.9) {Ir a Aviso legal, privacidad y cookies (5)};
+\draw[flecha] (s) -- (dk);
+\draw[flecha] (dk) -- node[etq, above]{no} (k1);
+\draw[flecha] (k1) -- (k2);
+\draw[flecha] (k2) -- (u);
+\draw[flecha] (dk) -- node[etq, right]{sí} (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\draw[flecha] (d.east) -- node[etq, above, pos=0.62]{Pulsa Configurar\\cookies en el pie} (d.east -| f) |- (k1.east);
+\draw[flecha] (b4.east) -| (f);
+\draw[flecha] (b3.south) |- (f);
+\rama{d}{b1}{Pulsa un\\trabajo}
+\rama{d}{b2}{Pulsa una\\máquina}
+\rama{d}{m}{Usa el menú\\o un acceso}
+\rama{d}{b3}{Pulsa el\\teléfono}
+\rama{d}{b4}{Pulsa\\WhatsApp}
+\rama[8mm]{m}{m1}{}
+\rama[8mm]{m}{m2}{}
+\rama[8mm]{m}{m3}{}
+\rama[8mm]{m}{m4}{}
+\rama[8mm]{m}{m5}{}
+\volver{b1}{u}{rail}
+\end{tikzpicture}
+\caption{Inicio (\O). El aviso de cookies sale en la primera visita a cualquier página, no solo en Inicio, y el enlace «Configurar cookies» del pie lo vuelve a abrir desde cualquier página. Las máquinas destacadas no se añaden a la cesta desde aquí: para eso hay que elegir compra o alquiler y fechas, y eso se hace en su ficha.}
+\label{fig:v-inicio}
+\end{figure}
+
+\pagina{1}{Venta y alquiler de maquinaria: listado de máquinas con filtros}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{1 Venta y alquiler de maquinaria}
+\node[union] (u) at (0,-0.7) {};
+\node[es, text width=3.0cm] (f) at (0,-1.6) {Elige venta o alquiler y el tipo de máquina};
+\node[op, text width=3.2cm] (l) at (0,-2.9) {Mostrar las máquinas que cumplen los filtros};
+\node[dec] (d1) at (0,-4.4) {¿Hay alguna\\máquina?};
+\node[op] (e) at (-3.4,-4.4) {Avisar: no hay máquinas con esos filtros};
+\node[dec] (d2) at (0,-6.0) {¿Qué hace el\\visitante?};
+\coordinate (rail) at (-5.2,0);
+\node[salto] (c) at (0,-7.7) {Ir a la ficha de la máquina (1.1)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (l);
+\draw[flecha] (l) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{no} (e);
+\draw[flecha] (e.north) |- (u.west);
+\draw[flecha] (d1) -- node[etq, right]{sí} (d2);
+\draw[flecha] (d2.west) -- node[etq, below]{Cambia los filtros} (d2.west -| rail) |- (u);
+\draw[flecha] (d2) -- node[etq, right]{Pulsa una máquina} (c);
+\end{tikzpicture}
+\caption{Venta y alquiler de maquinaria (1). Desde el listado no se añade nada a la cesta: cada máquina se abre en su ficha.}
+\label{fig:v-maquinaria}
+\end{figure}
+
+\pagina{1.1}{Ficha de la máquina: fotos, características, precio y añadirla a la cesta}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{1.1 Ficha de la máquina}
+\node[union] (u) at (0,-0.7) {};
+\node[op, text width=3.2cm] (a) at (0,-1.7) {Mostrar las fotos, las características y el precio de la máquina};
+\node[dec] (d) at (0,-3.3) {¿Qué hace el\\visitante?};
+\coordinate (rail) at (-5.8,0);
+\node[op] (c1) at (-4.2,-5.7) {Ampliar la galería de fotos};
+\node[op] (c2) at (-1.4,-5.7) {Abrir WhatsApp con el nombre de la máquina};
+\node[fin] (f) at (-1.4,-7.0) {};
+\node[salto] (c3) at (1.4,-5.7) {Volver al listado de máquinas (1) con los filtros};
+\node[dec] (c4) at (4.2,-5.7) {¿Compra o\\alquiler?};
+\node[es] (fe) at (4.2,-7.3) {Fechas de inicio y fin del alquiler};
+\node[union] (u2) at (4.2,-8.3) {};
+\node[op] (ad) at (4.2,-9.1) {Añadir la máquina a la cesta};
+\node[dec] (dc) at (4.2,-10.5) {¿Sigue mirando o\\va a la cesta?};
+\node[salto] (vm) at (-0.6,-10.5) {Volver al listado de máquinas (1)};
+\node[salto] (vc) at (4.2,-12.1) {Ir a la cesta (4)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{c1}{Pulsa una\\foto}
+\rama{d}{c2}{Pulsa\\WhatsApp}
+\rama{d}{c3}{Pulsa\\Volver}
+\rama{d}{c4}{Pulsa Añadir\\a la cesta}
+\draw[flecha] (c4) -- node[etq, right]{Alquiler} (fe);
+\draw[flecha] (c4.east) -- node[etq, above]{Compra} ++(0.5,0) |- (u2);
+\draw[flecha] (fe) -- (u2);
+\draw[flecha] (u2) -- (ad);
+\draw[flecha] (ad) -- (dc);
+\draw[flecha] (dc) -- node[etq, below]{Sigue\\mirando} (vm);
+\draw[flecha] (dc) -- node[etq, right]{Va a la cesta} (vc);
+\draw[flecha] (c2) -- (f);
+\volver{c1}{u}{rail}
+\end{tikzpicture}
+\caption{Ficha de la máquina (1.1). Si la máquina solo se vende o solo se alquila, no se pregunta «¿Compra o alquiler?».}
+\label{fig:v-ficha}
+\end{figure}
+
+\pagina{2}{Servicios para maquinaria: listado de servicios con su tarifa}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{2 Servicios para maquinaria}
+\node[op, text width=3.4cm] (a) at (0,-1.2) {Mostrar los servicios con su tarifa: elevación con operador, transporte, reparación y montaje};
+\node[salto, text width=2.6cm] (b) at (0,-3.0) {Ir a la ficha del servicio pulsado (2.1, 2.2 o 2.3)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- node[etq, right]{Pulsa un servicio} (b);
+\end{tikzpicture}
+\caption{Servicios para maquinaria (2). Igual que las máquinas, cada servicio se contrata desde su ficha, porque pide sus propias opciones.}
+\label{fig:v-servicios}
+\end{figure}
+
+\pagina{2.1--2.3}{Ficha de cada servicio (elevación con operador, transporte, reparación y montaje): contratarlo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{2.1--2.3 Ficha de cada servicio}
+\node[op, text width=3.2cm] (a) at (0,-1.1) {Mostrar la descripción, las fotos, la tarifa y las opciones del servicio};
+\node[dec] (d) at (0,-2.8) {¿Qué hace el\\visitante?};
+\node[salto] (c2) at (-2.4,-5.4) {Ir al mapa del taller en Quiénes somos y contacto (3)};
+\node[es, text width=2.8cm] (c3) at (2.4,-5.4) {Opciones: con o sin operador y fechas (2.1); origen, destino y fecha (2.2); qué hay que reparar o montar (2.3)};
+\node[dec] (dd) at (2.4,-7.9) {¿Están todas las\\opciones obligatorias?};
+\node[op] (ad) at (2.4,-9.7) {Añadir el servicio a la cesta};
+\node[dec] (dc) at (2.4,-11.1) {¿Sigue mirando o\\va a la cesta?};
+\node[salto] (vs) at (-2.0,-11.1) {Volver a Servicios para maquinaria (2)};
+\node[salto] (vc) at (2.4,-12.7) {Ir a la cesta (4)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{c2}{Pulsa Ver taller\\(solo en 2.3)}
+\rama{d}{c3}{Rellena las\\opciones}
+\draw[flecha] (c3) -- node[etq, left]{Pulsa Añadir\\a la cesta} (dd);
+\draw[flecha] (dd.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se marcan\\las que faltan} (c3.east);
+\draw[flecha] (dd) -- node[etq, right]{sí} (ad);
+\draw[flecha] (ad) -- (dc);
+\draw[flecha] (dc) -- node[etq, below]{Sigue\\mirando} (vs);
+\draw[flecha] (dc) -- node[etq, right]{Va a la cesta} (vc);
+\end{tikzpicture}
+\caption{Fichas de servicio: 2.1 Elevación con operador, 2.2 Transporte de maquinaria y 2.3 Reparación y montaje. Funcionan igual; solo cambian las opciones que pide cada una. Las opciones están en la propia ficha: no hay que pulsar nada para verlas, y el botón «Añadir a la cesta» comprueba que estén completas.}
+\label{fig:v-fichas-servicio}
+\end{figure}
+
+\pagina{3}{Quiénes somos y contacto: presentación y formas de contactar}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{3 Quiénes somos y contacto}
+\node[op, text width=3.4cm] (a) at (0,-1.3) {Mostrar la presentación, el teléfono, WhatsApp, el correo, el mapa y el horario};
+\node[dec] (d) at (0,-3.0) {¿Qué pulsa el\\visitante?};
+\node[op] (b1) at (-4.2,-5.0) {Llamar a Hermagas};
+\node[op, text width=2.2cm] (b2) at (-1.4,-5.0) {Abrir WhatsApp con un mensaje ya escrito};
+\node[op] (b3) at (1.4,-5.0) {Escribir un correo a Hermagas};
+\node[salto] (b4) at (4.2,-5.0) {Abrir la ruta al taller en Google Maps};
+\node[union] (fu) at (-1.4,-6.2) {};
+\node[fin] (f) at (-1.4,-6.9) {};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{El teléfono}
+\rama{d}{b2}{WhatsApp}
+\rama{d}{b3}{El correo}
+\rama{d}{b4}{El mapa}
+\draw[flecha] (b1) |- (fu);
+\draw[flecha] (b2) -- (fu);
+\draw[flecha] (b3) |- (fu);
+\draw[flecha] (fu) -- (f);
+\end{tikzpicture}
+\caption{Quiénes somos y contacto (3). Teléfono, WhatsApp y correo abren otra aplicación con un toque; el mapa abre la web de Google Maps.}
+\label{fig:v-contacto}
+\end{figure}
+
+\pagina{4}{Cesta: revisar los artículos y comprarlos o pedir presupuesto}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(-5,0)}{4 Cesta}
+\node[dec] (d0) at (-5,-1.2) {¿Hay artículos\\en la cesta?};
+\node[op] (v) at (-0.9,-1.2) {Mostrar «La cesta está vacía»};
+\node[salto] (v2) at (2.4,-1.2) {Ir a Venta y alquiler de maquinaria (1)};
+\node[union] (u1) at (-5,-2.4) {};
+\node[op, text width=3.2cm] (p1) at (-5,-3.3) {Paso 1, Cesta: mostrar los artículos, sus precios y el total};
+\node[dec] (d1) at (-5,-4.8) {¿Qué hace el\\visitante?};
+\node[op] (c1) at (-1.0,-4.8) {Recalcular el total};
+\coordinate (rail) at (-7.6,0);
+\node[es, text width=4.0cm] (p2) at (-5,-6.6) {Paso 2, Entrega: recogida en el taller o dirección de la obra (transporte incluido)};
+\node[dec] (d2) at (-5,-8.0) {¿Qué pulsa?};
+\node[dec] (dp) at (-5,-9.4) {¿Algún artículo\\a consultar?};
+% Paso 3 con los dos botones
+\node[op, text width=3.0cm] (pa) at (-0.4,-9.4) {Paso 3, Datos: botones Comprar y Solicitar presupuesto};
+\node[es, text width=2.8cm] (ea) at (-0.4,-10.9) {Datos de contacto y facturación, y casilla de privacidad};
+\node[dec] (da) at (-0.4,-12.4) {¿Qué botón\\pulsa?};
+% Comprar
+\node[dec] (va) at (4.0,-12.4) {¿Datos\\completos?};
+\node[salto, text width=2.4cm] (pas) at (4.0,-13.8) {Paso 4, Pago: pasarela del banco};
+\node[dec] (d4) at (4.0,-15.3) {¿El banco\\acepta el pago?};
+\node[op, text width=3.4cm] (ped) at (-0.4,-15.3) {Crear el pedido, vaciar la cesta y mostrar «Gracias por su compra»};
+\node[es, text width=2.6cm] (cf1) at (-0.4,-16.8) {Correo de confirmación del pedido};
+\node[salto] (fin1) at (-0.4,-18.0) {Volver a Inicio (\O)};
+% Paso 3 solo con Solicitar presupuesto
+\node[op, text width=3.6cm] (pb) at (-5,-11.0) {Paso 3, Datos: aviso de artículos a consultar y solo el botón Solicitar presupuesto};
+\node[es, text width=2.8cm] (eb) at (-5,-12.45) {Datos de contacto y casilla de privacidad};
+\node[union] (ub) at (-5,-13.25) {};
+\node[dec] (vb) at (-5,-14.1) {¿Datos\\completos?};
+\node[op, text width=3.6cm] (tk) at (-5,-15.4) {Registrar la solicitud, vaciar la cesta y mostrar «Solicitud enviada»};
+\node[es, text width=2.8cm] (cf2) at (-5,-16.8) {Correo de confirmación con el número de solicitud};
+\node[salto] (fin2) at (-5,-18.0) {Volver a Inicio (\O)};
+\draw[flecha] (s) -- (d0);
+\draw[flecha] (d0) -- node[etq, above]{no} (v);
+\draw[flecha] (v) -- (v2);
+\draw[flecha] (d0) -- node[etq, right]{sí} (u1);
+\draw[flecha] (u1) -- (p1);
+\draw[flecha] (p1) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{Cambia fechas\\o quita algo} (c1);
+\draw[flecha] (c1.north) |- (u1.east);
+\draw[flecha] (d1) -- node[etq, right]{Pulsa Continuar} (p2);
+\draw[flecha] (p2) -- (d2);
+\draw[flecha] (d2.west) -- node[etq, above]{Atrás} (d2.west -| rail) |- (u1.west);
+\draw[flecha] (d2) -- node[etq, right]{Continuar} (dp);
+\draw[flecha] (dp) -- node[etq, above]{no} (pa);
+\draw[flecha] (dp) -- node[etq, right]{sí} (pb);
+% Comprar
+\draw[flecha] (pa) -- (ea);
+\draw[flecha] (ea) -- (da);
+\draw[flecha] (da) -- node[etq, above]{Comprar} (va);
+\draw[flecha] (va.north) |- node[etq, pos=0.25, right]{no: se marcan\\los que faltan} (ea.east);
+\draw[flecha] (va) -- node[etq, right]{sí} (pas);
+\draw[flecha] (pas) -- (d4);
+\draw[flecha] (d4.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se muestra\\por qué falló} (pas.east);
+\draw[flecha] (d4) -- node[etq, above]{sí} (ped);
+\draw[flecha] (ped) -- (cf1);
+\draw[flecha] (cf1) -- (fin1);
+% Solicitar presupuesto
+\draw[flecha] (da.west) -- node[etq, above]{Solicitar\\presupuesto} ++(-1.1,0) |- (ub.east);
+\draw[flecha] (pb) -- (eb);
+\draw[flecha] (eb) -- (ub);
+\draw[flecha] (ub) -- (vb);
+\draw[flecha] (vb.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no} (eb.west);
+\draw[flecha] (vb) -- node[etq, right]{sí} (tk);
+\draw[flecha] (tk) -- (cf2);
+\draw[flecha] (cf2) -- (fin2);
+\end{tikzpicture}
+\caption{Cesta (4). Una barra de pasos (Cesta, Entrega, Datos y Pago) indica al visitante en qué punto del proceso está; el paso de pago solo aparece si compra, y cada paso tiene su botón «Atrás» (solo se dibuja el del paso 2). El paso 2 solo pregunta cómo se entregan las máquinas: el transporte va incluido en su precio, por eso no cambia el total, y la dirección de entrega no se vuelve a pedir en el paso 3. El transporte contratado como servicio (2.2) ya trae su origen y destino, así que la cesta no los pide; si en la cesta solo hay servicios, el paso 2 no aparece. Si algún artículo tiene «Precio: consultar», solo se muestra el botón «Solicitar presupuesto».}
+\label{fig:v-cesta}
+\end{figure}
+
+\pagina{4.1}{Presupuesto recibido: aceptarlo, pedir otro o rechazarlo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{4.1 Presupuesto recibido}
+\node[etq, left=2mm of s] {Se abre desde el\\enlace del correo};
+\node[op, text width=3.2cm] (a) at (0,-1.3) {Mostrar el presupuesto, su validez, su estado y el historial};
+\node[dec] (d) at (0,-3.1) {¿Qué hace el\\visitante?};
+\coordinate (rail) at (-4.4,0);
+% Aceptar y pagar
+\node[dec] (dv) at (-1.9,-5.4) {¿Sigue\\vigente?};
+\node[op, text width=3.0cm] (ac) at (-1.9,-7.1) {Marcar el presupuesto como aceptado y pendiente de pago};
+\node[union] (up) at (-1.9,-8.3) {};
+\node[salto, text width=2.4cm] (pas) at (-1.9,-9.2) {Pagar en la pasarela del banco};
+\node[dec] (d4) at (-1.9,-10.8) {¿El banco\\acepta el pago?};
+\node[op, text width=3.0cm] (ped) at (-1.9,-12.5) {Crear el pedido y mostrar «Gracias por su compra»};
+\node[es, text width=2.8cm] (cf1) at (-1.9,-14.0) {Correo de confirmación del pedido};
+\node[salto] (vi) at (-1.9,-15.3) {Volver a Inicio (\O)};
+\node[op, text width=2.6cm] (cad) at (1.4,-5.4) {Avisar: ha caducado y hay que pedir otro};
+% Pedir otro
+\node[es] (n1) at (4.4,-5.4) {Motivo y, si quiere, importe que propone};
+\node[union] (un) at (4.4,-6.8) {};
+\node[op, text width=2.6cm] (n2) at (4.4,-7.6) {Enviar la petición a Hermagas};
+\node[es, text width=2.6cm] (n3) at (4.4,-9.0) {Correo de confirmación de la petición};
+\node[op, text width=2.8cm] (n4) at (4.4,-10.6) {Mostrar «Presupuesto solicitado: le llegará por correo»};
+\node[fin] (f2) at (4.4,-11.9) {};
+% Rechazar
+\node[op, text width=2.8cm] (r1) at (7.6,-5.4) {Marcar el presupuesto como rechazado y avisar a Hermagas};
+\node[fin] (f3) at (7.6,-6.8) {};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{dv}{Acepta}
+\rama{d}{n1}{Pide otro}
+\rama{d}{r1}{Rechaza}
+\draw[flecha] (d.west) -- node[etq, above]{Paga uno ya\\aceptado} (d.west -| rail) |- (up.west);
+\draw[flecha] (dv) -- node[etq, above]{no} (cad);
+\draw[flecha] (dv) -- node[etq, right]{sí} (ac);
+\draw[flecha] (ac) -- (up);
+\draw[flecha] (up) -- (pas);
+\draw[flecha] (pas) -- (d4);
+\draw[flecha] (d4.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se muestra\\por qué falló} (pas.east);
+\draw[flecha] (d4) -- node[etq, right]{sí} (ped);
+\draw[flecha] (ped) -- (cf1);
+\draw[flecha] (cf1) -- (vi);
+\draw[flecha] (cad.south) |- node[etq, pos=0.25, left]{Pulsa Pedir\\uno nuevo} (un.west);
+\draw[flecha] (n1) -- (un);
+\draw[flecha] (un) -- (n2);
+\draw[flecha] (n2) -- (n3);
+\draw[flecha] (n3) -- (n4);
+\draw[flecha] (n4) -- (f2);
+\draw[flecha] (r1) -- (f3);
+\end{tikzpicture}
+\caption{Presupuesto recibido (4.1). El visitante solo puede aceptar presupuestos que le envía Hermagas. Aceptar y pagar son pasos distintos: si acepta pero no llega a pagar, el presupuesto queda aceptado y pendiente de pago, y puede pagarlo más tarde desde el mismo enlace. Si al aceptar el presupuesto ha caducado, se pide otro sin tener que dar ningún motivo. La espera del presupuesto nuevo no forma parte del flujo: cuando Hermagas lo envía, llega otro correo y el diagrama empieza de nuevo.}
+\label{fig:v-presupuesto}
+\end{figure}
+
+\pagina{5}{Aviso legal, privacidad y cookies: textos legales}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{5 Aviso legal, privacidad y cookies}
+\node[union] (u) at (0,-0.7) {};
+\node[op, text width=3.4cm] (a) at (0,-1.7) {Mostrar el índice y los textos: aviso legal, privacidad, política de cookies y condiciones de compra};
+\node[dec] (d) at (0,-3.4) {¿Qué hace el\\visitante?};
+\coordinate (rail) at (-3.6,0);
+\node[op] (b1) at (-2.0,-5.7) {Bajar hasta el apartado elegido};
+\node[salto] (b3) at (2.0,-5.7) {Volver a Inicio (\O)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa un\\apartado}
+\rama{d}{b3}{Pulsa Volver\\a Inicio}
+\volver{b1}{u}{rail}
+\end{tikzpicture}
+\caption{Aviso legal, privacidad y cookies (5). Aquí solo se leen los textos. Las cookies se aceptan, rechazan o configuran desde el aviso que sale en la primera visita o desde el enlace «Configurar cookies» del pie de cualquier página (\cref{fig:v-inicio}), sin tener que entrar en esta página.}
+\label{fig:v-legal}
+\end{figure}
+
+% ---------------------------------------------------------------
+\clearpage
+\section{Administrador}
+\label{sec:administrador}
+
+\pagina{\O}{Panel de administración: resumen de presupuestos y pedidos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{\O{} Panel de administración}
+\node[dec] (dl) at (0,-1.3) {¿Ha iniciado\\sesión?};
+\node[es] (l1) at (3.6,-1.3) {Usuario y contraseña};
+\node[dec] (l2) at (3.6,-2.9) {¿Son\\correctos?};
+\node[union] (u) at (0,-2.9) {};
+\node[op, text width=3.4cm] (a) at (0,-4) {Mostrar los contadores, los últimos presupuestos y los últimos pedidos};
+\node[dec] (d) at (0,-5.8) {¿Qué hace el\\administrador?};
+\node[salto] (b1) at (-5.6,-8.6) {Ir a Responder al presupuesto (3.1)};
+\node[salto] (b2) at (-3,-8.6) {Ir al detalle del pedido (4.1)};
+\node[dec] (m) at (0,-8.6) {¿Qué sección\\elige?};
+\node[op] (b3) at (2.9,-8.6) {Cerrar la sesión};
+\node[salto, text width=2.2cm] (b4) at (6.1,-8.6) {Ir a Inicio de la web (\O{} del Visitante)};
+\node[salto] (m1) at (-6.4,-11.2) {Ir a Gestión del catálogo (1)};
+\node[salto] (m2) at (-3.84,-11.2) {Ir a Trabajos destacados (2)};
+\node[salto] (m3) at (-1.28,-11.2) {Ir a Presupuestos solicitados (3)};
+\node[salto] (m4) at (1.28,-11.2) {Ir a Seguimiento de pedidos (4)};
+\node[salto] (m5) at (3.84,-11.2) {Ir a Clientes registrados (5, fase 2)};
+\node[salto] (m6) at (6.4,-11.2) {Ir a Alquileres de clientes (6, fase 2)};
+\draw[flecha] (s) -- (dl);
+\draw[flecha] (dl) -- node[etq, above]{no} (l1);
+\draw[flecha] (l1) -- (l2);
+\draw[flecha] (l2.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se avisa\\del error} (l1.east);
+\draw[flecha] (l2) -- node[etq, above]{sí} (u);
+\draw[flecha] (dl) -- node[etq, right]{sí} (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa un\\presupuesto}
+\rama{d}{b2}{Pulsa un\\pedido}
+\rama{d}{m}{Usa el\\menú}
+\rama{d}{b3}{Pulsa Cerrar\\sesión}
+\draw[flecha] (b3) -- (b4);
+\rama[8mm]{m}{m1}{}
+\rama[8mm]{m}{m2}{}
+\rama[8mm]{m}{m3}{}
+\rama[8mm]{m}{m4}{}
+\rama[8mm]{m}{m5}{}
+\rama[8mm]{m}{m6}{}
+\end{tikzpicture}
+\caption{Panel de administración (\O). Todas las páginas del Administrador piden haber iniciado sesión; si no, se muestra este mismo acceso. El menú está en todas sus páginas y solo se dibuja aquí. Clientes registrados y Alquileres de clientes solo aparecen en fase 2.}
+\label{fig:a-panel}
+\end{figure}
+
+\pagina{1}{Gestión del catálogo: máquinas y servicios}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{1 Gestión del catálogo}
+\node[union] (u) at (0,-0.8) {};
+\node[es, text width=3.0cm] (f) at (0,-1.8) {Filtro: máquinas o servicios y tipo};
+\node[op, text width=3.4cm] (a) at (0,-3.1) {Mostrar las fichas que cumplen el filtro, publicadas y ocultas, con su estado};
+\node[dec] (d) at (0,-4.9) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-4.8,0);
+\node[op] (b1) at (-3,-7.7) {Cambiar el estado de la ficha};
+\node[salto, text width=2.4cm] (b2) at (0,-7.7) {Ir a Alta y edición (1.1) con la ficha cargada};
+\node[salto, text width=2.4cm] (b3) at (3,-7.7) {Ir a Alta y edición (1.1) con el formulario vacío};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (a);
+\draw[flecha] (a) -- (d);
+\draw[flecha] (d.west) -- node[etq, above]{Cambia el filtro} (d.west -| rail) |- (u.west);
+\rama{d}{b1}{Pulsa Publicar,\\Ocultar o Destacar}
+\rama{d}{b2}{Pulsa una\\ficha}
+\rama{d}{b3}{Pulsa Nueva máquina\\o Nuevo servicio}
+\volver{b1}{u}{rail}
+\end{tikzpicture}
+\caption{Gestión del catálogo (1). Publicar, ocultar o destacar una ficha se hace con un clic desde la tabla, sin abrir la ficha.}
+\label{fig:a-catalogo}
+\end{figure}
+
+\pagina{1.1}{Alta y edición de máquina o servicio}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{1.1 Alta y edición de máquina o servicio}
+\node[dec] (dn) at (0,-1.3) {¿Ficha nueva\\o existente?};
+\node[op] (n1) at (-3.2,-2.7) {Mostrar el formulario vacío};
+\node[op] (n2) at (3.2,-2.7) {Mostrar el formulario con los datos guardados};
+\node[union] (u) at (0,-3.7) {};
+\node[es, text width=3.6cm] (f) at (0,-4.8) {Datos de la ficha, precio o tarifa (o «Precio: consultar») y fotos};
+\node[dec] (d) at (0,-6.6) {¿Qué pulsa el\\administrador?};
+\node[dec] (c1) at (-4.8,-9.5) {¿Datos\\completos?};
+\node[op, text width=2.8cm] (g) at (-4.8,-11.2) {Guardar la ficha como borrador o publicada y mostrar «Ficha guardada»};
+\node[salto] (g2) at (-4.8,-12.8) {Volver a Gestión del catálogo (1)};
+\node[op, text width=2.8cm] (c2) at (-1.6,-9.5) {Marcarla como vendida o alquilada y quitarla de la web};
+\node[salto] (c22) at (-1.6,-11.2) {Volver a Gestión del catálogo (1)};
+\node[salto, text width=2.2cm] (c4) at (1.4,-9.5) {Volver a Gestión del catálogo (1) sin guardar};
+\node[dec] (c3) at (4.6,-9.5) {¿Confirma que\\la elimina?};
+\node[op] (e) at (4.6,-11.2) {Eliminar la ficha y sus fotos};
+\node[salto] (e2) at (4.6,-12.6) {Volver a Gestión del catálogo (1)};
+\draw[flecha] (s) -- (dn);
+\draw[flecha] (dn.west) -| node[etq, pos=0.25, above]{Nueva} (n1);
+\draw[flecha] (dn.east) -| node[etq, pos=0.25, above]{Existente} (n2);
+\draw[flecha] (n1) |- (u);
+\draw[flecha] (n2) |- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (d);
+\rama{d}{c1}{Pulsa Guardar\\o Publicar}
+\rama{d}{c2}{Pulsa Vendida o\\alquilada (máquinas)}
+\rama{d}{c4}{Pulsa\\Cancelar}
+\rama{d}{c3}{Pulsa\\Eliminar}
+\draw[flecha] (c1.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se marcan\\los que faltan} (f.west);
+\draw[flecha] (c1) -- node[etq, right]{sí} (g);
+\draw[flecha] (g) -- (g2);
+\draw[flecha] (c2) -- (c22);
+\draw[flecha] (c3) -- node[etq, right]{sí} (e);
+\draw[flecha] (e) -- (e2);
+\draw[flecha] (c3.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no} (f.east);
+\end{tikzpicture}
+\caption{Alta y edición de máquina o servicio (1.1). El alta y la edición usan el mismo formulario. Si se marca «Precio: consultar», el artículo no se puede comprar online: solo se puede pedir presupuesto desde la cesta (4 del Visitante).}
+\label{fig:a-ficha}
+\end{figure}
+
+\pagina{2}{Trabajos destacados en Inicio}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{2 Trabajos destacados en Inicio}
+\node[union] (u) at (0,-0.8) {};
+\node[op, text width=3.4cm] (a) at (0,-1.8) {Mostrar los trabajos y si salen o no en Inicio};
+\node[dec] (d) at (0,-3.5) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-4.8,0);
+\node[op] (b1) at (-3,-6.3) {Cambiar si el trabajo sale en Inicio};
+\node[salto, text width=2.4cm] (b2) at (0,-6.3) {Ir a Alta y edición de trabajo (2.1) con el trabajo cargado};
+\node[salto, text width=2.4cm] (b3) at (3,-6.3) {Ir a Alta y edición de trabajo (2.1) con el formulario vacío};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa Mostrar\\u Ocultar}
+\rama{d}{b2}{Pulsa un\\trabajo}
+\rama{d}{b3}{Pulsa Nuevo\\trabajo}
+\volver{b1}{u}{rail}
+\end{tikzpicture}
+\caption{Trabajos destacados en Inicio (2).}
+\label{fig:a-trabajos}
+\end{figure}
+
+\pagina{2.1}{Alta y edición de trabajo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{2.1 Alta y edición de trabajo}
+\node[dec] (dn) at (0,-1.3) {¿Trabajo nuevo\\o existente?};
+\node[op] (n1) at (-3.2,-2.7) {Mostrar el formulario vacío};
+\node[op] (n2) at (3.2,-2.7) {Mostrar el formulario con los datos guardados};
+\node[union] (u) at (0,-3.7) {};
+\node[es, text width=3.8cm] (f) at (0,-4.9) {Título, servicio, municipio, año, descripción, 1--4 fotos, nombre del cliente y si autoriza publicarlo};
+\node[dec] (d) at (0,-6.8) {¿Qué pulsa el\\administrador?};
+\node[dec] (c1) at (-4,-9.6) {¿Datos\\completos?};
+\node[dec] (ca) at (-4,-11.3) {¿Autoriza el cliente\\a publicar su nombre?};
+\node[op] (oc) at (0.4,-11.3) {Ocultar el nombre del cliente};
+\node[union] (uf) at (-4,-12.7) {};
+\node[op, text width=2.8cm] (g) at (-4,-13.6) {Guardar el trabajo y mostrar «Trabajo guardado»};
+\node[salto] (g2) at (-4,-15.2) {Volver a Trabajos destacados (2)};
+\node[salto, text width=2.2cm] (c4) at (0,-9.6) {Volver a Trabajos destacados (2) sin guardar};
+\node[dec] (c3) at (4,-9.6) {¿Confirma que\\lo elimina?};
+\node[op, text width=2.8cm] (e) at (4,-11.3) {Eliminar el trabajo y sus fotos};
+\node[salto] (e2) at (4,-12.7) {Volver a Trabajos destacados (2)};
+\draw[flecha] (s) -- (dn);
+\draw[flecha] (dn.west) -| node[etq, pos=0.25, above]{Nuevo} (n1);
+\draw[flecha] (dn.east) -| node[etq, pos=0.25, above]{Existente} (n2);
+\draw[flecha] (n1) |- (u);
+\draw[flecha] (n2) |- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (d);
+\rama{d}{c1}{Pulsa\\Guardar}
+\rama{d}{c4}{Pulsa\\Cancelar}
+\rama{d}{c3}{Pulsa\\Eliminar}
+\draw[flecha] (c1.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se marcan\\los que faltan} (f.west);
+\draw[flecha] (c1) -- node[etq, right]{sí} (ca);
+\draw[flecha] (ca) -- node[etq, above]{no} (oc);
+\draw[flecha] (oc) |- (uf);
+\draw[flecha] (ca) -- node[etq, right]{sí} (uf);
+\draw[flecha] (uf) -- (g);
+\draw[flecha] (g) -- (g2);
+\draw[flecha] (c3) -- node[etq, right]{sí} (e);
+\draw[flecha] (e) -- (e2);
+\draw[flecha] (c3.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no} (f.east);
+\end{tikzpicture}
+\caption{Alta y edición de trabajo (2.1). Sin la autorización del cliente, su nombre se guarda pero no se publica.}
+\label{fig:a-trabajo}
+\end{figure}
+
+\pagina{3}{Presupuestos solicitados}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{3 Presupuestos solicitados}
+\node[union] (u) at (0,-0.7) {};
+\node[es, text width=3.0cm] (f) at (0,-1.6) {Filtros: estado, servicio y fecha};
+\node[op, text width=3.4cm] (l) at (0,-3.0) {Mostrar las solicitudes que cumplen los filtros, el recuento del mes y cómo nos conocieron};
+\node[dec] (d1) at (0,-4.7) {¿Hay alguna\\solicitud?};
+\node[op] (e) at (-3.6,-4.7) {Avisar: no hay solicitudes con esos filtros};
+\node[dec] (d2) at (0,-6.3) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-5.4,0);
+\node[salto] (c) at (0,-8.0) {Ir a Responder al presupuesto (3.1)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (l);
+\draw[flecha] (l) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{no} (e);
+\draw[flecha] (e.north) |- (u.west);
+\draw[flecha] (d1) -- node[etq, right]{sí} (d2);
+\draw[flecha] (d2.west) -- node[etq, below]{Cambia los filtros} (d2.west -| rail) |- (u);
+\draw[flecha] (d2) -- node[etq, right]{Pulsa una solicitud} (c);
+\end{tikzpicture}
+\caption{Presupuestos solicitados (3).}
+\label{fig:a-presupuestos}
+\end{figure}
+
+\pagina{3.1}{Responder al presupuesto: conversación}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{3.1 Responder al presupuesto}
+\node[union] (u) at (0,-0.8) {};
+\node[op, text width=3.6cm] (a) at (0,-1.9) {Mostrar la cesta solicitada, los datos del cliente, el historial, el estado y las notas internas};
+\node[dec] (d) at (0,-3.8) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-7.0,0);
+% Nota interna
+\node[es] (n1) at (-5.4,-6.6) {Nota interna};
+\node[op] (n2) at (-5.4,-7.8) {Guardar la nota};
+% Contactar
+\node[op, text width=2.4cm] (k1) at (-2.4,-6.6) {Contactar por teléfono, WhatsApp o correo};
+\node[fin] (k2) at (-2.4,-7.9) {};
+% Enviar presupuesto
+\node[es, text width=2.6cm] (p1) at (1.0,-6.6) {Importe por artículo, total con el transporte incluido, validez y mensaje};
+\node[dec] (p2) at (1.0,-8.9) {¿Datos\\completos?};
+\node[op, text width=2.8cm] (p3) at (1.0,-10.6) {Enviar el presupuesto y pasar a «Pendiente del cliente»};
+\node[es, text width=2.6cm] (p4) at (1.0,-12.2) {Correo al cliente con el enlace a 4.1 del Visitante};
+\node[salto] (p5) at (1.0,-13.7) {Volver a Presupuestos solicitados (3)};
+% Cerrar sin acuerdo
+\node[dec] (x1) at (5.0,-6.6) {¿Confirma el\\cierre?};
+\node[op] (x2) at (5.0,-8.2) {Cerrar la solicitud «sin acuerdo»};
+\node[salto] (x3) at (5.0,-9.6) {Volver a Presupuestos solicitados (3)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{n1}{Añade una\\nota}
+\rama{d}{k1}{Pulsa Llamar,\\WhatsApp o Correo}
+\rama{d}{p1}{Pulsa Enviar\\presupuesto}
+\rama{d}{x1}{Pulsa Cerrar\\sin acuerdo}
+\draw[flecha] (n1) -- (n2);
+\volver{n2}{u}{rail}
+\draw[flecha] (k1) -- (k2);
+\draw[flecha] (p1) -- (p2);
+\draw[flecha] (p2.east) -- ++(0.4,0) |- node[etq, pos=0.25, right]{no} (p1.east);
+\draw[flecha] (p2) -- node[etq, right]{sí} (p3);
+\draw[flecha] (p3) -- (p4);
+\draw[flecha] (p4) -- (p5);
+\draw[flecha] (x1) -- node[etq, right]{sí} (x2);
+\draw[flecha] (x2) -- (x3);
+\draw[flecha] (x1.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no} (u.east);
+\end{tikzpicture}
+\caption{Responder al presupuesto (3.1). El administrador no puede dar un presupuesto por aceptado: solo lo acepta el cliente desde 4.1 del Visitante. La respuesta del cliente no se espera en esta página: si pide otro presupuesto, la solicitud vuelve a «Pendiente de Hermagas» y aparece en el panel (\O).}
+\label{fig:a-responder}
+\end{figure}
+
+\pagina{4}{Seguimiento de pedidos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df]
+\inicio{s}{(0,0)}{4 Seguimiento de pedidos}
+\node[union] (u) at (0,-0.7) {};
+\node[es, text width=3.0cm] (f) at (0,-1.6) {Filtro: estado del pedido};
+\node[op, text width=3.4cm] (l) at (0,-3.0) {Mostrar los pedidos pagados (compras y presupuestos aceptados) que cumplen el filtro};
+\node[dec] (d1) at (0,-4.7) {¿Hay algún\\pedido?};
+\node[op] (e) at (-3.6,-4.7) {Avisar: no hay pedidos con ese filtro};
+\node[dec] (d2) at (0,-6.3) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-5.4,0);
+\node[salto] (c) at (0,-8.0) {Ir al detalle del pedido (4.1)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (l);
+\draw[flecha] (l) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{no} (e);
+\draw[flecha] (e.north) |- (u.west);
+\draw[flecha] (d1) -- node[etq, right]{sí} (d2);
+\draw[flecha] (d2.west) -- node[etq, below]{Cambia el filtro} (d2.west -| rail) |- (u);
+\draw[flecha] (d2) -- node[etq, right]{Pulsa un pedido} (c);
+\end{tikzpicture}
+\caption{Seguimiento de pedidos (4).}
+\label{fig:a-pedidos}
+\end{figure}
+
+\pagina{4.1}{Detalle y estado del pedido}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{4.1 Detalle y estado del pedido}
+\node[union] (u) at (0,-0.7) {};
+\node[op, text width=4.0cm] (a) at (0,-2.3) {Mostrar los artículos, las fechas, el transporte, los datos del cliente, la referencia del pago y el estado};
+\node[dec] (d) at (0,-4.2) {¿Qué hace el\\administrador?};
+\coordinate (rail) at (-4.6,0);
+\node[es, text width=2.6cm] (b1) at (-2.6,-6.9) {Estado siguiente: En preparación o Entregado};
+\node[op] (b2) at (-2.6,-8.3) {Guardar el nuevo estado};
+\node[es, text width=2.6cm] (b3) at (-2.6,-9.6) {Correo al cliente con el nuevo estado};
+\node[salto] (c) at (2.6,-6.9) {Volver a Seguimiento de pedidos (4)};
+\draw[flecha] (s) -- (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Cambia el\\estado}
+\rama{d}{c}{Pulsa\\Volver}
+\draw[flecha] (b1) -- (b2);
+\draw[flecha] (b2) -- (b3);
+\volver{b3}{u}{rail}
+\end{tikzpicture}
+\caption{Detalle y estado del pedido (4.1). El selector solo ofrece el estado siguiente (Pagado, En preparación, Entregado); un pedido entregado ya no lo muestra.}
+\label{fig:a-pedido}
+\end{figure}
+
+\pagina{5}{Clientes registrados (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{5 Clientes registrados}
+\node[op, text width=3.4cm] (a) at (0,-1.2) {Mostrar los clientes registrados y si su cuenta está activa};
+\node[dec] (d) at (0,-2.9) {¿Qué hace el\\administrador?};
+\node[salto, text width=2.4cm] (b1) at (-2,-5.7) {Ir a Alta y edición de cliente (5.1) con el cliente cargado};
+\node[salto, text width=2.4cm] (b2) at (2,-5.7) {Ir a Alta y edición de cliente (5.1) con el formulario vacío};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa un\\cliente}
+\rama{d}{b2}{Pulsa Nuevo\\cliente}
+\end{tikzpicture}
+\caption{Clientes registrados (5), solo en fase 2.}
+\label{fig:a-clientes}
+\end{figure}
+
+\pagina{5.1}{Alta y edición de cliente (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{5.1 Alta y edición de cliente}
+\node[dec] (dn) at (0,-1.3) {¿Cliente nuevo\\o existente?};
+\node[op] (n1) at (-3.2,-2.7) {Mostrar el formulario vacío};
+\node[op] (n2) at (3.2,-2.7) {Mostrar el formulario con los datos del cliente};
+\node[union] (u) at (0,-3.7) {};
+\node[es, text width=3.6cm] (f) at (0,-4.8) {Razón social, CIF, contacto, teléfono, correo (usuario) y cuenta activa};
+\node[dec] (d) at (0,-6.6) {¿Qué pulsa el\\administrador?};
+\node[dec] (c1) at (-2.4,-9.2) {¿Datos\\completos?};
+\node[salto, text width=2.2cm] (c2) at (2.4,-9.2) {Volver a Clientes registrados (5) sin guardar};
+\node[dec] (c3) at (-2.4,-10.8) {¿Es un cliente\\nuevo?};
+\node[op] (k1) at (-2.4,-12.3) {Crear la cuenta};
+\node[es, text width=2.8cm] (k2) at (-2.4,-13.4) {Correo de bienvenida con el acceso};
+\node[union] (uf) at (-2.4,-14.5) {};
+\node[op, text width=2.6cm] (g) at (-2.4,-15.4) {Guardar los datos y mostrar «Cliente guardado»};
+\node[salto] (g2) at (-2.4,-16.9) {Volver a Clientes registrados (5)};
+\draw[flecha] (s) -- (dn);
+\draw[flecha] (dn.west) -| node[etq, pos=0.25, above]{Nuevo} (n1);
+\draw[flecha] (dn.east) -| node[etq, pos=0.25, above]{Existente} (n2);
+\draw[flecha] (n1) |- (u);
+\draw[flecha] (n2) |- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (d);
+\rama{d}{c1}{Pulsa\\Guardar}
+\rama{d}{c2}{Pulsa\\Cancelar}
+\draw[flecha] (c1.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se marcan\\los que faltan} (f.west);
+\draw[flecha] (c1) -- node[etq, right]{sí} (c3);
+\draw[flecha] (c3) -- node[etq, right]{sí} (k1);
+\draw[flecha] (k1) -- (k2);
+\draw[flecha] (k2) -- (uf);
+\draw[flecha] (c3.east) -- node[etq, above]{no} ++(1.2,0) |- (uf.east);
+\draw[flecha] (uf) -- (g);
+\draw[flecha] (g) -- (g2);
+\end{tikzpicture}
+\caption{Alta y edición de cliente (5.1), solo en fase 2. Para desactivar una cuenta se quita la marca «cuenta activa»: el cliente ya no puede entrar, pero sus datos se conservan.}
+\label{fig:a-cliente}
+\end{figure}
+
+\pagina{6}{Alquileres de clientes (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{6 Alquileres de clientes}
+\node[op, text width=3.4cm] (a) at (0,-1.2) {Mostrar los alquileres: cliente, máquina, fechas y estado};
+\node[dec] (d) at (0,-2.9) {¿Qué hace el\\administrador?};
+\node[salto, text width=2.4cm] (b1) at (-2,-5.7) {Ir a Detalle del alquiler (6.1) con el alquiler cargado};
+\node[salto, text width=2.4cm] (b2) at (2,-5.7) {Ir a Detalle del alquiler (6.1) con el formulario vacío};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa un\\alquiler}
+\rama{d}{b2}{Pulsa Nuevo\\alquiler}
+\end{tikzpicture}
+\caption{Alquileres de clientes (6), solo en fase 2.}
+\label{fig:a-alquileres}
+\end{figure}
+
+\pagina{6.1}{Detalle del alquiler (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{6.1 Detalle del alquiler}
+\node[dec] (dn) at (0,-1.3) {¿Alquiler nuevo\\o existente?};
+\node[op] (n1) at (-3.2,-2.7) {Mostrar el formulario vacío};
+\node[op] (n2) at (3.2,-2.7) {Mostrar el formulario con los datos del alquiler};
+\node[union] (u) at (0,-3.7) {};
+\node[es, text width=3.6cm] (f) at (0,-4.8) {Cliente, máquina, fecha de inicio y de fin, municipio de la obra y estado};
+\node[dec] (d) at (0,-6.6) {¿Qué pulsa el\\administrador?};
+\node[dec] (c1) at (-2.4,-9.2) {¿Datos\\completos?};
+\node[salto, text width=2.2cm] (c2) at (2.4,-9.2) {Volver a Alquileres de clientes (6) sin guardar};
+\node[op, text width=2.8cm] (g) at (-2.4,-10.9) {Guardar el alquiler y mostrar «Alquiler guardado»};
+\node[salto] (g2) at (-2.4,-12.3) {Volver a Alquileres de clientes (6)};
+\draw[flecha] (s) -- (dn);
+\draw[flecha] (dn.west) -| node[etq, pos=0.25, above]{Nuevo} (n1);
+\draw[flecha] (dn.east) -| node[etq, pos=0.25, above]{Existente} (n2);
+\draw[flecha] (n1) |- (u);
+\draw[flecha] (n2) |- (u);
+\draw[flecha] (u) -- (f);
+\draw[flecha] (f) -- (d);
+\rama{d}{c1}{Pulsa\\Guardar}
+\rama{d}{c2}{Pulsa\\Cancelar}
+\draw[flecha] (c1.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se marcan\\los que faltan} (f.west);
+\draw[flecha] (c1) -- node[etq, right]{sí} (g);
+\draw[flecha] (g) -- (g2);
+\end{tikzpicture}
+\caption{Detalle del alquiler (6.1), solo en fase 2. El alquiler guardado aparece en el área del cliente (2 del Cliente registrado).}
+\label{fig:a-alquiler}
+\end{figure}
+
+% ---------------------------------------------------------------
+\clearpage
+\section{Cliente registrado (fase 2)}
+\label{sec:cliente}
+
+Solo existe si Hermagas abre la zona privada. El cliente registrado ve además todas las páginas del Visitante y usa la misma cesta, con sus datos ya rellenados.
+
+\pagina{\O}{Panel de cliente: presupuestos y pedidos en curso}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{\O{} Panel de cliente}
+\node[dec] (dl) at (0,-1.3) {¿Ha iniciado\\sesión?};
+\node[es] (l1) at (3.6,-1.3) {Correo y contraseña};
+\node[dec] (l2) at (3.6,-2.9) {¿Son\\correctos?};
+\node[union] (u) at (0,-2.9) {};
+\node[op, text width=3.4cm] (a) at (0,-4) {Mostrar el saludo, los contadores y los últimos presupuestos};
+\node[dec] (d) at (0,-5.8) {¿Qué hace el\\cliente?};
+\node[salto] (b1) at (-3.8,-8.6) {Ir a la conversación del presupuesto (1.1)};
+\node[dec] (m) at (0,-8.6) {¿Qué sección\\elige?};
+\node[op] (b3) at (3,-8.6) {Cerrar la sesión};
+\node[salto, text width=2.2cm] (b4) at (6,-8.6) {Ir a Inicio de la web (\O{} del Visitante)};
+\node[salto] (m1) at (-3.9,-11.2) {Ir a Mis presupuestos (1)};
+\node[salto] (m2) at (-1.3,-11.2) {Ir a Mis pedidos y alquileres (2)};
+\node[salto] (m3) at (1.3,-11.2) {Ir a Mi cuenta (3)};
+\node[salto] (m4) at (3.9,-11.2) {Ir a la web pública (\O{} del Visitante)};
+\draw[flecha] (s) -- (dl);
+\draw[flecha] (dl) -- node[etq, above]{no} (l1);
+\draw[flecha] (l1) -- (l2);
+\draw[flecha] (l2.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se avisa\\del error} (l1.east);
+\draw[flecha] (l2) -- node[etq, above]{sí} (u);
+\draw[flecha] (dl) -- node[etq, right]{sí} (u);
+\draw[flecha] (u) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pulsa un\\presupuesto}
+\rama{d}{m}{Usa el\\menú}
+\rama{d}{b3}{Pulsa Cerrar\\sesión}
+\draw[flecha] (b3) -- (b4);
+\rama[8mm]{m}{m1}{}
+\rama[8mm]{m}{m2}{}
+\rama[8mm]{m}{m3}{}
+\rama[8mm]{m}{m4}{}
+\end{tikzpicture}
+\caption{Panel de cliente (\O). Las páginas del Cliente registrado piden haber iniciado sesión. El menú está en todas ellas y solo se dibuja aquí.}
+\label{fig:c-panel}
+\end{figure}
+
+\pagina{1}{Mis presupuestos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{1 Mis presupuestos}
+\node[op, text width=3.2cm] (a) at (0,-1.2) {Mostrar sus solicitudes de presupuesto con su estado};
+\node[dec] (d1) at (0,-2.9) {¿Tiene alguna\\solicitud?};
+\node[op] (v) at (3.6,-2.9) {Mostrar «Aún no ha pedido ningún presupuesto»};
+\node[salto, text width=2.4cm] (v2) at (6.6,-2.9) {Ir a Venta y alquiler de maquinaria (1 del Visitante)};
+\node[salto, text width=2.6cm] (c) at (0,-5.3) {Ir a la conversación del presupuesto (1.1)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{no} (v);
+\draw[flecha] (v) -- (v2);
+\draw[flecha] (d1) -- node[etq, right]{sí: pulsa una} (c);
+\end{tikzpicture}
+\caption{Mis presupuestos (1).}
+\label{fig:c-presupuestos}
+\end{figure}
+
+\pagina{1.1}{Conversación del presupuesto: aceptar, pedir otro o rechazar}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{1.1 Conversación del presupuesto}
+\node[etq, left=2mm of s] {Se abre desde Mis\\presupuestos o el panel};
+\node[op, text width=3.2cm] (a) at (0,-1.3) {Mostrar la solicitud, el presupuesto, su validez, su estado y el historial};
+\node[dec] (dh) at (0,-3.1) {¿Hay un presupuesto\\por responder o pagar?};
+\node[salto, text width=2.4cm] (w) at (4.6,-3.1) {Volver a Mis presupuestos (1)};
+\node[dec] (d) at (0,-4.9) {¿Qué hace el\\cliente?};
+\coordinate (rail) at (-4.4,0);
+% Aceptar y pagar
+\node[dec] (dv) at (-1.9,-7.2) {¿Sigue\\vigente?};
+\node[op, text width=3.0cm] (ac) at (-1.9,-8.9) {Marcar el presupuesto como aceptado y pendiente de pago};
+\node[union] (up) at (-1.9,-10.1) {};
+\node[salto, text width=2.4cm] (pas) at (-1.9,-11.0) {Pagar en la pasarela del banco};
+\node[dec] (d4) at (-1.9,-12.6) {¿El banco\\acepta el pago?};
+\node[op, text width=3.0cm] (ped) at (-1.9,-14.3) {Crear el pedido y mostrar «Gracias por su compra»};
+\node[es, text width=2.8cm] (cf1) at (-1.9,-15.8) {Correo de confirmación del pedido};
+\node[salto, text width=2.4cm] (vi) at (-1.9,-17.1) {Ir a Mis pedidos y alquileres (2)};
+\node[op, text width=2.6cm] (cad) at (1.4,-7.2) {Avisar: ha caducado y hay que pedir otro};
+% Pedir otro
+\node[es, text width=2.6cm] (n1) at (4.4,-7.2) {Motivo y, si quiere, importe que propone};
+\node[union] (un) at (4.4,-8.6) {};
+\node[op, text width=2.6cm] (n2) at (4.4,-9.4) {Enviar la petición a Hermagas};
+\node[es, text width=2.6cm] (n3) at (4.4,-10.8) {Correo de confirmación de la petición};
+\node[op, text width=2.8cm] (n4) at (4.4,-12.4) {Mostrar «Presupuesto solicitado: le llegará por correo»};
+\node[salto, text width=2.4cm] (n5) at (4.4,-13.8) {Volver a Mis presupuestos (1)};
+% Rechazar
+\node[op, text width=2.8cm] (r1) at (7.6,-7.2) {Marcar el presupuesto como rechazado y avisar a Hermagas};
+\node[salto, text width=2.4cm] (r2) at (7.6,-8.8) {Volver a Mis presupuestos (1)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (dh);
+\draw[flecha] (dh) -- node[etq, above]{no} (w);
+\draw[flecha] (dh) -- node[etq, right]{sí} (d);
+\rama{d}{dv}{Acepta}
+\rama{d}{n1}{Pide otro}
+\rama{d}{r1}{Rechaza}
+\draw[flecha] (d.west) -- node[etq, above]{Paga uno ya\\aceptado} (d.west -| rail) |- (up.west);
+\draw[flecha] (dv) -- node[etq, above]{no} (cad);
+\draw[flecha] (dv) -- node[etq, right]{sí} (ac);
+\draw[flecha] (ac) -- (up);
+\draw[flecha] (up) -- (pas);
+\draw[flecha] (pas) -- (d4);
+\draw[flecha] (d4.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se muestra\\por qué falló} (pas.east);
+\draw[flecha] (d4) -- node[etq, right]{sí} (ped);
+\draw[flecha] (ped) -- (cf1);
+\draw[flecha] (cf1) -- (vi);
+\draw[flecha] (cad.south) |- node[etq, pos=0.25, left]{Pulsa Pedir\\uno nuevo} (un.west);
+\draw[flecha] (n1) -- (un);
+\draw[flecha] (un) -- (n2);
+\draw[flecha] (n2) -- (n3);
+\draw[flecha] (n3) -- (n4);
+\draw[flecha] (n4) -- (n5);
+\draw[flecha] (r1) -- (r2);
+\end{tikzpicture}
+\caption{Conversación del presupuesto (1.1). Funciona como 4.1 del Visitante, sin tener que buscar el correo. Si la solicitud está esperando a Hermagas, o ya está pagada o cerrada, solo se ve su estado y el historial.}
+\label{fig:c-conversacion}
+\end{figure}
+
+\pagina{2}{Mis pedidos y alquileres}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{2 Mis pedidos y alquileres}
+\node[op, text width=3.2cm] (a) at (0,-1.2) {Mostrar sus compras y sus alquileres, en curso y finalizados};
+\node[dec] (d1) at (0,-2.9) {¿Tiene alguno?};
+\node[op] (v) at (3.6,-2.9) {Mostrar «Aún no tiene pedidos ni alquileres»};
+\node[salto, text width=2.4cm] (v2) at (6.6,-2.9) {Ir a Venta y alquiler de maquinaria (1 del Visitante)};
+\node[salto, text width=2.6cm] (c) at (0,-5.3) {Ir al detalle del pedido o alquiler (2.1)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d1);
+\draw[flecha] (d1) -- node[etq, above]{no} (v);
+\draw[flecha] (v) -- (v2);
+\draw[flecha] (d1) -- node[etq, right]{sí: pulsa uno} (c);
+\end{tikzpicture}
+\caption{Mis pedidos y alquileres (2).}
+\label{fig:c-pedidos}
+\end{figure}
+
+\pagina{2.1}{Detalle del pedido o alquiler}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{2.1 Detalle del pedido o alquiler}
+\node[op, text width=3.4cm] (a) at (0,-1.3) {Mostrar la máquina, las fechas, la ubicación de la obra, el importe y el estado};
+\node[dec] (d) at (0,-3.1) {¿Qué hace el\\cliente?};
+\node[es] (b1) at (-2.6,-5.8) {Nueva fecha de fin del alquiler};
+\node[dec] (b2) at (-2.6,-7.4) {¿Es posterior a\\la fecha de fin?};
+\node[op, text width=2.6cm] (b3) at (-2.6,-9) {Añadir la máquina a la cesta con las fechas nuevas};
+\node[salto] (b4) at (-2.6,-10.4) {Ir a la cesta (4 del Visitante)};
+\node[salto, text width=2.4cm] (c) at (2.6,-5.8) {Volver a Mis pedidos y alquileres (2)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (d);
+\rama{d}{b1}{Pide ampliación\\(solo alquileres)}
+\rama{d}{c}{Pulsa\\Volver}
+\draw[flecha] (b1) -- (b2);
+\draw[flecha] (b2.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se avisa\\del error} (b1.west);
+\draw[flecha] (b2) -- node[etq, right]{sí} (b3);
+\draw[flecha] (b3) -- (b4);
+\end{tikzpicture}
+\caption{Detalle del pedido o alquiler (2.1). La ampliación se paga o se presupuesta en la cesta, como cualquier alquiler.}
+\label{fig:c-detalle}
+\end{figure}
+
+\pagina{3}{Mi cuenta: datos y contraseña}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[df, y=1cm]
+\inicio{s}{(0,0)}{3 Mi cuenta}
+\node[op, text width=3.4cm] (a) at (0,-1.2) {Mostrar la razón social y el CIF (solo lectura) y los datos de contacto};
+\node[union] (ue) at (0,-2.3) {};
+\node[es, text width=3.6cm] (f) at (0,-3.4) {Contacto, teléfono, correo y, si la cambia, contraseña actual, nueva y repetida};
+\node[dec] (d) at (0,-5.2) {¿Qué pulsa el\\cliente?};
+\node[dec] (c1) at (-2.4,-7.8) {¿Datos\\completos?};
+\node[salto] (c4) at (2.6,-7.8) {Volver al panel (\O) sin guardar};
+\node[dec] (c2) at (-2.4,-9.4) {¿Cambia la\\contraseña?};
+\node[dec] (c3) at (-2.4,-11.4) {¿Contraseña actual\\correcta y nueva válida?};
+\node[union] (uf) at (-2.4,-12.9) {};
+\node[op, text width=2.6cm] (g) at (-2.4,-13.8) {Guardar los datos y mostrar «Datos guardados»};
+\node[salto] (g2) at (-2.4,-15.1) {Volver al panel (\O)};
+\draw[flecha] (s) -- (a);
+\draw[flecha] (a) -- (ue);
+\draw[flecha] (ue) -- (f);
+\draw[flecha] (f) -- (d);
+\rama{d}{c1}{Pulsa\\Guardar}
+\rama{d}{c4}{Pulsa\\Cancelar}
+\draw[flecha] (c1.west) -- ++(-0.5,0) |- node[etq, pos=0.3, right]{no: se marcan\\los que faltan} (f.west);
+\draw[flecha] (c1) -- node[etq, right]{sí} (c2);
+\draw[flecha] (c2) -- node[etq, right]{sí} (c3);
+\draw[flecha] (c2.east) -- node[etq, above]{no} ++(1.4,0) |- (uf.east);
+\draw[flecha] (c3) -- node[etq, right]{sí} (uf);
+\draw[flecha] (c3.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no: se explica\\el error} (ue.west);
+\draw[flecha] (uf) -- (g);
+\draw[flecha] (g) -- (g2);
+\end{tikzpicture}
+\caption{Mi cuenta (3). La razón social y el CIF solo los cambia Hermagas (5.1 del Administrador). La contraseña nueva debe tener al menos 8 caracteres.}
+\label{fig:c-cuenta}
+\end{figure}
+
+\end{document}

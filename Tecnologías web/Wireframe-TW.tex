@@ -1,0 +1,499 @@
+% Hermagas SL — Wireframe de la web (escritorio y móvil)
+% Tecnologías Web · Subproblema 4 · Grupo 12
+% Compilar con pdflatex (dos pasadas para el índice y las tablas largas).
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+% ---- Wireframes ----
+% Escala: escritorio, 15 cm de ancho (1280 px); móvil, 5 × 10,6 cm (375 × 812 px).
+% Coordenadas en cm, con el origen arriba a la izquierda y la y hacia abajo.
+% Sin color ni fotos: eso llega en el mockup. A esta escala, el texto de 14 px
+% de la web mide unos 5 pt: por eso el texto base es \tiny.
+\colorlet{wfborde}{black!55}
+\colorlet{wfrelleno}{black!7}
+\colorlet{wfoscuro}{black!72}
+\tikzset{
+  wf/.style={x=1cm, y=-1cm, font=\tiny, line width=0.4pt,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}},
+  wftxt/.style={anchor=north west, inner sep=0pt, align=left},
+}
+% Los anchos admiten expresiones (p. ej. 4.6-0.4): se calculan aquí
+\newcommand{\wfancho}[1]{\pgfmathsetmacro{\wfw}{#1}}
+
+% \pagina{número}{título}: el título lleva el número de la página en el árbol
+\newcommand{\pagina}[2]{%
+  \subsection*{#1\quad #2}%
+  \phantomsection\addcontentsline{toc}{subsection}{#1\texorpdfstring{\quad}{ }#2}}
+
+% ---- Marcos ----
+% \begin{escritorio}{alto}{ruta} ... \end{escritorio}: ventana de navegador
+\newenvironment{escritorio}[2]{%
+  \def\wfalto{#1}%
+  \begin{tikzpicture}[wf]
+  \fill[white] (0,0) rectangle (15,#1);
+  \fill[black!12] (0,0) rectangle (15,0.5);
+  \foreach \k in {0.3,0.55,0.8} \fill[black!35] (\k,0.25) circle (0.07);
+  \draw[black!30, fill=white, rounded corners=2pt] (1.3,0.1) rectangle (9.5,0.4);
+  \node[anchor=west, font=\tiny, text=black!60, inner sep=0] at (1.45,0.25) {hermagas · #2};
+  \begin{scope}\clip (0,0.5) rectangle (15,#1);}
+  {\end{scope}\draw[wfborde] (0,0) rectangle (15,\wfalto);\end{tikzpicture}}
+% \begin{moviles} con varias \begin{pantalla}{desplazamiento x}{etiqueta}
+\newenvironment{moviles}{\begin{tikzpicture}[wf]}{\end{tikzpicture}}
+\newenvironment{pantalla}[2]{%
+  \begin{scope}[xshift=#1cm]
+  \draw[wfborde, line width=1.2pt, rounded corners=8pt, fill=white] (-0.18,-0.3) rectangle (5.18,10.9);
+  \fill[black!12] (0,0) rectangle (5,0.35);
+  \node[font=\tiny, anchor=west, inner sep=0] at (0.2,0.175) {9:41};
+  \node[font=\footnotesize, anchor=north] at (2.5,11.05) {#2};
+  \begin{scope}\clip (0,0.35) rectangle (5,10.6);}
+  {\end{scope}\draw[black!30] (0,0.35) rectangle (5,10.6);\end{scope}}
+
+% ---- Textos ----
+% \wftexto[opciones]{x}{y}{ancho}{texto}
+\newcommand{\wftexto}[5][]{\wfancho{#4}\node[wftxt, text width=\wfw cm, #1] at ({#2},{#3}) {#5};}
+\newcommand{\wftitulo}[5][]{\wfancho{#4}\node[wftxt, text width=\wfw cm, font=\large\bfseries, #1] at ({#2},{#3}) {#5};}
+\newcommand{\wfgris}[5][]{\wfancho{#4}\node[wftxt, text width=\wfw cm, text=black!55, #1] at ({#2},{#3}) {#5};}
+\newcommand{\wfcentro}[5][]{\wfancho{#4}\node[anchor=north, inner sep=0pt, align=center, text width=\wfw cm, #1] at ({#2},{#3}) {#5};}
+% \wfder[opciones]{x}{y}{texto}: alineado a la derecha de x
+\newcommand{\wfder}[4][]{\node[anchor=north east, inner sep=0pt, #1] at ({#2},{#3}) {#4};}
+\newcommand{\wfenlace}[3]{\node[wftxt] at ({#1},{#2}) {\underline{#3}};}
+% \wflineas{x}{y}{ancho}{n}: texto largo de relleno (n líneas)
+\newcommand{\wflineas}[4]{%
+  \foreach \k in {1,...,#4}{%
+    \pgfmathsetmacro{\wfl}{(\k==#4) ? 0.6*(#3) : (#3)}%
+    \fill[black!18] ({#1},{#2+(\k-1)*0.24}) rectangle ++({\wfl},0.08);}}
+
+% ---- Bloques ----
+\newcommand{\wfimg}[4]{%
+  \draw[wfborde, fill=wfrelleno] ({#1},{#2}) rectangle ++({#3},{#4});
+  \draw[black!28] ({#1},{#2}) -- ++({#3},{#4});
+  \draw[black!28] ({#1+#3},{#2}) -- ++({-(#3)},{#4});}
+\newcommand{\wfcaja}[4]{\draw[wfborde, rounded corners=2pt, fill=white] ({#1},{#2}) rectangle ++({#3},{#4});}
+\newcommand{\wffondo}[4]{\fill[black!8] ({#1},{#2}) rectangle ++({#3},{#4});}
+\newcommand{\wfraya}[3]{\draw[black!25] ({#1},{#2}) -- ++({#3},0);}
+% Ventana sobre la página (oscurece el fondo)
+\newcommand{\wfvelo}{\fill[black, opacity=0.35] (-1,-1) rectangle (16,30);}
+\newcommand{\wfetiqueta}[3]{\node[anchor=north west, draw=wfoscuro, rounded corners=3pt,
+  font=\tiny\bfseries, inner xsep=3pt, inner ysep=2pt] at ({#1},{#2}) {#3};}
+% \wfaviso{x}{y}{ancho}{texto}: mensaje destacado
+\newcommand{\wfaviso}[4]{\wfancho{#3-0.5}\node[anchor=north west, fill=black!10, draw=wfborde,
+  text width=\wfw cm, inner sep=0.25cm, align=left] at ({#1},{#2}) {\textbf{!}\enspace #4};}
+% Tabla: \wftabla{x}{y}{columnas}{filas}; P{ancho} es una columna alineada a la izquierda
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\wftabla}[4]{\node[wftxt, font=\tiny] at ({#1},{#2})
+  {\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.5}\begin{tabular}{#3}#4\end{tabular}};}
+\newcommand{\wfmini}{\fcolorbox{black!50}{black!7}{\rule{0pt}{5pt}\hspace{9pt}}}
+
+% ---- Controles ----
+\newcommand{\wfboton}[4]{\wfancho{#3}\node[anchor=north west, draw=wfoscuro, fill=wfoscuro,
+  text=white, font=\tiny\bfseries, rounded corners=2pt, minimum width=\wfw cm,
+  minimum height=0.48cm, inner sep=1pt] at ({#1},{#2}) {#4};}
+\newcommand{\wfbotonsec}[4]{\wfancho{#3}\node[anchor=north west, draw=wfoscuro, fill=white,
+  font=\tiny\bfseries, rounded corners=2pt, minimum width=\wfw cm,
+  minimum height=0.48cm, inner sep=1pt] at ({#1},{#2}) {#4};}
+% \wfcampo[valor]{x}{y}{ancho}{etiqueta}: ocupa 0,75 cm de alto
+\newcommand{\wfcampo}[5][]{%
+  \node[wftxt] at ({#2},{#3}) {#5};
+  \draw[wfborde, fill=white] ({#2},{#3+0.3}) rectangle ++({#4},0.45);
+  \node[anchor=west, inner sep=0pt, text=black!50] at ({#2+0.12},{#3+0.525}) {#1};}
+\newcommand{\wfdesplegable}[5][]{%
+  \wfcampo[#1]{#2}{#3}{#4}{#5}%
+  \fill[wfoscuro] ({#2+#4-0.32},{#3+0.47}) -- ++(0.16,0) -- ++(-0.08,0.11) -- cycle;}
+% \wfentrada[valor]{x}{y}{ancho}: campo sin etiqueta
+\newcommand{\wfentrada}[4][]{%
+  \draw[wfborde, fill=white] ({#2},{#3}) rectangle ++({#4},0.45);
+  \node[anchor=west, inner sep=0pt, text=black!50] at ({#2+0.12},{#3+0.225}) {#1};}
+% \wfarea[valor]{x}{y}{ancho}{alto}{etiqueta}
+\newcommand{\wfarea}[6][]{%
+  \node[wftxt] at ({#2},{#3}) {#6};
+  \draw[wfborde, fill=white] ({#2},{#3+0.3}) rectangle ++({#4},{#5});
+  \node[wftxt, text=black!50] at ({#2+0.12},{#3+0.42}) {#1};}
+% \wfcasilla{x}{y}{ancho del texto}{texto}; \wfcasillasi, marcada
+\newcommand{\wfcasilla}[4]{%
+  \draw[wfborde, fill=white] ({#1},{#2}) rectangle ++(0.24,0.24);
+  \wftexto{#1+0.38}{#2+0.03}{#3}{#4}}
+\newcommand{\wfcasillasi}[4]{\wfcasilla{#1}{#2}{#3}{#4}%
+  \draw[wfoscuro, line width=0.9pt] ({#1+0.05},{#2+0.12}) -- ++(0.06,0.07) -- ++(0.09,-0.15);}
+\newcommand{\wfradio}[4]{%
+  \draw[wfborde, fill=white] ({#1+0.12},{#2+0.12}) circle (0.12);
+  \wftexto{#1+0.38}{#2+0.03}{#3}{#4}}
+\newcommand{\wfradiosi}[4]{\wfradio{#1}{#2}{#3}{#4}\fill[wfoscuro] ({#1+0.12},{#2+0.12}) circle (0.065);}
+
+% ---- Barra de pasos de la cesta ----
+% \wfpasos{x}{y}{ancho}{paso activo}: con 5, todos hechos
+\newcommand{\wfpasos}[4]{%
+  \pgfmathsetmacro{\wfseg}{(#3)/4}%
+  \foreach \t [count=\i] in {Cesta,Entrega,Datos,Pago}{%
+    \pgfmathsetmacro{\cx}{#1+(\i-0.5)*\wfseg}%
+    \ifnum\i<4 \draw[black!35] ({\cx+0.3},{#2+0.22}) -- ({\cx+\wfseg-0.3},{#2+0.22});\fi
+    \ifnum\i<#4
+      \node[circle, fill=wfoscuro, text=white, minimum size=0.44cm, inner sep=0pt, font=\tiny\bfseries] at ({\cx},{#2+0.22}) {$\checkmark$};
+      \node[anchor=north, inner sep=0pt] at ({\cx},{#2+0.52}) {\t};
+    \else\ifnum\i=#4
+      \node[circle, fill=wfoscuro, text=white, minimum size=0.44cm, inner sep=0pt, font=\tiny\bfseries] at ({\cx},{#2+0.22}) {\i};
+      \node[anchor=north, inner sep=0pt, font=\scriptsize\bfseries] at ({\cx},{#2+0.52}) {\t};
+    \else
+      \node[circle, draw=wfborde, fill=white, minimum size=0.44cm, inner sep=0pt, font=\tiny] at ({\cx},{#2+0.22}) {\i};
+      \node[anchor=north, inner sep=0pt, text=black!55] at ({\cx},{#2+0.52}) {\t};
+    \fi\fi}}
+% \wfpasosmovil{x}{y}{ancho}{paso}{nombre}
+\newcommand{\wfpasosmovil}[5]{%
+  \node[wftxt, font=\scriptsize\bfseries] at ({#1},{#2}) {Paso #4 de 4 · #5};
+  \pgfmathsetmacro{\wfseg}{(#3-0.3)/4}%
+  \foreach \i in {1,...,4}{%
+    \pgfmathsetmacro{\sx}{#1+(\i-1)*(\wfseg+0.1)}%
+    \ifnum\i>#4 \fill[black!18] ({\sx},{#2+0.38}) rectangle ++({\wfseg},0.09);
+    \else \fill[wfoscuro] ({\sx},{#2+0.38}) rectangle ++({\wfseg},0.09);\fi}}
+
+% ---- Cabecera, pie y barra fija de la web pública ----
+% \wfcabecera{artículos en la cesta}: ocupa de 0,5 a 1,8
+\newcommand{\wfcabecera}[1]{%
+  \fill[black!10] (0,0.5) rectangle (15,0.85);
+  \node[anchor=west, inner sep=0, font=\tiny] at (0.6,0.675) {Taller y alquiler en Almería · Transporte y compraventa en toda España};
+  \node[anchor=east, inner sep=0, font=\tiny\bfseries] at (14.4,0.675) {Llamar: 950 00 00 00};
+  \draw[wfborde] (0.6,1.07) rectangle (2.8,1.57);
+  \node[font=\scriptsize\bfseries] at (1.7,1.32) {HERMAGAS};
+  \node[anchor=west, inner sep=0] at (3.3,1.32) {Venta y alquiler de maquinaria};
+  \node[anchor=west, inner sep=0] at (6.85,1.32) {Servicios};
+  \node[anchor=west, inner sep=0] at (8.1,1.32) {Quiénes somos y contacto};
+  \wfbotonsec{11.2}{1.08}{1.5}{WhatsApp}
+  \wfboton{12.9}{1.08}{1.5}{Cesta (#1)}
+  \draw[black!25] (0,1.8) -- (15,1.8);}
+% \wfpie{y}: ocupa 1,7 cm
+\newcommand{\wfpie}[1]{%
+  \fill[black!10] (0,#1) rectangle (15,{#1+1.7});
+  \node[wftxt, font=\scriptsize\bfseries] at (0.6,{#1+0.3}) {HERMAGAS SL};
+  \node[wftxt, text width=4cm] at (0.6,{#1+0.65}) {Taller en Almería\\Lunes a viernes, de 00:00 a 00:00};
+  \node[wftxt, font=\scriptsize\bfseries] at (5.2,{#1+0.3}) {Contacto};
+  \node[wftxt, text width=3.5cm] at (5.2,{#1+0.65}) {Teléfono · WhatsApp\\Correo electrónico};
+  \node[wftxt, font=\scriptsize\bfseries] at (9.2,{#1+0.3}) {Información legal};
+  \node[wftxt, text width=5.2cm] at (9.2,{#1+0.65}) {\underline{Aviso legal} · \underline{Privacidad} · \underline{Cookies} · \underline{Condiciones de compra}\\[2pt]\underline{Configurar cookies}};}
+% Móvil: la cabecera ocupa de 0,35 a 1,2; la barra fija, de 10 a 10,6
+\newcommand{\wfcabeceramovil}[1]{%
+  \foreach \k in {0,1,2} \fill[wfoscuro] (0.25,{0.62+\k*0.14}) rectangle ++(0.42,0.06);
+  \draw[wfborde] (1.55,0.53) rectangle (3.35,1.0);
+  \node[font=\scriptsize\bfseries] at (2.45,0.765) {HERMAGAS};
+  \node[anchor=north west, draw=wfoscuro, rounded corners=2pt, font=\tiny\bfseries,
+    inner sep=2pt, minimum height=0.42cm] at (3.62,0.56) {Cesta (#1)};
+  \draw[black!25] (0,1.2) -- (5,1.2);}
+\newcommand{\wfbarramovil}{%
+  \fill[white] (0,10.0) rectangle (5,10.6);
+  \draw[black!25] (0,10.0) -- (5,10.0);
+  \wfbotonsec{0.2}{10.06}{2.2}{Llamar}
+  \wfboton{2.6}{10.06}{2.2}{WhatsApp}}
+% \wfpiemovil{y}: ocupa 3 cm
+\newcommand{\wfpiemovil}[1]{%
+  \fill[black!10] (0,#1) rectangle (5,{#1+3.0});
+  \node[wftxt, font=\scriptsize\bfseries] at (0.25,{#1+0.25}) {HERMAGAS SL};
+  \node[wftxt, text width=4.5cm] at (0.25,{#1+0.6}) {Taller en Almería\\Lunes a viernes, de 00:00 a 00:00\\Teléfono · WhatsApp · Correo};
+  \node[wftxt, text width=4.5cm] at (0.25,{#1+1.65}) {\underline{Aviso legal} · \underline{Privacidad} · \underline{Cookies}\\\underline{Condiciones de compra}\\[2pt]\underline{Configurar cookies}};}
+
+% ---- Tarjetas de la web pública ----
+% \wftarjetaservicio{x}{y}{ancho}{título}{texto}{enlace}: 2,45 cm de alto
+\newcommand{\wftarjetaservicio}[6]{%
+  \wfcaja{#1}{#2}{#3}{2.45}%
+  \wfimg{#1+0.2}{#2+0.2}{0.7}{0.7}%
+  \wftexto[font=\scriptsize\bfseries]{#1+1.05}{#2+0.22}{#3-1.25}{#4}%
+  \wftexto{#1+0.2}{#2+1.05}{#3-0.4}{#5}%
+  \wfenlace{#1+0.2}{#2+2.02}{#6}}
+% \wftarjetamaquina{x}{y}{ancho}{nombre}{datos}{modalidad}{precio}: 3,65 cm de alto
+\newcommand{\wftarjetamaquina}[7]{%
+  \wfcaja{#1}{#2}{#3}{3.65}%
+  \wfimg{#1}{#2}{#3}{1.6}%
+  \node[wftxt, font=\tiny\bfseries] at ({#1+0.15},{#2+1.72}) {#6};
+  \wftexto[font=\fontsize{6}{7}\selectfont\bfseries]{#1+0.15}{#2+1.98}{#3-0.3}{#4}%
+  \wfgris{#1+0.15}{#2+2.55}{#3-0.3}{#5}%
+  \wftexto[font=\scriptsize\bfseries]{#1+0.15}{#2+2.85}{#3-0.3}{#7}%
+  \wfenlace{#1+0.15}{#2+3.27}{Ver ficha}}
+% \wftarjetatrabajo{x}{y}{ancho}{título}{datos}: 2,45 cm de alto
+\newcommand{\wftarjetatrabajo}[5]{%
+  \wfcaja{#1}{#2}{#3}{2.45}%
+  \wfimg{#1}{#2}{#3}{1.55}%
+  \node[anchor=south east, fill=white, draw=wfborde, font=\tiny, inner sep=1.5pt] at ({#1+#3-0.1},{#2+1.45}) {1 / 4};
+  \wftexto[font=\scriptsize\bfseries]{#1+0.15}{#2+1.67}{#3-0.3}{#4}%
+  \wfgris{#1+0.15}{#2+2.0}{#3-0.3}{#5}}
+% \wffilaservicio{x}{y}{ancho}{título}{texto}: fila de lista en móvil, 1 cm
+\newcommand{\wffilaservicio}[5]{%
+  \wfimg{#1}{#2+0.15}{0.6}{0.6}%
+  \wftexto[font=\scriptsize\bfseries]{#1+0.8}{#2+0.15}{#3-1.2}{#4}%
+  \wfgris{#1+0.8}{#2+0.47}{#3-1.2}{#5}%
+  \node[anchor=east, inner sep=0, font=\small] at ({#1+#3},{#2+0.45}) {›};
+  \wfraya{#1}{#2+0.95}{#3}}
+% \wfarticulo{x}{y}{ancho}{nombre}{detalle}{precio}{cambiar fechas (sí/no)}: fila de la cesta, 1,35 cm
+\newcommand{\wfarticulo}[7]{%
+  \wfimg{#1}{#2+0.2}{1.1}{0.85}%
+  \wftexto[font=\scriptsize\bfseries]{#1+1.3}{#2+0.2}{#3-3.5}{#4}%
+  \wfgris{#1+1.3}{#2+0.52}{#3-3.5}{#5}%
+  \node[wftxt] at ({#1+1.3},{#2+0.85}) {\ifx\relax#7\relax\else\underline{Cambiar fechas}\quad\fi\underline{Quitar}};
+  \wfder[font=\scriptsize\bfseries]{#1+#3}{#2+0.2}{#6}%
+  \wfraya{#1}{#2+1.35}{#3}}
+% \wfarticulomovil{x}{y}{ancho}{nombre}{detalle}{precio}{cambiar fechas (sí/no)}: 1,4 cm
+\newcommand{\wfarticulomovil}[7]{%
+  \wfimg{#1}{#2+0.2}{0.9}{0.7}%
+  \wftexto[font=\scriptsize\bfseries]{#1+1.1}{#2+0.18}{#3-1.1}{#4}%
+  \wfgris{#1+1.1}{#2+0.48}{#3-1.1}{#5}%
+  \wftexto[font=\scriptsize\bfseries]{#1+1.1}{#2+0.7}{#3-1.1}{#6}%
+  \node[wftxt] at ({#1+1.1},{#2+1.05}) {\ifx\relax#7\relax\else\underline{Cambiar fechas}\quad\fi\underline{Quitar}};
+  \wfraya{#1}{#2+1.4}{#3}}
+% \wfresumen{x}{y}{ancho}: resumen de la cesta, 2,6 cm
+\newcommand{\wfresumen}[3]{%
+  \wfcaja{#1}{#2}{#3}{2.6}%
+  \wftexto[font=\small\bfseries]{#1+0.2}{#2+0.2}{3}{Resumen}%
+  \wftexto{#1+0.2}{#2+0.7}{2.5}{Artículos (3)}\wfder{#1+#3-0.2}{#2+0.7}{000 €}%
+  \wftexto{#1+0.2}{#2+1.02}{2.5}{Transporte}\wfder{#1+#3-0.2}{#2+1.02}{Incluido}%
+  \wfraya{#1+0.2}{#2+1.42}{#3-0.4}%
+  \wftexto[font=\small\bfseries]{#1+0.2}{#2+1.55}{2}{Total}\wfder[font=\small\bfseries]{#1+#3-0.2}{#2+1.55}{000 €}%
+  \wfgris{#1+0.2}{#2+2.0}{#3-0.4}{+ 1 artículo con precio a consultar}}
+
+% ---- Panel de administración ----
+% Barra superior (0,5 a 1,1) y menú lateral (ancho 3 cm); el contenido va de x = 3,5 a 14,4
+\newcommand{\wfcabeceraadmin}{%
+  \fill[wfoscuro] (0,0.5) rectangle (15,1.1);
+  \node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.4,0.8) {HERMAGAS · Panel de administración};
+  \node[anchor=east, inner sep=0, text=white] at (14.4,0.8) {Administración\quad\underline{Cerrar sesión}};}
+\newcommand{\wfmenuadmin}[1]{%
+  \fill[black!7] (0,1.1) rectangle (3.0,\wfalto);
+  \foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos}{%
+    \pgfmathsetmacro{\my}{1.1+\i*0.6}%
+    \ifnum\i=#1
+      \fill[black!18] (0,{\my-0.28}) rectangle (3.0,{\my+0.28});
+      \fill[wfoscuro] (0,{\my-0.28}) rectangle (0.08,{\my+0.28});
+      \node[anchor=west, inner sep=0, font=\tiny\bfseries] at (0.35,\my) {\t};
+    \else
+      \node[anchor=west, inner sep=0] at (0.35,\my) {\t};
+    \fi}}
+% Móvil: barra superior de 0,35 a 1,05
+\newcommand{\wfcabeceraadminmovil}[1]{%
+  \fill[wfoscuro] (0,0.35) rectangle (5,1.05);
+  \foreach \k in {0,1,2} \fill[white] (0.25,{0.55+\k*0.13}) rectangle ++(0.4,0.06);
+  \node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.9,0.7) {#1};}
+
+% ---- Página ----
+\usepackage[a4paper,top=3.2cm,bottom=3cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=2cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{Wireframe: Hermagas SL}
+\newcommand{\subtitulo}{Wireframe de alta fidelidad de la web, en escritorio y móvil}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Octubre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+\input{secciones/wf-convenciones}
+\input{secciones/wf-visitante}
+\input{secciones/wf-administrador}
+
+\end{document}

@@ -1,0 +1,615 @@
+% Wireframe — Administrador
+% ---------------------------------------------------------------
+\clearpage
+\section{Administrador}
+\label{sec:wf-administrador}
+
+El panel se usa sobre todo en el ordenador de la oficina, pero también tiene que funcionar en el móvil. Todo se gestiona con formularios guiados, sin tocar código \p{10, P30}. En escritorio, el menú del panel va siempre a la izquierda. En móvil se abre con el icono de la barra superior, igual que en la web pública.
+
+% ===============================================================
+\pagina{\O}{Panel de administración: resumen de presupuestos y pedidos}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{8.6}{/admin}
+\fill[wfoscuro] (0,0.5) rectangle (15,1.1);
+\node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.4,0.8) {HERMAGAS · Panel de administración};
+\wfcaja{5.0}{1.7}{5.0}{6.2}
+\draw[wfborde] (6.4,2.0) rectangle ++(2.2,0.5);
+\node[font=\scriptsize\bfseries] at (7.5,2.25) {HERMAGAS};
+\wfcentro[font=\small\bfseries]{7.5}{2.8}{4.6}{Acceso a la administración}
+\wfcampo{5.4}{3.4}{4.2}{Usuario*}
+\wfcampo{5.4}{4.3}{4.2}{Contraseña*}
+\wfaviso{5.4}{5.3}{4.2}{Usuario o contraseña incorrectos.}
+\wfboton{5.4}{6.15}{4.2}{Entrar}
+\wfcentro{7.5}{6.95}{4.2}{\underline{Volver a la web}}
+\end{escritorio}
+\caption{Acceso al panel, en escritorio. Sale al entrar en cualquier página del Administrador sin haber iniciado sesión. El aviso solo aparece después de un intento fallido.}
+\label{fig:wf-acceso-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.4}{/admin}
+\wfcabeceraadmin
+\wfmenuadmin{1}
+\wftitulo{3.5}{1.5}{8}{Panel de administración}
+\foreach \x/\n/\t in {3.5/0/{Presupuestos pendientes de Hermagas}, 6.28/00/{Presupuestos solicitados este mes},
+                      9.06/0/{Pedidos nuevos, pendientes de preparar}, 11.84/00/{Máquinas publicadas}}{%
+  \wfcaja{\x}{2.2}{2.56}{1.5}
+  \wftexto[font=\Large\bfseries]{\x+0.2}{2.35}{2.1}{\n}
+  \wfgris{\x+0.2}{2.95}{2.2}{\t}}
+\wftexto[font=\small\bfseries]{3.5}{3.95}{6}{Últimos presupuestos}
+\wfder{14.4}{4.0}{\underline{Ver todos}}
+\wftabla{3.5}{4.4}{P{0.7cm}P{1.2cm}P{2.0cm}P{2.0cm}P{1.6cm}P{2.2cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Nombre} & \textbf{Empresa} & \textbf{Artículos} & \textbf{Estado} \\ \midrule
+  0015 & 00/00/2026 & Nombre Apellido & Empresa & 3 & Pendiente de Hermagas \\
+  0014 & 00/00/2026 & Nombre Apellido & -- & 1 & Pendiente del cliente \\
+  0013 & 00/00/2026 & Nombre Apellido & Empresa & 2 & Aceptado \\
+  0012 & 00/00/2026 & Nombre Apellido & Empresa & 1 & Cerrado sin acuerdo \\ \bottomrule}
+\wftexto[font=\small\bfseries]{3.5}{6.85}{6}{Últimos pedidos}
+\wfder{14.4}{6.9}{\underline{Ver todos}}
+\wftabla{3.5}{7.3}{P{0.7cm}P{1.2cm}P{2.0cm}P{2.0cm}P{1.6cm}P{2.2cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Cliente} & \textbf{Origen} & \textbf{Importe} & \textbf{Estado} \\ \midrule
+  0008 & 00/00/2026 & Nombre Apellido & Compra & 000 € & Pagado \\
+  0007 & 00/00/2026 & Nombre Apellido & Presupuesto 0013 & 00.000 € & En preparación \\
+  0006 & 00/00/2026 & Nombre Apellido & Compra & 000 € & Entregado \\ \bottomrule}
+\end{escritorio}
+\caption{Panel de administración (\O) en escritorio. Los contadores responden a cómo medirá Hermagas el éxito de la web \p{27}. Cada fila abre su presupuesto (3.1) o su pedido (4.1). Las tablas muestran los 10 últimos; aquí se dibujan menos.}
+\label{fig:wf-panel-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Acceso}
+\draw[wfborde] (1.4,1.6) rectangle ++(2.2,0.5);
+\node[font=\scriptsize\bfseries] at (2.5,1.85) {HERMAGAS};
+\wfcentro[font=\small\bfseries]{2.5}{2.5}{4.5}{Acceso a la administración}
+\wfcampo{0.25}{3.1}{4.5}{Usuario*}
+\wfcampo{0.25}{4.0}{4.5}{Contraseña*}
+\wfboton{0.25}{5.0}{4.5}{Entrar}
+\wfcentro{2.5}{5.75}{4.5}{\underline{Volver a la web}}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Panel}
+\wfcabeceraadminmovil{Panel}
+\foreach \x/\y/\n/\t in {0.25/1.3/0/{Pendientes de Hermagas}, 2.6/1.3/00/{Solicitados este mes},
+                         0.25/2.55/0/{Pedidos nuevos}, 2.6/2.55/00/{Máquinas publicadas}}{%
+  \wfcaja{\x}{\y}{2.15}{1.1}
+  \wftexto[font=\large\bfseries]{\x+0.15}{\y+0.12}{1.8}{\n}
+  \wfgris{\x+0.15}{\y+0.65}{1.9}{\t}}
+\wftexto[font=\small\bfseries]{0.25}{3.95}{4.5}{Últimos presupuestos}
+\foreach \y/\n/\e in {4.4/0015/PENDIENTE DE HERMAGAS, 5.25/0014/PENDIENTE DEL CLIENTE, 6.1/0013/ACEPTADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{2.5}{Nº \n · Nombre Apellido}
+  \wfgris{0.25}{\y+0.3}{2.5}{00/00/2026 · 3 artículos}
+  \wfetiqueta{0.25}{\y+0.52}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.8}{4.5}}
+\wfenlace{0.25}{7.1}{Ver todos los presupuestos}
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Menú abierto}
+\wfcabeceraadminmovil{Panel}
+\fill[black!7] (0,1.05) rectangle (5,10.6);
+\foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos}{%
+  \node[anchor=west, inner sep=0, font=\small] at (0.3,{1.05+\i*0.7-0.35}) {\t};
+  \wfraya{0.3}{1.05+\i*0.7}{4.4}}
+\wfenlace{0.3}{5.0}{Cerrar sesión}
+\end{pantalla}
+\end{moviles}}
+\caption{Acceso y panel (\O) en móvil. Los contadores se ponen en dos columnas y las tablas pasan a ser listas.}
+\label{fig:wf-panel-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1}{Gestión del catálogo: máquinas y servicios}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.4}{/admin/catalogo}
+\wfcabeceraadmin
+\wfmenuadmin{2}
+\wftitulo{3.5}{1.5}{6.5}{Catálogo: máquinas y servicios}
+\wfbotonsec{10.3}{1.5}{1.9}{Nuevo servicio}
+\wfboton{12.4}{1.5}{2.0}{Nueva máquina}
+\node[wftxt, font=\scriptsize] at (3.5,2.55) {\textbf{\underline{Todas}}\qquad Máquinas\qquad Servicios};
+\wfdesplegable[Todos]{8.9}{2.25}{2.6}{Tipo de máquina}
+\wfcampo[Nombre]{11.8}{2.25}{2.6}{Buscar}
+\wftabla{3.5}{3.35}{P{0.45cm}P{2.6cm}P{1.3cm}P{1.2cm}P{0.8cm}P{1.0cm}P{2.0cm}}{%
+  \toprule & \textbf{Nombre} & \textbf{Modalidad} & \textbf{Precio o tarifa} & \textbf{Destacada} & \textbf{Estado} & \textbf{Acciones} \\ \midrule
+  \wfmini & Plataforma de tijera 12 m\newline\textcolor{black!55}{Plataforma elevadora · 2019} & Alquiler & 000 € / día & Sí & Publicada & \underline{Editar} · \underline{Ocultar} · \underline{No destacar} \\
+  \wfmini & Grúa autopropulsada\newline\textcolor{black!55}{Grúa · 2015} & Venta y alquiler & Consultar & No & Publicada & \underline{Editar} · \underline{Ocultar} · \underline{Destacar} \\
+  \wfmini & Manipulador telescópico 14 m\newline\textcolor{black!55}{Manipulador · 2018} & Venta & 00.000 € & No & Vendida & \underline{Editar} \\
+  \wfmini & Plataforma articulada 20 m\newline\textcolor{black!55}{Plataforma elevadora · 2017} & Alquiler & Consultar & No & Borrador & \underline{Editar} · \underline{Publicar} \\
+  \wfmini & Elevación con operador\newline\textcolor{black!55}{Servicio} & -- & 00 € / hora & -- & Publicada & \underline{Editar} · \underline{Ocultar} \\
+  \wfmini & Reparación y montaje\newline\textcolor{black!55}{Servicio} & -- & Consultar & -- & Oculta & \underline{Editar} · \underline{Publicar} \\ \bottomrule}
+\end{escritorio}
+\caption{Gestión del catálogo (1) en escritorio. Publicar, ocultar o destacar se hace con un clic desde la tabla \p{10}. Estados de publicación: Borrador, Publicada, Oculta y Vendida o alquilada. Los servicios no tienen modalidad ni se destacan.}
+\label{fig:wf-catalogo-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Catálogo}
+\wfcabeceraadminmovil{Catálogo}
+\wfboton{0.25}{1.3}{2.15}{Nueva máquina}
+\wfbotonsec{2.6}{1.3}{2.15}{Nuevo servicio}
+\node[wftxt, font=\scriptsize] at (0.25,2.0) {\textbf{\underline{Todas}}\quad Máquinas\quad Servicios};
+\wfcampo[Nombre]{0.25}{2.35}{4.5}{Buscar}
+\foreach \y/\n/\d/\e in {3.35/{Plataforma de tijera 12 m}/{Alquiler · 000 € / día · Destacada}/PUBLICADA,
+                         4.55/{Grúa autopropulsada}/{Venta y alquiler · Consultar}/PUBLICADA,
+                         5.75/{Manipulador telescópico 14 m}/{Venta · 00.000 €}/VENDIDA,
+                         6.95/{Plataforma articulada 20 m}/{Alquiler · Consultar}/BORRADOR}{%
+  \wfimg{0.25}{\y}{0.9}{0.75}
+  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{3.0}{\n}
+  \wfgris{1.3}{\y+0.3}{3.0}{\d}
+  \wfetiqueta{1.3}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {$\cdots$};
+  \wfraya{0.25}{\y+1.05}{4.5}}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Acciones de una ficha}
+\wfcabeceraadminmovil{Catálogo}
+\wfvelo
+\fill[white, rounded corners=6pt] (0,6.4) rectangle (5,11);
+\wftexto[font=\small\bfseries]{0.3}{6.7}{4.4}{Plataforma de tijera 12 m}
+\foreach \t [count=\i] in {Editar,Ocultar,No destacar en Inicio}{%
+  \node[anchor=west, inner sep=0, font=\small] at (0.3,{6.95+\i*0.65}) {\t};
+  \wfraya{0.3}{6.95+\i*0.65+0.32}{4.4}}
+\end{pantalla}
+\end{moviles}
+\caption{Gestión del catálogo (1) en móvil. Cada ficha es una fila; el botón $\cdots$ abre sus acciones.}
+\label{fig:wf-catalogo-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1.1}{Alta y edición de máquina o servicio}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{13.0}{/admin/catalogo/plataforma-tijera-12-m}
+\wfcabeceraadmin
+\wfmenuadmin{2}
+\wfgris{3.5}{1.35}{8}{Catálogo \ › \ Editar máquina}
+\wftitulo{3.5}{1.65}{6.6}{Plataforma de tijera 12 m}
+\wfetiqueta{10.6}{1.75}{PUBLICADA}
+\wftexto[font=\scriptsize\bfseries]{3.5}{2.4}{6.6}{Datos de la máquina}
+\wfcampo[Plataforma de tijera 12 m]{3.5}{2.75}{6.6}{Nombre*}
+\wfdesplegable[Plataforma elevadora]{3.5}{3.6}{3.2}{Tipo*}
+\wfcampo[2019]{6.9}{3.6}{3.2}{Año*}
+\wfcampo[Marca]{3.5}{4.45}{3.2}{Marca}
+\wfcampo[Modelo]{6.9}{4.45}{3.2}{Modelo}
+\wfdesplegable[Segunda mano revisada]{3.5}{5.3}{3.2}{Estado*}
+\wfdesplegable[Venta y alquiler]{6.9}{5.3}{3.2}{Modalidad*}
+\wfcampo[00.000 €]{3.5}{6.15}{3.2}{Precio de venta}
+\wfcampo[000 €]{6.9}{6.15}{3.2}{Precio de alquiler por día}
+\wfcasilla{3.5}{7.1}{6.2}{\textbf{Precio: consultar}. La máquina no se podrá comprar online: solo se podrá pedir presupuesto.}
+\wftexto[font=\scriptsize\bfseries]{3.5}{7.7}{6.6}{Características básicas (hasta 5)}
+\foreach \y/\d/\v in {8.05/Altura de trabajo/12 m, 8.6/Carga máxima/000 kg, 9.15/Alimentación/Eléctrica}{%
+  \wfentrada[\d]{3.5}{\y}{3.2}
+  \wfentrada[\v]{6.9}{\y}{3.2}}
+\wfenlace{3.5}{9.72}{+ Añadir característica}
+\wfarea[Revisada en nuestro taller antes de venderla o alquilarla.]{3.5}{10.1}{6.6}{0.8}{Descripción (máximo 5 líneas)}
+\wftexto[font=\scriptsize\bfseries]{10.6}{2.4}{3.8}{Fotos (hasta 8)}
+\foreach \c in {0,1}{\foreach \r in {0,1,2}{\wfimg{10.6+\c*2.0}{2.75+\r*1.3}{1.8}{1.15}}}
+\wfimg{10.6}{6.65}{1.8}{1.15}
+\draw[wfborde, dashed] (12.6,6.65) rectangle ++(1.8,1.15);
+\node[font=\scriptsize] at (13.5,7.22) {+ Subir foto};
+\node[anchor=north west, fill=white, draw=wfborde, font=\tiny\bfseries, inner sep=1.5pt] at (10.65,2.8) {Principal};
+\wfgris{10.6}{7.95}{3.8}{Arrastre las fotos para cambiar el orden. La primera es la principal.}
+\wftexto[font=\scriptsize\bfseries]{10.6}{8.65}{3.8}{Publicación}
+\wfdesplegable[Publicada]{10.6}{9.0}{3.8}{Estado de publicación*}
+\wfcasillasi{10.6}{9.95}{3.4}{Destacada en Inicio}
+\wfraya{3.5}{11.45}{10.9}
+\wfboton{3.5}{11.7}{1.8}{Publicar}
+\wfbotonsec{5.5}{11.7}{2.2}{Guardar borrador}
+\wfbotonsec{7.9}{11.7}{3.3}{Marcar como vendida o alquilada}
+\wfenlace{12.0}{11.82}{Eliminar}
+\wfenlace{13.3}{11.82}{Cancelar}
+\end{escritorio}
+\caption{Alta y edición de máquina (1.1) en escritorio. El alta usa el mismo formulario, vacío. Cada campo tiene una línea de ayuda que aquí no se dibuja \p{10}. La ficha de un servicio usa el mismo formulario con otros campos: nombre, descripción de hasta 120 palabras, puntos que incluye, opciones que pide al añadirlo a la cesta y tarifa por día, hora o trayecto (o «Precio: consultar»). Los servicios no tienen botón «Marcar como vendida».}
+\label{fig:wf-ficha-admin-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceraadminmovil{Editar máquina}
+\wfetiqueta{0.25}{1.3}{PUBLICADA}
+\wfcampo[Plataforma de tijera 12 m]{0.25}{1.75}{4.5}{Nombre*}
+\wfdesplegable[Plataforma elevadora]{0.25}{2.6}{2.8}{Tipo*}
+\wfcampo[2019]{3.25}{2.6}{1.5}{Año*}
+\wfcampo[Marca]{0.25}{3.45}{2.15}{Marca}
+\wfcampo[Modelo]{2.6}{3.45}{2.15}{Modelo}
+\wftexto{0.25}{4.35}{3}{Estado*}
+\wfradio{0.25}{4.6}{0.9}{Nueva}
+\wfradiosi{1.5}{4.6}{2.6}{Segunda mano revisada}
+\wftexto{0.25}{5.05}{3}{Modalidad*}
+\wfradio{0.25}{5.3}{0.8}{Venta}
+\wfradio{1.5}{5.3}{0.8}{Alquiler}
+\wfradiosi{2.8}{5.3}{1.2}{Las dos}
+\wfcampo[00.000 €]{0.25}{5.75}{2.15}{Precio de venta}
+\wfcampo[000 €]{2.6}{5.75}{2.15}{Alquiler por día}
+\wfcasilla{0.25}{6.7}{4.1}{\textbf{Precio: consultar} (solo se podrá pedir presupuesto)}
+\wftexto[font=\scriptsize\bfseries]{0.25}{7.35}{4.5}{Características básicas}
+\wfentrada[Altura de trabajo]{0.25}{7.7}{2.15}
+\wfentrada[12 m]{2.6}{7.7}{2.15}
+\wfentrada[Carga máxima]{0.25}{8.25}{2.15}
+\wfentrada[000 kg]{2.6}{8.25}{2.15}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Fotos y publicación}
+\wftexto[font=\scriptsize\bfseries]{0.25}{0.6}{4.5}{Fotos (hasta 8)}
+\foreach \c in {0,1,2}{\foreach \r in {0,1}{\wfimg{0.25+\c*1.55}{0.95+\r*1.15}{1.4}{1.0}}}
+\node[anchor=north west, fill=white, draw=wfborde, font=\tiny\bfseries, inner sep=1.5pt] at (0.3,1.0) {Principal};
+\wfgris{0.25}{3.3}{4.5}{Mantenga pulsada una foto para cambiar el orden.}
+\wfdesplegable[Publicada]{0.25}{3.85}{4.5}{Estado de publicación*}
+\wfcasillasi{0.25}{4.8}{4.0}{Destacada en Inicio}
+\wfboton{0.25}{5.4}{4.5}{Publicar}
+\wfbotonsec{0.25}{6.0}{4.5}{Guardar borrador}
+\wfbotonsec{0.25}{6.6}{4.5}{Marcar como vendida o alquilada}
+\wfenlace{0.25}{7.3}{Eliminar}
+\wfenlace{3.9}{7.3}{Cancelar}
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Confirmar el borrado}
+\wfcabeceraadminmovil{Editar máquina}
+\wfvelo
+\fill[white, rounded corners=6pt] (0.3,3.4) rectangle (4.7,6.9);
+\wfcentro[font=\small\bfseries]{2.5}{3.7}{4}{¿Eliminar la ficha?}
+\wfcentro{2.5}{4.2}{4}{Se borrarán la plataforma de tijera 12 m y sus fotos. No se puede deshacer.}
+\wfboton{0.6}{5.25}{3.8}{Eliminar}
+\wfbotonsec{0.6}{5.85}{3.8}{No, volver}
+\end{pantalla}
+\end{moviles}}
+\caption{Alta y edición de máquina (1.1) en móvil. Eliminar siempre pide confirmación \p{10}; lo mismo pasa al eliminar un trabajo (2.1).}
+\label{fig:wf-ficha-admin-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2}{Trabajos destacados en Inicio}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/admin/trabajos}
+\wfcabeceraadmin
+\wfmenuadmin{3}
+\wftitulo{3.5}{1.5}{8}{Trabajos destacados en Inicio}
+\wfboton{12.4}{1.5}{2.0}{Nuevo trabajo}
+\wftabla{3.5}{2.4}{P{0.45cm}P{3.0cm}P{2.0cm}P{1.4cm}P{0.6cm}P{1.2cm}P{1.6cm}}{%
+  \toprule & \textbf{Título} & \textbf{Servicio} & \textbf{Municipio} & \textbf{Año} & \textbf{En Inicio} & \textbf{Acciones} \\ \midrule
+  \wfmini & Título del trabajo realizado & Elevación con operador & Municipio & 2025 & Sí & \underline{Editar} · \underline{Ocultar} \\
+  \wfmini & Título del trabajo realizado & Transporte & Municipio & 2025 & Sí & \underline{Editar} · \underline{Ocultar} \\
+  \wfmini & Título del trabajo realizado & Reparación y montaje & Municipio & 2024 & Sí & \underline{Editar} · \underline{Ocultar} \\
+  \wfmini & Título del trabajo realizado & Elevación con operador & Municipio & 2023 & No & \underline{Editar} · \underline{Mostrar} \\ \bottomrule}
+\end{escritorio}
+\caption{Trabajos destacados en Inicio (2) en escritorio. En Inicio se ven de 3 a 6 trabajos.}
+\label{fig:wf-trabajos-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Trabajos}
+\wfcabeceraadminmovil{Trabajos destacados}
+\wfboton{0.25}{1.3}{4.5}{Nuevo trabajo}
+\foreach \y/\s/\e in {2.05/{Elevación con operador · 2025}/{Sí}, 3.25/{Transporte · 2025}/{Sí},
+                      4.45/{Reparación y montaje · 2024}/{Sí}, 5.65/{Elevación con operador · 2023}/{No}}{%
+  \wfimg{0.25}{\y}{0.9}{0.75}
+  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{3.0}{Título del trabajo realizado}
+  \wfgris{1.3}{\y+0.3}{3.0}{\s}
+  \wftexto{1.3}{\y+0.55}{3.0}{En Inicio: \e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {$\cdots$};
+  \wfraya{0.25}{\y+1.05}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Trabajos destacados en Inicio (2) en móvil.}
+\label{fig:wf-trabajos-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2.1}{Alta y edición de trabajo}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.6}{/admin/trabajos/nuevo}
+\wfcabeceraadmin
+\wfmenuadmin{3}
+\wfgris{3.5}{1.35}{8}{Trabajos destacados \ › \ Nuevo trabajo}
+\wftitulo{3.5}{1.65}{6.6}{Nuevo trabajo}
+\wfcampo{3.5}{2.4}{6.6}{Título*}
+\wfdesplegable[Elija un servicio]{3.5}{3.25}{3.2}{Servicio*}
+\wfcampo{6.9}{3.25}{2.0}{Municipio}
+\wfcampo{9.1}{3.25}{1.0}{Año}
+\wfarea{3.5}{4.1}{6.6}{0.6}{Descripción (1 o 2 líneas)}
+\wfcampo{3.5}{5.15}{6.6}{Nombre del cliente}
+\wfcasilla{3.5}{6.1}{6.2}{El cliente autoriza a publicar su nombre}
+\wfgris{3.88}{6.45}{6.2}{Sin esta marca, el nombre se guarda pero no se publica \p{13}.}
+\wfcasillasi{3.5}{6.9}{6.2}{Mostrar en Inicio}
+\wftexto[font=\scriptsize\bfseries]{10.6}{2.4}{3.8}{Fotos (de 1 a 4)*}
+\wfimg{10.6}{2.75}{1.8}{1.15}
+\foreach \c/\r in {1/0,0/1,1/1}{\draw[wfborde, dashed] ({10.6+\c*2.0},{2.75+\r*1.3}) rectangle ++(1.8,1.15);}
+\node[font=\scriptsize] at (13.5,3.32) {+ Subir foto};
+\wfraya{3.5}{8.15}{10.9}
+\wfboton{3.5}{8.4}{1.8}{Guardar}
+\wfbotonsec{5.5}{8.4}{1.8}{Cancelar}
+\wfenlace{13.3}{8.52}{Eliminar}
+\end{escritorio}
+\caption{Alta y edición de trabajo (2.1) en escritorio. En la edición, el formulario sale con los datos del trabajo y aparece «Eliminar», que pide confirmación.}
+\label{fig:wf-trabajo-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceraadminmovil{Nuevo trabajo}
+\wfcampo{0.25}{1.3}{4.5}{Título*}
+\wfdesplegable[Elija un servicio]{0.25}{2.15}{4.5}{Servicio*}
+\wfcampo{0.25}{3.0}{3.0}{Municipio}
+\wfcampo{3.45}{3.0}{1.3}{Año}
+\wfarea{0.25}{3.85}{4.5}{0.6}{Descripción (1 o 2 líneas)}
+\wfcampo{0.25}{4.9}{4.5}{Nombre del cliente}
+\wfcasilla{0.25}{5.85}{4.1}{El cliente autoriza a publicar su nombre}
+\wfcasillasi{0.25}{6.4}{4.1}{Mostrar en Inicio}
+\wftexto[font=\scriptsize\bfseries]{0.25}{7.0}{4.5}{Fotos (de 1 a 4)*}
+\wfimg{0.25}{7.35}{1.0}{0.8}
+\foreach \c in {1,2,3}{\draw[wfborde, dashed] ({0.25+\c*1.15},7.35) rectangle ++(1.0,0.8);}
+\wfboton{0.25}{8.5}{2.15}{Guardar}
+\wfbotonsec{2.6}{8.5}{2.15}{Cancelar}
+\end{pantalla}
+\end{moviles}
+\caption{Alta y edición de trabajo (2.1) en móvil.}
+\label{fig:wf-trabajo-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{3}{Presupuestos solicitados}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.4}{/admin/presupuestos}
+\wfcabeceraadmin
+\wfmenuadmin{4}
+\wftitulo{3.5}{1.5}{8}{Presupuestos solicitados}
+\wfcaja{3.5}{2.2}{3.0}{1.5}
+\wftexto[font=\Large\bfseries]{3.7}{2.35}{2.6}{00}
+\wfgris{3.7}{2.95}{2.6}{solicitudes este mes}
+\wfcaja{6.7}{2.2}{7.7}{1.5}
+\wftexto[font=\scriptsize\bfseries]{6.9}{2.35}{7}{Cómo nos han conocido este mes}
+\foreach \t/\w [count=\i] in {Google/3.4, Recomendación/2.0, Otro/0.8}{%
+  \wftexto{6.9}{2.45+\i*0.3}{1.6}{\t}
+  \fill[wfoscuro] (8.6,{2.47+\i*0.3}) rectangle ++(\w,0.14);
+  \node[anchor=west, inner sep=0] at ({8.7+\w},{2.54+\i*0.3}) {00 \%};}
+\wfdesplegable[Todos]{3.5}{3.95}{2.6}{Estado}
+\wfdesplegable[Todos]{6.3}{3.95}{2.6}{Servicio}
+\wfcampo[00/00/2026]{9.1}{3.95}{2.6}{Desde}
+\wfcampo[00/00/2026]{11.8}{3.95}{2.6}{Hasta}
+\wftabla{3.5}{5.0}{P{0.6cm}P{1.2cm}P{1.8cm}P{1.6cm}P{2.1cm}P{1.1cm}P{1.9cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Nombre} & \textbf{Empresa} & \textbf{Artículos} & \textbf{Nos conoció} & \textbf{Estado} \\ \midrule
+  0015 & 00/00/2026 & Nombre Apellido & Empresa & Plataforma, grúa y operador & Google & Pendiente de Hermagas \\
+  0014 & 00/00/2026 & Nombre Apellido & -- & Transporte & Recomendación & Pendiente del cliente \\
+  0013 & 00/00/2026 & Nombre Apellido & Empresa & Plataforma de tijera 12 m & Google & Aceptado \\
+  0012 & 00/00/2026 & Nombre Apellido & Empresa & Reparación & Otro & Cerrado sin acuerdo \\ \bottomrule}
+\end{escritorio}
+\caption{Presupuestos solicitados (3) en escritorio. El recuento del mes y la vía por la que llegan sirven para medir el éxito de la web \p{27}. Cada fila abre la conversación (3.1).}
+\label{fig:wf-presupuestos-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Presupuestos}
+\wftexto[font=\scriptsize\bfseries]{0.25}{1.3}{4.5}{00 solicitudes este mes}
+\wfgris{0.25}{1.6}{4.5}{Google 00 \% · Recomendación 00 \% · Otro 00 \%}
+\wfbotonsec{0.25}{2.0}{2.15}{Filtros}
+\wfdesplegable[Todos]{2.6}{1.75}{2.15}{Estado}
+\foreach \y/\n/\e in {2.85/0015/PENDIENTE DE HERMAGAS, 3.85/0014/PENDIENTE DEL CLIENTE, 4.85/0013/ACEPTADO, 5.85/0012/CERRADO SIN ACUERDO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n · Nombre Apellido}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · Empresa · Google}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Presupuestos solicitados (3) en móvil. «Filtros» abre servicio y fechas, igual que en el listado de máquinas.}
+\label{fig:wf-presupuestos-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{3.1}{Responder al presupuesto: conversación}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{12.2}{/admin/presupuestos/0015}
+\wfcabeceraadmin
+\wfmenuadmin{4}
+\wfgris{3.5}{1.35}{8}{Presupuestos solicitados \ › \ Nº 0015}
+\wftitulo{3.5}{1.65}{5}{Solicitud nº 0015}
+\wfetiqueta{6.9}{1.75}{PENDIENTE DE HERMAGAS}
+\wfcaja{3.5}{2.35}{6.3}{2.4}
+\wftexto[font=\scriptsize\bfseries]{3.7}{2.5}{5.9}{Nombre Apellido · Empresa}
+\wftexto{3.7}{2.85}{5.9}{Teléfono: 600 00 00 00 · Correo: correo@dominio\\Municipio de la obra: Municipio · Nos conoció por: Google\\Mensaje: «Lo necesito para una obra de dos semanas.»}
+\wfboton{3.7}{4.05}{1.9}{Llamar}
+\wfbotonsec{5.75}{4.05}{1.9}{WhatsApp}
+\wfbotonsec{7.8}{4.05}{1.8}{Correo}
+\wftexto[font=\small\bfseries]{3.5}{5.0}{6}{Cesta solicitada}
+\wftabla{3.5}{5.4}{P{2.6cm}P{2.0cm}r}{%
+  \toprule Plataforma de tijera 12 m & Alquiler, 0 días & 000 € \\
+  Elevación con operador & Con operador, 0 días & 000 € \\
+  Grúa autopropulsada & Compra & Consultar \\
+  Transporte & Entrega en Municipio & Incluido \\ \bottomrule}
+\wftexto[font=\small\bfseries]{3.5}{7.2}{6}{Historial}
+\draw[black!35] (3.62,7.75) -- (3.62,8.75);
+\foreach \y/\t in {7.65/{El cliente pidió presupuesto · 00/00/2026}, 8.15/{Se envió un presupuesto de 00.000 € · 00/00/2026}, 8.65/{El cliente pidió otro: «...». Propone 00.000 € · 00/00/2026}}{%
+  \fill[wfoscuro] (3.62,{\y+0.08}) circle (0.06);
+  \wftexto{3.85}{\y}{5.9}{\t}}
+\wfarea[Solo las ve Hermagas]{3.5}{9.2}{6.3}{0.7}{Notas internas}
+\wfbotonsec{3.5}{10.35}{2.0}{Guardar nota}
+\wfcaja{10.2}{2.35}{4.2}{8.5}
+\wftexto[font=\small\bfseries]{10.4}{2.5}{3.8}{Enviar presupuesto}
+\foreach \y/\t/\v in {2.95/Plataforma de tijera 12 m/000 €, 3.5/Elevación con operador/000 €, 4.05/Grúa autopropulsada/00.000 €}{%
+  \wftexto{10.4}{\y+0.1}{2.4}{\t}
+  \wfentrada[\v]{12.9}{\y}{1.3}}
+\wftexto{10.4}{4.7}{2.2}{Transporte}
+\wfder{14.2}{4.7}{Incluido}
+\wfcampo[00.000 €]{10.4}{5.1}{3.8}{Total*}
+\wfcampo[00/00/2026]{10.4}{5.95}{3.8}{Válido hasta*}
+\wfarea{10.4}{6.8}{3.8}{0.9}{Mensaje para el cliente}
+\wfboton{10.4}{8.2}{3.8}{Enviar presupuesto}
+\wfgris{10.4}{8.8}{3.8}{Le llega al cliente por correo, con el enlace para aceptarlo o pedir otro (4.1 del Visitante).}
+\wfenlace{10.4}{11.1}{Cerrar sin acuerdo}
+\end{escritorio}
+\caption{Responder al presupuesto (3.1) en escritorio. El administrador no puede dar el presupuesto por aceptado: solo lo acepta el cliente. Llamar, WhatsApp y correo abren su aplicación con el contacto del cliente \p{15}. «Cerrar sin acuerdo» pide confirmación.}
+\label{fig:wf-responder-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Cliente y cesta}
+\wfcabeceraadminmovil{Solicitud nº 0015}
+\wfetiqueta{0.25}{1.3}{PENDIENTE DE HERMAGAS}
+\wftexto[font=\scriptsize\bfseries]{0.25}{1.8}{4.5}{Nombre Apellido · Empresa}
+\wftexto{0.25}{2.15}{4.5}{600 00 00 00 · correo@dominio\\Municipio de la obra · Google\\«Lo necesito para una obra de dos semanas.»}
+\wfboton{0.25}{3.0}{1.4}{Llamar}
+\wfbotonsec{1.8}{3.0}{1.45}{WhatsApp}
+\wfbotonsec{3.4}{3.0}{1.35}{Correo}
+\wftexto[font=\small\bfseries]{0.25}{3.85}{4.5}{Cesta solicitada}
+\wftabla{0.25}{4.25}{P{2.4cm}r}{%
+  \toprule Plataforma de tijera 12 m & 000 € \\ Elevación con operador & 000 € \\
+  Grúa autopropulsada & Consultar \\ Transporte & Incluido \\ \bottomrule}
+\wftexto[font=\small\bfseries]{0.25}{6.15}{4.5}{Historial}
+\wflineas{0.25}{6.55}{4.5}{4}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Enviar presupuesto}
+\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Enviar presupuesto}
+\foreach \y/\t/\v in {1.05/Plataforma de tijera 12 m/000 €, 1.6/Elevación con operador/000 €, 2.15/Grúa autopropulsada/00.000 €}{%
+  \wftexto{0.25}{\y+0.1}{2.6}{\t}
+  \wfentrada[\v]{3.05}{\y}{1.7}}
+\wftexto{0.25}{2.8}{2.5}{Transporte}
+\wfder{4.75}{2.8}{Incluido}
+\wfcampo[00.000 €]{0.25}{3.2}{2.15}{Total*}
+\wfcampo[00/00/2026]{2.6}{3.2}{2.15}{Válido hasta*}
+\wfarea{0.25}{4.05}{4.5}{0.9}{Mensaje para el cliente}
+\wfboton{0.25}{5.45}{4.5}{Enviar presupuesto}
+\wfarea{0.25}{6.3}{4.5}{0.6}{Notas internas}
+\wfbotonsec{0.25}{7.35}{2.15}{Guardar nota}
+\wfenlace{0.25}{8.1}{Cerrar sin acuerdo}
+\end{pantalla}
+\end{moviles}}
+\caption{Responder al presupuesto (3.1) en móvil.}
+\label{fig:wf-responder-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{4}{Seguimiento de pedidos}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{6.9}{/admin/pedidos}
+\wfcabeceraadmin
+\wfmenuadmin{5}
+\wftitulo{3.5}{1.5}{8}{Seguimiento de pedidos}
+\node[wftxt, font=\scriptsize] at (3.5,2.25) {\textbf{\underline{Todos}}\qquad Pagado\qquad En preparación\qquad Entregado};
+\wftabla{3.5}{2.75}{P{0.8cm}P{1.3cm}P{2.4cm}P{2.6cm}P{1.3cm}P{1.6cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Cliente} & \textbf{Origen} & \textbf{Importe} & \textbf{Estado} \\ \midrule
+  0008 & 00/00/2026 & Nombre Apellido & Compra & 000 € & Pagado \\
+  0007 & 00/00/2026 & Nombre Apellido · Empresa & Presupuesto aceptado nº 0013 & 00.000 € & En preparación \\
+  0006 & 00/00/2026 & Nombre Apellido & Compra & 000 € & Entregado \\
+  0005 & 00/00/2026 & Nombre Apellido · Empresa & Presupuesto aceptado nº 0009 & 0.000 € & Entregado \\ \bottomrule}
+\end{escritorio}
+\caption{Seguimiento de pedidos (4) en escritorio. Solo aparecen los pedidos pagados: las compras y los presupuestos aceptados y pagados.}
+\label{fig:wf-pedidos-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Pedidos}
+\wfdesplegable[Todos]{0.25}{1.25}{4.5}{Estado}
+\foreach \y/\n/\o/\e in {2.25/0008/{Compra · 000 €}/PAGADO, 3.25/0007/{Presupuesto nº 0013 · 00.000 €}/EN PREPARACIÓN,
+                         4.25/0006/{Compra · 000 €}/ENTREGADO, 5.25/0005/{Presupuesto nº 0009 · 0.000 €}/ENTREGADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n · Nombre Apellido}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · \o}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Seguimiento de pedidos (4) en móvil.}
+\label{fig:wf-pedidos-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{4.1}{Detalle y estado del pedido}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.4}{/admin/pedidos/0007}
+\wfcabeceraadmin
+\wfmenuadmin{5}
+\wfgris{3.5}{1.35}{8}{Seguimiento de pedidos \ › \ Nº 0007}
+\wftitulo{3.5}{1.65}{5}{Pedido nº 0007}
+\wfetiqueta{6.5}{1.75}{EN PREPARACIÓN}
+\wftexto[font=\small\bfseries]{3.5}{2.4}{6}{Artículos}
+\wftabla{3.5}{2.8}{P{0.4cm}P{2.3cm}P{1.9cm}r}{%
+  \toprule \wfmini & Plataforma de tijera 12 m & Alquiler, del 00/00 al 00/00/2026 & 000 € \\
+  \wfmini & Elevación con operador & Con operador, 0 días & 000 € \\
+  \wfmini & Grúa autopropulsada & Compra & 00.000 € \\
+  & Transporte & Incluido & 0 € \\ \midrule
+  & \textbf{Total} & & \textbf{00.000 €} \\ \bottomrule}
+\wftexto[font=\scriptsize\bfseries]{3.5}{5.6}{3}{Entrega}
+\wftexto{3.5}{5.9}{3.1}{Entrega en la obra\\Calle y número, Municipio\\00000 Provincia}
+\wftexto[font=\scriptsize\bfseries]{6.8}{5.6}{3}{Facturación}
+\wftexto{6.8}{5.9}{3.1}{Nombre Apellido · Empresa\\NIF B00000000\\Calle y número, Municipio}
+\wftexto[font=\scriptsize\bfseries]{3.5}{7.0}{3}{Cliente}
+\wftexto{3.5}{7.3}{3.1}{600 00 00 00\\correo@dominio}
+\wftexto[font=\scriptsize\bfseries]{6.8}{7.0}{3}{Pago}
+\wftexto{6.8}{7.3}{3.1}{Tarjeta · 00/00/2026\\Referencia: 0000000000}
+\wfcaja{10.2}{2.4}{4.2}{5.4}
+\wftexto[font=\small\bfseries]{10.4}{2.55}{3.8}{Estado del pedido}
+\draw[black!35] (10.55,3.25) -- (10.55,4.15);
+\node[circle, fill=wfoscuro, text=white, minimum size=0.3cm, inner sep=0, font=\tiny] at (10.55,3.2) {$\checkmark$};
+\wftexto{10.85}{3.1}{3.4}{Pagado · 00/00/2026}
+\node[circle, fill=wfoscuro, text=white, minimum size=0.3cm, inner sep=0, font=\tiny] at (10.55,3.7) {$\checkmark$};
+\wftexto[font=\tiny\bfseries]{10.85}{3.6}{3.4}{En preparación · 00/00/2026}
+\node[circle, draw=wfborde, fill=white, minimum size=0.3cm, inner sep=0] at (10.55,4.2) {};
+\wfgris{10.85}{4.1}{3.4}{Entregado}
+\wfdesplegable[Entregado]{10.4}{4.7}{3.8}{Estado siguiente}
+\wfboton{10.4}{5.65}{3.8}{Guardar estado}
+\wfgris{10.4}{6.25}{3.8}{El cliente recibirá un correo con el nuevo estado.}
+\end{escritorio}
+\caption{Detalle y estado del pedido (4.1) en escritorio. El selector solo ofrece el estado siguiente. Cuando el pedido está entregado, el bloque de estado solo muestra el historial.}
+\label{fig:wf-pedido-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Estado}
+\wfcabeceraadminmovil{Pedido nº 0007}
+\wfetiqueta{0.25}{1.3}{EN PREPARACIÓN}
+\wftexto{0.25}{1.8}{4.5}{Pagado · 00/00/2026\\\textbf{En preparación · 00/00/2026}\\\textcolor{black!55}{Entregado}}
+\wfdesplegable[Entregado]{0.25}{2.65}{4.5}{Estado siguiente}
+\wfboton{0.25}{3.6}{4.5}{Guardar estado}
+\wfgris{0.25}{4.2}{4.5}{El cliente recibirá un correo con el nuevo estado.}
+\wftexto[font=\small\bfseries]{0.25}{4.8}{4.5}{Artículos}
+\wftabla{0.25}{5.2}{P{2.4cm}r}{%
+  \toprule Plataforma de tijera 12 m & 000 € \\ Elevación con operador & 000 € \\
+  Grúa autopropulsada & 00.000 € \\ Transporte & Incluido \\ \midrule
+  \textbf{Total} & \textbf{00.000 €} \\ \bottomrule}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Datos del pedido}
+\foreach \y/\t/\c in {0.6/Entrega/{Entrega en la obra\\Calle y número, Municipio}, 1.75/Facturación/{Nombre Apellido · Empresa\\NIF B00000000}, 2.9/Cliente/{600 00 00 00\\correo@dominio}, 4.05/Pago/{Tarjeta · 00/00/2026\\Referencia: 0000000000}}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{4.5}{\t}
+  \wftexto{0.25}{\y+0.32}{4.5}{\c}
+  \wfraya{0.25}{\y+0.95}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Detalle y estado del pedido (4.1) en móvil: primero el estado, que es lo que más se cambia.}
+\label{fig:wf-pedido-movil}
+\end{figure}

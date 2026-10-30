@@ -1,0 +1,111 @@
+% Wireframe — convenciones y elementos comunes
+% ---------------------------------------------------------------
+\section{Convenciones}
+\label{sec:convenciones}
+
+Es un wireframe de alta fidelidad. Lleva los textos reales, todos los campos y botones, y unos tamaños y posiciones cercanos a los de la web final. No lleva color ni fotos: eso llega en el mockup. Los precios, fechas, números de pedido y teléfonos con ceros son de ejemplo.
+
+Hay un wireframe por página del árbol de contenidos del subproblema 4, con la misma numeración que los diagramas de flujo, y cada página se dibuja dos veces:
+\begin{itemize}
+  \item \textbf{Escritorio}: ventana de navegador de \qty{1280}{px} de ancho, con la página entera, sin cortar.
+  \item \textbf{Móvil}: pantalla de \qtyproduct{375 x 812}{px}. Cuando la página no cabe en una pantalla, se dibujan las pantallas que van apareciendo al desplazarse, una al lado de otra. Algunas pantallas muestran un estado distinto de la misma página (un aviso, una ventana o un caso vacío) y su rótulo lo indica.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\centering\arraybackslash}m{3.4cm} m{9.6cm}}
+\toprule
+\textbf{Elemento} & \textbf{Significado} \\
+\midrule
+\tikz[wf]{\wfimg{0}{0}{1.6}{0.8}} & Imagen o foto \\
+\addlinespace
+\tikz[wf]{\wfboton{0}{0}{2.2}{Botón}} & Botón principal: la acción que se espera en esa pantalla \\
+\addlinespace
+\tikz[wf]{\wfbotonsec{0}{0}{2.2}{Botón}} & Botón secundario \\
+\addlinespace
+\tikz[wf]{\wfenlace{0}{0}{Enlace}} & Enlace \\
+\addlinespace
+\tikz[wf]{\wfcampo[Valor]{0}{0}{2.6}{Etiqueta*}} & Campo de un formulario; el asterisco marca los obligatorios \\
+\addlinespace
+\tikz[wf]{\wfdesplegable[Opción]{0}{0}{2.6}{Etiqueta}} & Lista desplegable \\
+\addlinespace
+\tikz[wf]{\wfcasillasi{0}{0}{1.6}{Casilla}} & Casilla de verificación \\
+\addlinespace
+\tikz[wf]{\wfradiosi{0}{0}{1.6}{Opción}} & Opción única entre varias \\
+\addlinespace
+\tikz[wf]{\wfetiqueta{0}{0}{ETIQUETA}} & Etiqueta de estado o de modalidad \\
+\addlinespace
+\tikz[wf]{\wfaviso{0}{0}{3.2}{Aviso}} & Aviso para el usuario \\
+\addlinespace
+\tikz[wf]{\wflineas{0}{0}{2.6}{3}} & Texto largo (textos legales, descripciones), que se redacta aparte \\
+\bottomrule
+\end{tabular}
+\caption{Elementos del wireframe.}
+\label{tab:elementos}
+\end{table}
+
+% ---------------------------------------------------------------
+\section{Elementos comunes de la web pública}
+\label{sec:comunes}
+
+La cabecera, el pie, la barra fija del móvil y el aviso de cookies están en todas las páginas públicas. Se dibujan aquí con sus estados y, en el resto de páginas, solo en su posición.
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{8.4}{/}
+\wfcabecera{0}
+\wffondo{0.6}{2.2}{13.8}{2.4}
+\node[text=black!55] at (7.5,3.4) {Contenido de la página};
+\wfpie{4.9}
+% Aviso de cookies (primera visita)
+\fill[white] (0,6.6) rectangle (15,8.4);
+\draw[wfborde] (0,6.6) -- (15,6.6);
+\wftexto[font=\scriptsize\bfseries]{0.6}{6.85}{8}{Usamos cookies}
+\wftexto{0.6}{7.2}{8.6}{Usamos cookies propias para que la web funcione y, si nos deja, cookies de análisis para mejorarla. Puede aceptarlas, rechazarlas o elegir cuáles permite. \underline{Política de cookies}}
+\wfbotonsec{9.6}{7.15}{1.4}{Rechazar}
+\wfbotonsec{11.15}{7.15}{1.55}{Configurar}
+\wfboton{12.85}{7.15}{1.55}{Aceptar}
+\end{escritorio}
+\caption{Cabecera, pie y aviso de cookies en escritorio. El menú lleva a las secciones 1 a 3; WhatsApp abre la conversación con un mensaje ya escrito, y «Cesta» muestra cuántos artículos tiene. El aviso de cookies sale abajo en la primera visita a cualquier página, y el enlace «Configurar cookies» del pie lo vuelve a abrir.}
+\label{fig:wf-comunes-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Cabecera y barra fija}
+\wfcabeceramovil{2}
+\wffondo{0.25}{1.5}{4.5}{8.2}
+\node[text=black!55] at (2.5,5.6) {Contenido de la página};
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Menú abierto}
+\wfcabeceramovil{2}
+\fill[white] (0,1.2) rectangle (5,10.6);
+\fill[white] (0.1,0.45) rectangle (0.85,1.15);
+\node[inner sep=0, font=\normalsize] at (0.45,0.78) {×};
+\foreach \t [count=\i] in {Inicio,Venta y alquiler de maquinaria,Servicios para maquinaria,Quiénes somos y contacto,Cesta (2)}{%
+  \node[anchor=west, inner sep=0, font=\small] at (0.3,{1.2+\i*0.75-0.35}) {\t};
+  \wfraya{0.3}{1.2+\i*0.75}{4.4}}
+\wftexto[font=\scriptsize\bfseries]{0.3}{5.4}{4.4}{Contacto}
+\wftexto{0.3}{5.75}{4.4}{Llamar: 950 00 00 00\\Escribir por WhatsApp\\Enviar un correo}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Configurar cookies}
+\wfcabeceramovil{0}
+\wfvelo
+\fill[white, rounded corners=6pt] (0,3.0) rectangle (5,11);
+\wftexto[font=\small\bfseries]{0.3}{3.3}{4.4}{Configurar cookies}
+\wftexto{0.3}{3.8}{4.4}{Elija qué cookies permite. Puede cambiarlo cuando quiera desde el pie de la web.}
+\wfcasillasi{0.3}{4.6}{4.0}{\textbf{Técnicas}: necesarias para que la web funcione. Siempre activas.}
+\wfcasilla{0.3}{5.3}{4.0}{\textbf{Análisis}: nos dicen qué páginas se visitan, sin identificarle.}
+\wfenlace{0.3}{6.0}{Política de cookies}
+\wfbotonsec{0.3}{6.5}{2.1}{Rechazar}
+\wfboton{2.6}{6.5}{2.1}{Aceptar todas}
+\wfbotonsec{0.3}{7.1}{4.4}{Guardar mi elección}
+\end{pantalla}
+\end{moviles}}
+\caption{Elementos comunes en móvil. El menú se abre con el icono de la izquierda. Llamar y WhatsApp quedan siempre a mano en una barra fija abajo, porque Hermagas los quiere visibles en cada página \p{15}. El aviso de cookies tiene los mismos botones que en escritorio; «Configurar» abre la ventana de la pantalla 3.}
+\label{fig:wf-comunes-movil}
+\end{figure}

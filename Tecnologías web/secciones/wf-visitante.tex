@@ -1,0 +1,845 @@
+% Wireframe — Visitante
+% ---------------------------------------------------------------
+\clearpage
+\section{Visitante}
+\label{sec:wf-visitante}
+
+% ===============================================================
+\pagina{\O}{Inicio: máquinas destacadas, trabajos destacados y accesos a cada sección}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{20.0}{/}
+\wfcabecera{0}
+\wfimg{0}{1.8}{15}{4.2}
+\fill[white] (0.9,2.3) rectangle (8.9,5.6);
+\draw[wfborde] (0.9,2.3) rectangle (8.9,5.6);
+\wftitulo{1.2}{2.55}{7.4}{Alquiler de maquinaria en Almería: todo en una sola empresa}
+\wftexto{1.2}{3.65}{7.0}{Venta y alquiler de maquinaria, elevación con operador, transporte a toda España, reparación y montaje en nuestro taller.}
+\wfboton{1.2}{4.75}{2.7}{Ver maquinaria}
+\wfbotonsec{4.1}{4.75}{2.7}{Ver servicios}
+\fill[black!14] (0,6.0) rectangle (15,6.65);
+\node[font=\small\bfseries] at (7.5,6.325) {Segunda mano revisada en nuestro taller antes de venderla o alquilarla};
+\wftitulo[font=\normalsize\bfseries]{0.6}{7.0}{8}{Lo que hacemos}
+\wftarjetaservicio{0.6}{7.55}{3.3}{Venta y alquiler de maquinaria}{Plataformas, manipuladores, grúas y vehículos, nuevos o revisados.}{Ver maquinaria}
+\wftarjetaservicio{4.1}{7.55}{3.3}{Elevación con operador}{Plataforma o grúa con operador para su obra.}{Ver servicio}
+\wftarjetaservicio{7.6}{7.55}{3.3}{Transporte de maquinaria}{Su máquina o la nuestra, a cualquier punto de España.}{Ver servicio}
+\wftarjetaservicio{11.1}{7.55}{3.3}{Reparación y montaje}{En nuestro taller de Almería.}{Ver servicio}
+\wftitulo[font=\normalsize\bfseries]{0.6}{10.35}{8}{Máquinas destacadas}
+\wfder{14.4}{10.4}{\underline{Ver toda la maquinaria}}
+\wftarjetamaquina{0.6}{10.9}{3.3}{Plataforma de tijera 12 m}{2019 · Segunda mano revisada}{ALQUILER}{000 € / día}
+\wftarjetamaquina{4.1}{10.9}{3.3}{Manipulador telescópico 14 m}{2018 · Segunda mano revisada}{VENTA}{00.000 €}
+\wftarjetamaquina{7.6}{10.9}{3.3}{Grúa autopropulsada}{2015 · Segunda mano revisada}{VENTA Y ALQUILER}{Precio: consultar}
+\wftarjetamaquina{11.1}{10.9}{3.3}{Plataforma articulada 16 m}{2020 · Nueva}{ALQUILER}{000 € / día}
+\wftitulo[font=\normalsize\bfseries]{0.6}{14.95}{8}{Trabajos destacados}
+\wftarjetatrabajo{0.6}{15.5}{4.47}{Título del trabajo realizado}{Elevación con operador · Municipio · 2025}
+\wftarjetatrabajo{5.27}{15.5}{4.47}{Título del trabajo realizado}{Transporte de maquinaria · Municipio · 2025}
+\wftarjetatrabajo{9.94}{15.5}{4.47}{Título del trabajo realizado}{Reparación y montaje · Municipio · 2024}
+\wfpie{18.3}
+\end{escritorio}
+\caption{Inicio (\O) en escritorio. Los bloques siguen la jerarquía de la pregunta 3: primero maquinaria y alquiler, después los servicios. Las máquinas destacadas llevan a su ficha (1.1), donde se elige compra o alquiler y se añaden a la cesta. Al pulsar un trabajo se amplían sus fotos (de 1 a 4). El nombre del cliente solo aparece si lo ha autorizado \p{13}.}
+\label{fig:wf-inicio-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wfimg{0}{1.2}{5}{2.3}
+\wftitulo[font=\normalsize\bfseries]{0.25}{3.7}{4.5}{Alquiler de maquinaria en Almería: todo en una sola empresa}
+\wftexto{0.25}{5.15}{4.5}{Venta y alquiler de maquinaria, elevación con operador, transporte a toda España, reparación y montaje en nuestro taller.}
+\wfboton{0.25}{6.45}{4.5}{Ver maquinaria}
+\wfbotonsec{0.25}{7.05}{4.5}{Ver servicios}
+\fill[black!14] (0,7.8) rectangle (5,8.55);
+\wfcentro[font=\scriptsize\bfseries]{2.5}{7.95}{4.5}{Segunda mano revisada en nuestro taller}
+\wftitulo[font=\small\bfseries]{0.25}{8.85}{4.5}{Lo que hacemos}
+\wffilaservicio{0.25}{9.25}{4.5}{Venta y alquiler}{Maquinaria nueva o revisada}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Desplazando}
+\wffilaservicio{0.25}{0.5}{4.5}{Venta y alquiler}{Maquinaria nueva o revisada}
+\wffilaservicio{0.25}{1.5}{4.5}{Elevación con operador}{Con operador, en su obra}
+\wffilaservicio{0.25}{2.5}{4.5}{Transporte de maquinaria}{A toda España}
+\wffilaservicio{0.25}{3.5}{4.5}{Reparación y montaje}{En nuestro taller}
+\wftitulo[font=\small\bfseries]{0.25}{4.8}{4.5}{Máquinas destacadas}
+\wftarjetamaquina{0.25}{5.3}{3.7}{Plataforma de tijera 12 m}{2019 · Revisada}{ALQUILER}{000 € / día}
+\wftarjetamaquina{4.15}{5.3}{3.7}{Manipulador telescópico}{2018 · Revisada}{VENTA}{00.000 €}
+\foreach \k in {2.2,2.5,2.8} \fill[black!30] (\k,9.25) circle (0.05);
+\fill[wfoscuro] (2.2,9.25) circle (0.05);
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Final de la página}
+\wfenlace{0.25}{0.55}{Ver toda la maquinaria}
+\wftitulo[font=\small\bfseries]{0.25}{1.05}{4.5}{Trabajos destacados}
+\wftarjetatrabajo{0.25}{1.55}{4.5}{Título del trabajo realizado}{Elevación con operador · Municipio · 2025}
+\foreach \k in {2.2,2.5,2.8} \fill[black!30] (\k,4.25) circle (0.05);
+\fill[wfoscuro] (2.2,4.25) circle (0.05);
+\wfpiemovil{4.7}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Inicio (\O) en móvil. Los servicios pasan a una lista. Las máquinas y los trabajos destacados se deslizan de lado, de uno en uno.}
+\label{fig:wf-inicio-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1}{Venta y alquiler de maquinaria: listado de máquinas con filtros}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{14.8}{/maquinaria}
+\wfcabecera{0}
+\wfgris{0.6}{2.05}{10}{Inicio \ › \ Venta y alquiler de maquinaria}
+\wftitulo{0.6}{2.45}{10}{Venta y alquiler de maquinaria}
+\wftexto{0.6}{3.05}{10}{Toda nuestra maquinaria se revisa en el taller antes de venderla o alquilarla.}
+\wfcaja{0.6}{3.65}{3.2}{5.7}
+\wftexto[font=\small\bfseries]{0.85}{3.85}{2.8}{Filtros}
+\wftexto[font=\scriptsize\bfseries]{0.85}{4.35}{2.8}{Modalidad}
+\wfradiosi{0.85}{4.7}{2.4}{Todas}
+\wfradio{0.85}{5.05}{2.4}{Venta}
+\wfradio{0.85}{5.4}{2.4}{Alquiler}
+\wftexto[font=\scriptsize\bfseries]{0.85}{5.95}{2.8}{Tipo de máquina}
+\wfcasillasi{0.85}{6.3}{2.4}{Plataformas elevadoras}
+\wfcasilla{0.85}{6.65}{2.4}{Manipuladores telescópicos}
+\wfcasilla{0.85}{7.3}{2.4}{Grúas}
+\wfcasilla{0.85}{7.65}{2.4}{Vehículos de transporte}
+\wfbotonsec{0.85}{8.55}{2.7}{Limpiar filtros}
+\wfgris{4.2}{3.85}{5}{8 máquinas · Plataformas elevadoras}
+\wfdesplegable[Más recientes]{11.4}{3.5}{3.0}{Ordenar por}
+\wftarjetamaquina{4.2}{4.5}{3.26}{Plataforma de tijera 12 m}{2019 · Segunda mano revisada}{ALQUILER}{000 € / día}
+\wftarjetamaquina{7.67}{4.5}{3.26}{Plataforma de tijera 8 m}{2021 · Nueva}{VENTA Y ALQUILER}{00.000 € · 000 € / día}
+\wftarjetamaquina{11.14}{4.5}{3.26}{Plataforma articulada 16 m}{2018 · Segunda mano revisada}{VENTA}{00.000 €}
+\wftarjetamaquina{4.2}{8.4}{3.26}{Plataforma articulada 20 m}{2017 · Segunda mano revisada}{ALQUILER}{Precio: consultar}
+\wftarjetamaquina{7.67}{8.4}{3.26}{Plataforma de mástil 10 m}{2020 · Segunda mano revisada}{VENTA}{0.000 €}
+\wftarjetamaquina{11.14}{8.4}{3.26}{Plataforma sobre orugas 14 m}{2016 · Segunda mano revisada}{VENTA Y ALQUILER}{Precio: consultar}
+\node[inner sep=0] at (9.3,12.45) {‹\quad \fbox{1}\quad 2\quad 3\quad ›};
+\wfpie{13.1}
+\end{escritorio}
+\caption{Venta y alquiler de maquinaria (1) en escritorio. Los filtros se aplican al momento, sin botón. Si ninguna máquina cumple los filtros, la rejilla se cambia por el aviso «No hay máquinas con esos filtros» y el botón «Limpiar filtros». Cada tarjeta abre la ficha de la máquina (1.1).}
+\label{fig:wf-maquinaria-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Venta y alquiler de maquinaria}
+\wftexto{0.25}{2.45}{4.5}{Toda nuestra maquinaria se revisa en el taller antes de venderla o alquilarla.}
+\wfbotonsec{0.25}{3.05}{2.15}{Filtros (1)}
+\wfbotonsec{2.6}{3.05}{2.15}{Ordenar}
+\wfetiqueta{0.25}{3.75}{PLATAFORMAS ELEVADORAS \ ×}
+\wfgris{0.25}{4.25}{4.5}{8 máquinas}
+\wftarjetamaquina{0.25}{4.65}{4.5}{Plataforma de tijera 12 m}{2019 · Segunda mano revisada}{ALQUILER}{000 € / día}
+\wftarjetamaquina{0.25}{8.55}{4.5}{Plataforma de tijera 8 m}{2021 · Nueva}{VENTA Y ALQUILER}{00.000 €}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Desplazando}
+\wftarjetamaquina{0.25}{0.6}{4.5}{Plataforma articulada 16 m}{2018 · Segunda mano revisada}{VENTA}{00.000 €}
+\wftarjetamaquina{0.25}{4.5}{4.5}{Plataforma articulada 20 m}{2017 · Segunda mano revisada}{ALQUILER}{Precio: consultar}
+\node[inner sep=0] at (2.5,8.7) {‹\quad \fbox{1}\quad 2\quad 3\quad ›};
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Filtros abiertos}
+\wfcabeceramovil{0}
+\wfvelo
+\fill[white, rounded corners=6pt] (0,2.2) rectangle (5,11);
+\wftexto[font=\small\bfseries]{0.3}{2.5}{3}{Filtros}
+\node[anchor=north east, inner sep=0, font=\small] at (4.7,2.45) {×};
+\wftexto[font=\scriptsize\bfseries]{0.3}{3.15}{4.4}{Modalidad}
+\wfradiosi{0.3}{3.5}{3.5}{Todas}
+\wfradio{0.3}{3.85}{3.5}{Venta}
+\wfradio{0.3}{4.2}{3.5}{Alquiler}
+\wftexto[font=\scriptsize\bfseries]{0.3}{4.8}{4.4}{Tipo de máquina}
+\wfcasillasi{0.3}{5.15}{3.8}{Plataformas elevadoras}
+\wfcasilla{0.3}{5.5}{3.8}{Manipuladores telescópicos}
+\wfcasilla{0.3}{5.85}{3.8}{Grúas}
+\wfcasilla{0.3}{6.2}{3.8}{Vehículos de transporte}
+\wfbotonsec{0.3}{9.85}{1.7}{Limpiar}
+\wfboton{2.2}{9.85}{2.5}{Ver 8 máquinas}
+\end{pantalla}
+\end{moviles}}
+\caption{Venta y alquiler de maquinaria (1) en móvil. Los filtros se abren en una ventana desde abajo; la etiqueta con × quita un filtro de un toque.}
+\label{fig:wf-maquinaria-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1.1}{Ficha de la máquina: fotos, características, precio y añadirla a la cesta}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{14.4}{/maquinaria/plataforma-tijera-12-m}
+\wfcabecera{0}
+\wfgris{0.6}{2.05}{12}{Inicio \ › \ Venta y alquiler de maquinaria \ › \ Plataforma de tijera 12 m}
+\wfimg{0.6}{2.5}{7.6}{4.8}
+\node[anchor=south east, fill=white, draw=wfborde, font=\tiny, inner sep=1.5pt] at (8.05,7.15) {1 / 8};
+\foreach \k in {0,...,7} {\wfimg{0.6+\k*0.96}{7.45}{0.86}{0.62}}
+\draw[wfoscuro, line width=1.2pt] (0.6,7.45) rectangle ++(0.86,0.62);
+\wfetiqueta{8.7}{2.5}{VENTA Y ALQUILER}
+\wfetiqueta{10.85}{2.5}{SEGUNDA MANO REVISADA}
+\wftitulo{8.7}{2.95}{5.7}{Plataforma de tijera 12 m}
+\wfgris{8.7}{3.5}{5.7}{Plataforma elevadora · Marca · Modelo · 2019}
+\wfraya{8.7}{3.9}{5.7}
+\wftexto[font=\normalsize\bfseries]{8.7}{4.05}{2.8}{00.000 €}
+\wfgris{8.7}{4.45}{2.8}{Precio de venta}
+\wftexto[font=\normalsize\bfseries]{11.6}{4.05}{2.8}{000 € / día}
+\wfgris{11.6}{4.45}{2.8}{Alquiler por día}
+\wftexto[font=\scriptsize\bfseries]{8.7}{4.95}{5}{¿Compra o alquiler?}
+\wfradio{8.7}{5.3}{1.6}{Compra}
+\wfradiosi{10.6}{5.3}{1.6}{Alquiler}
+\wfcampo[00/00/2026]{8.7}{5.75}{2.75}{Desde*}
+\wfcampo[00/00/2026]{11.65}{5.75}{2.75}{Hasta*}
+\wfboton{8.7}{6.75}{5.7}{Añadir a la cesta}
+\wfbotonsec{8.7}{7.35}{5.7}{Preguntar por WhatsApp}
+\wftitulo[font=\normalsize\bfseries]{0.6}{8.55}{6}{Características}
+\wftabla{0.6}{9.0}{P{3.4cm}P{3.6cm}}{%
+  \toprule Altura de trabajo & 12 m \\ Altura de la plataforma & 10 m \\ Carga máxima & 000 kg \\
+  Alimentación & Eléctrica \\ Horas de uso & 0.000 h \\ \bottomrule}
+\wftitulo[font=\normalsize\bfseries]{8.7}{8.55}{5.7}{Descripción}
+\wftexto{8.7}{9.0}{5.7}{Revisada en nuestro taller antes de venderla o alquilarla.}
+\wflineas{8.7}{9.4}{5.7}{4}
+\wfenlace{0.6}{11.95}{Volver al listado}
+\wfpie{12.7}
+\end{escritorio}
+\caption{Ficha de la máquina (1.1) en escritorio. Si la máquina solo se vende o solo se alquila, no aparece «¿Compra o alquiler?»; las fechas solo aparecen en alquiler. Con «Precio: consultar», en lugar del precio se lee ese texto y la máquina se añade igual a la cesta, para pedir presupuesto. Tras añadirla sale la ventana de la pantalla 3 del móvil.}
+\label{fig:wf-ficha-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wfimg{0}{1.2}{5}{3.0}
+\node[anchor=south east, fill=white, draw=wfborde, font=\tiny, inner sep=1.5pt] at (4.85,4.05) {1 / 8};
+\wfetiqueta{0.25}{4.4}{VENTA Y ALQUILER}
+\wfetiqueta{2.35}{4.4}{REVISADA}
+\wftitulo[font=\normalsize\bfseries]{0.25}{4.85}{4.5}{Plataforma de tijera 12 m}
+\wfgris{0.25}{5.3}{4.5}{Plataforma elevadora · Marca · Modelo · 2019}
+\wftexto[font=\small\bfseries]{0.25}{5.75}{2.2}{00.000 €}
+\wfgris{0.25}{6.1}{2.2}{Venta}
+\wftexto[font=\small\bfseries]{2.6}{5.75}{2.2}{000 € / día}
+\wfgris{2.6}{6.1}{2.2}{Alquiler}
+\wfradio{0.25}{6.6}{1.5}{Compra}
+\wfradiosi{2.6}{6.6}{1.5}{Alquiler}
+\wfcampo[00/00/2026]{0.25}{7.05}{2.15}{Desde*}
+\wfcampo[00/00/2026]{2.6}{7.05}{2.15}{Hasta*}
+\wfboton{0.25}{8.05}{4.5}{Añadir a la cesta}
+\wfbotonsec{0.25}{8.65}{4.5}{Preguntar por WhatsApp}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Desplazando}
+\wftitulo[font=\small\bfseries]{0.25}{0.6}{4.5}{Características}
+\wftabla{0.25}{1.05}{P{2.2cm}P{1.8cm}}{%
+  \toprule Altura de trabajo & 12 m \\ Altura de la plataforma & 10 m \\ Carga máxima & 000 kg \\
+  Alimentación & Eléctrica \\ Horas de uso & 0.000 h \\ \bottomrule}
+\wftitulo[font=\small\bfseries]{0.25}{3.6}{4.5}{Descripción}
+\wftexto{0.25}{4.05}{4.5}{Revisada en nuestro taller antes de venderla o alquilarla.}
+\wflineas{0.25}{4.75}{4.5}{4}
+\wfenlace{0.25}{5.95}{Volver al listado}
+\wfpiemovil{6.6}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Tras añadir a la cesta}
+\wfcabeceramovil{1}
+\wfvelo
+\fill[white, rounded corners=6pt] (0.3,3.0) rectangle (4.7,7.4);
+\node[circle, fill=wfoscuro, text=white, minimum size=0.6cm, font=\small] at (2.5,3.6) {$\checkmark$};
+\wfcentro[font=\small\bfseries]{2.5}{4.1}{4}{Añadida a la cesta}
+\wfcentro{2.5}{4.55}{4}{Plataforma de tijera 12 m\\Alquiler del 00/00 al 00/00/2026}
+\wfboton{0.6}{5.6}{3.8}{Ir a la cesta}
+\wfbotonsec{0.6}{6.2}{3.8}{Seguir mirando}
+\end{pantalla}
+\end{moviles}}
+\caption{Ficha de la máquina (1.1) en móvil. Las fotos se pasan deslizando. «Seguir mirando» vuelve al listado (1) y «Ir a la cesta» abre la cesta (4).}
+\label{fig:wf-ficha-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2}{Servicios para maquinaria: listado de servicios con su tarifa}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.8}{/servicios}
+\wfcabecera{0}
+\wfgris{0.6}{2.05}{10}{Inicio \ › \ Servicios para maquinaria}
+\wftitulo{0.6}{2.45}{10}{Servicios para maquinaria}
+\wftexto{0.6}{3.05}{12}{Todo en una sola empresa: alquilamos la máquina, la llevamos a la obra, ponemos el operador y la reparamos en nuestro taller.}
+\foreach \x/\t/\d/\p in {0.6/Elevación con operador/{Plataforma o grúa con operador para su obra, por horas o por días.}/{Desde 00 € / hora},
+                          5.27/Transporte de maquinaria/{Su máquina o la nuestra, desde Almería a cualquier punto de España.}/{Desde 0,00 € / km},
+                          9.94/Reparación y montaje/{Reparamos y montamos maquinaria en nuestro taller de Almería.}/{Precio: consultar}}{%
+  \wfcaja{\x}{3.75}{4.46}{4.75}
+  \wfimg{\x}{3.75}{4.46}{2.0}
+  \wftexto[font=\small\bfseries]{\x+0.2}{5.9}{4.06}{\t}
+  \wftexto{\x+0.2}{6.35}{4.06}{\d}
+  \wftexto[font=\scriptsize\bfseries]{\x+0.2}{7.2}{4.06}{\p}
+  \wfboton{\x+0.2}{7.75}{4.06}{Ver y contratar}}
+\wfpie{9.1}
+\end{escritorio}
+\caption{Servicios para maquinaria (2) en escritorio. Las tarjetas siguen el orden de la pregunta 3. Cada servicio se contrata desde su ficha (2.1 a 2.3), porque pide sus propias opciones.}
+\label{fig:wf-servicios-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Servicios para maquinaria}
+\wftexto{0.25}{2.45}{4.5}{Todo en una sola empresa: alquilamos la máquina, la llevamos a la obra, ponemos el operador y la reparamos en nuestro taller.}
+\wfcaja{0.25}{3.75}{4.5}{4.5}
+\wfimg{0.25}{3.75}{4.5}{1.9}
+\wftexto[font=\small\bfseries]{0.45}{5.8}{4.1}{Elevación con operador}
+\wftexto{0.45}{6.2}{4.1}{Plataforma o grúa con operador para su obra, por horas o por días.}
+\wftexto[font=\scriptsize\bfseries]{0.45}{7.0}{4.1}{Desde 00 € / hora}
+\wfboton{0.45}{7.5}{4.1}{Ver y contratar}
+\wfcaja{0.25}{8.5}{4.5}{4.5}
+\wfimg{0.25}{8.5}{4.5}{1.9}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Desplazando}
+\foreach \y/\t/\d/\p in {0.55/Transporte de maquinaria/{Su máquina o la nuestra, desde Almería a cualquier punto de España.}/{Desde 0,00 € / km},
+                          5.25/Reparación y montaje/{Reparamos y montamos maquinaria en nuestro taller de Almería.}/{Precio: consultar}}{%
+  \wfcaja{0.25}{\y}{4.5}{4.5}
+  \wfimg{0.25}{\y}{4.5}{1.9}
+  \wftexto[font=\small\bfseries]{0.45}{\y+2.05}{4.1}{\t}
+  \wftexto{0.45}{\y+2.45}{4.1}{\d}
+  \wftexto[font=\scriptsize\bfseries]{0.45}{\y+3.25}{4.1}{\p}
+  \wfboton{0.45}{\y+3.75}{4.1}{Ver y contratar}}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Servicios para maquinaria (2) en móvil: las tarjetas se apilan.}
+\label{fig:wf-servicios-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2.1--2.3}{Ficha de cada servicio (elevación con operador, transporte, reparación y montaje): contratarlo}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{17.2}{/servicios/transporte-de-maquinaria}
+\wfcabecera{0}
+\wfgris{0.6}{2.05}{12}{Inicio \ › \ Servicios para maquinaria \ › \ Transporte de maquinaria}
+\wfimg{0.6}{2.5}{7.6}{3.9}
+\foreach \k in {0,1,2} {\wfimg{0.6+\k*1.3}{6.55}{1.2}{0.75}}
+\wftitulo{0.6}{7.65}{7.6}{Transporte de maquinaria a toda España}
+\wftexto{0.6}{8.6}{7.6}{Llevamos su máquina o la nuestra desde Almería a cualquier punto de España.}
+\wflineas{0.6}{8.95}{7.6}{3}
+\wftexto[font=\scriptsize\bfseries]{0.6}{9.8}{7.6}{Qué incluye}
+\wftexto{0.6}{10.15}{7.6}{\textbullet\enspace Recogida en el origen y entrega en la obra\\\textbullet\enspace Servicio en toda España\\\textbullet\enspace Fecha acordada con usted}
+\wfcaja{8.7}{2.5}{5.7}{5.75}
+\wftexto[font=\large\bfseries]{9.0}{2.75}{5.1}{Desde 0,00 € / km}
+\wfgris{9.0}{3.3}{5.1}{Tarifa por kilómetro de trayecto}
+\wfcampo[Municipio de recogida]{9.0}{3.8}{5.1}{Origen*}
+\wfcampo[Municipio de entrega]{9.0}{4.7}{5.1}{Destino*}
+\wfcampo[00/00/2026]{9.0}{5.6}{2.5}{Fecha*}
+\wfboton{9.0}{6.6}{5.1}{Añadir a la cesta}
+\wfbotonsec{9.0}{7.2}{5.1}{Preguntar por WhatsApp}
+% Variantes de las opciones
+\draw[wfborde, dashed] (0.6,11.45) rectangle (14.4,15.2);
+\wfgris[font=\scriptsize\itshape]{0.85}{11.6}{13}{Así cambia el bloque de opciones en las otras dos fichas}
+\wftexto[font=\scriptsize\bfseries]{0.85}{12.05}{6}{2.1 Elevación con operador}
+\wfradiosi{0.85}{12.45}{2}{Con operador}
+\wfradio{3.3}{12.45}{2}{Sin operador}
+\wfcampo[00/00/2026]{0.85}{12.9}{2.9}{Desde*}
+\wfcampo[00/00/2026]{3.95}{12.9}{2.9}{Hasta*}
+\wftexto[font=\scriptsize\bfseries]{7.6}{12.05}{6}{2.3 Reparación y montaje}
+\wfarea[Por ejemplo: la plataforma no sube]{7.6}{12.4}{6.5}{1.2}{¿Qué hay que reparar o montar?*}
+\wfenlace{7.6}{14.1}{Ver dónde está el taller}
+\wfpie{15.5}
+\end{escritorio}
+\caption{Fichas de servicio (2.1 a 2.3) en escritorio, con la de transporte (2.2) como ejemplo. Las opciones están en la propia ficha, junto a la tarifa: no hay que pulsar nada para verlas. «Añadir a la cesta» comprueba que estén completas y marca las que falten. El recuadro discontinuo no forma parte de la página: muestra cómo cambian las opciones en 2.1 y 2.3. «Ver dónde está el taller» (solo en 2.3) lleva al mapa de Quiénes somos y contacto (3).}
+\label{fig:wf-servicio-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar (2.2)}
+\wfcabeceramovil{0}
+\wfimg{0}{1.2}{5}{2.6}
+\wftitulo[font=\normalsize\bfseries]{0.25}{4.0}{4.5}{Transporte de maquinaria a toda España}
+\wftexto[font=\small\bfseries]{0.25}{5.0}{4.5}{Desde 0,00 € / km}
+\wftexto{0.25}{5.45}{4.5}{Llevamos su máquina o la nuestra desde Almería a cualquier punto de España.}
+\wflineas{0.25}{6.1}{4.5}{3}
+\wftexto[font=\scriptsize\bfseries]{0.25}{6.95}{4.5}{Qué incluye}
+\wftexto{0.25}{7.3}{4.5}{\textbullet\enspace Recogida en el origen y entrega en la obra\\\textbullet\enspace Servicio en toda España\\\textbullet\enspace Fecha acordada con usted}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Opciones (2.2)}
+\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Contratar el transporte}
+\wfcampo[Municipio de recogida]{0.25}{1.05}{4.5}{Origen*}
+\wfcampo[Municipio de entrega]{0.25}{1.95}{4.5}{Destino*}
+\wfcampo[00/00/2026]{0.25}{2.85}{2.4}{Fecha*}
+\wfboton{0.25}{3.9}{4.5}{Añadir a la cesta}
+\wfbotonsec{0.25}{4.5}{4.5}{Preguntar por WhatsApp}
+\wfpiemovil{5.5}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Opciones en 2.1 y 2.3}
+\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{2.1 Elevación con operador}
+\wfradiosi{0.25}{1.05}{1.6}{Con operador}
+\wfradio{2.6}{1.05}{1.6}{Sin operador}
+\wfcampo[00/00/2026]{0.25}{1.5}{2.15}{Desde*}
+\wfcampo[00/00/2026]{2.6}{1.5}{2.15}{Hasta*}
+\wfboton{0.25}{2.5}{4.5}{Añadir a la cesta}
+\wfraya{0.25}{3.35}{4.5}
+\wftexto[font=\small\bfseries]{0.25}{3.6}{4.5}{2.3 Reparación y montaje}
+\wfarea[Por ejemplo: la plataforma no sube]{0.25}{4.05}{4.5}{1.3}{¿Qué hay que reparar o montar?*}
+\wfenlace{0.25}{5.85}{Ver dónde está el taller}
+\wfboton{0.25}{6.35}{4.5}{Añadir a la cesta}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Fichas de servicio (2.1 a 2.3) en móvil. La pantalla 3 junta los bloques de opciones de 2.1 y 2.3, que en su ficha ocupan el lugar de los de 2.2.}
+\label{fig:wf-servicio-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{3}{Quiénes somos y contacto: presentación y formas de contactar}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{12.4}{/quienes-somos-y-contacto}
+\wfcabecera{0}
+\wftitulo{0.6}{2.25}{8}{Quiénes somos}
+\wftexto{0.6}{2.9}{7.6}{Somos una empresa pequeña de Almería que reúne en un mismo sitio la venta y el alquiler de maquinaria, la elevación con operador, el transporte y la reparación.}
+\wflineas{0.6}{3.85}{7.6}{6}
+\foreach \k in {0,1,2} {\wfimg{0.6+\k*2.6}{5.55}{2.4}{1.7}}
+\wftexto[font=\scriptsize\bfseries]{0.6}{7.55}{7.6}{Dónde trabajamos}
+\wftexto{0.6}{7.9}{7.6}{Taller y alquiler, en Almería. Transporte y compraventa, en toda España.}
+\wfcaja{8.7}{2.25}{5.7}{4.35}
+\wftexto[font=\small\bfseries]{9.0}{2.45}{5}{Contacto}
+\wftexto[font=\scriptsize\bfseries]{9.0}{2.95}{3}{Teléfono}
+\wftexto{9.0}{3.25}{3}{950 00 00 00}
+\wfboton{12.4}{3.0}{1.75}{Llamar}
+\wftexto[font=\scriptsize\bfseries]{9.0}{3.8}{3}{WhatsApp}
+\wftexto{9.0}{4.1}{3}{600 00 00 00}
+\wfbotonsec{12.4}{3.85}{1.75}{Escribir}
+\wftexto[font=\scriptsize\bfseries]{9.0}{4.65}{3}{Correo}
+\wftexto{9.0}{4.95}{3}{correo@dominio}
+\wfbotonsec{12.4}{4.7}{1.75}{Enviar}
+\wfraya{9.0}{5.55}{5.1}
+\wftexto[font=\scriptsize\bfseries]{9.0}{5.7}{5}{Horario}
+\wftexto{9.0}{6.0}{5}{Lunes a viernes, de 00:00 a 00:00}
+\wfimg{8.7}{6.85}{5.7}{2.6}
+\node[fill=white, draw=wfborde, font=\scriptsize, inner sep=2pt] at (11.55,8.15) {Mapa de Google Maps};
+\wfbotonsec{8.7}{9.6}{5.7}{Cómo llegar al taller}
+\wfpie{10.7}
+\end{escritorio}
+\caption{Quiénes somos y contacto (3) en escritorio. Presentación de 150 palabras como máximo \p{4, P21}. Llamar, WhatsApp y correo abren su aplicación; «Cómo llegar» abre la ruta en Google Maps, porque muchos clientes van a ver la máquina antes de decidir \p{17}.}
+\label{fig:wf-contacto-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Quiénes somos}
+\wftexto{0.25}{1.95}{4.5}{Somos una empresa pequeña de Almería que reúne en un mismo sitio la venta y el alquiler de maquinaria, la elevación con operador, el transporte y la reparación.}
+\wflineas{0.25}{3.65}{4.5}{6}
+\wfimg{0}{5.35}{5}{2.3}
+\foreach \k in {2.2,2.5,2.8} \fill[black!30] (\k,7.95) circle (0.05);
+\fill[wfoscuro] (2.2,7.95) circle (0.05);
+\wftexto[font=\scriptsize\bfseries]{0.25}{8.3}{4.5}{Dónde trabajamos}
+\wftexto{0.25}{8.65}{4.5}{Taller y alquiler, en Almería. Transporte y compraventa, en toda España.}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Contacto}
+\wftitulo[font=\normalsize\bfseries]{0.25}{0.6}{4.5}{Contacto}
+\wfboton{0.25}{1.15}{4.5}{Llamar: 950 00 00 00}
+\wfbotonsec{0.25}{1.75}{4.5}{Escribir por WhatsApp}
+\wfbotonsec{0.25}{2.35}{4.5}{Enviar un correo}
+\wftexto[font=\scriptsize\bfseries]{0.25}{3.1}{4.5}{Horario}
+\wftexto{0.25}{3.45}{4.5}{Lunes a viernes, de 00:00 a 00:00}
+\wfimg{0}{4.0}{5}{2.6}
+\node[fill=white, draw=wfborde, font=\scriptsize, inner sep=2pt] at (2.5,5.3) {Mapa de Google Maps};
+\wfbotonsec{0.25}{6.85}{4.5}{Cómo llegar al taller}
+\wfpiemovil{7.6}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Quiénes somos y contacto (3) en móvil. Los tres contactos son botones grandes, para usarlos con un toque.}
+\label{fig:wf-contacto-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{4}{Cesta: revisar los artículos y comprarlos o pedir presupuesto}
+
+La cesta va por pasos: Cesta, Entrega, Datos y Pago. La barra de pasos de arriba indica en todo momento en qué punto está el visitante. El paso de Pago es la pasarela del banco, que es otra web y no se dibuja. Si se pide presupuesto, el proceso termina en Datos.
+
+\subsubsection*{Paso 1: Cesta}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.7}{/cesta}
+\wfcabecera{3}
+\wfpasos{3.5}{2.1}{8}{1}
+\wftitulo{0.6}{3.15}{8}{Cesta}
+\wfarticulo{0.6}{3.7}{8.6}{Plataforma de tijera 12 m}{Alquiler · del 00/00/2026 al 00/00/2026 (0 días)}{000 €}{sí}
+\wfarticulo{0.6}{5.05}{8.6}{Elevación con operador}{Con operador · del 00/00/2026 al 00/00/2026}{000 €}{sí}
+\wfarticulo{0.6}{6.4}{8.6}{Grúa autopropulsada}{Compra · Segunda mano revisada}{Precio: consultar}{}
+\wfenlace{0.6}{8.0}{Seguir mirando}
+\wfresumen{9.8}{3.15}{4.6}
+\wfaviso{9.8}{5.95}{4.6}{Hay un artículo con precio a consultar: al final solo podrá solicitar presupuesto.}
+\wfboton{9.8}{7.35}{4.6}{Continuar}
+\wfpie{9.0}
+\end{escritorio}
+\caption{Cesta, paso 1, en escritorio. Al cambiar las fechas o quitar un artículo, el total se recalcula al momento.}
+\label{fig:wf-cesta1-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Artículos}
+\wfcabeceramovil{3}
+\wfpasosmovil{0.25}{1.4}{4.5}{1}{Cesta}
+\wftitulo[font=\normalsize\bfseries]{0.25}{2.1}{4.5}{Cesta}
+\wfarticulomovil{0.25}{2.5}{4.5}{Plataforma de tijera 12 m}{Alquiler · del 00/00 al 00/00/2026}{000 €}{sí}
+\wfarticulomovil{0.25}{3.95}{4.5}{Elevación con operador}{Con operador · del 00/00 al 00/00/2026}{000 €}{sí}
+\wfarticulomovil{0.25}{5.4}{4.5}{Grúa autopropulsada}{Compra · Segunda mano revisada}{Precio: consultar}{}
+\wfenlace{0.25}{7.0}{Seguir mirando}
+\wfresumen{0.25}{7.5}{4.5}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Desplazando}
+\wfresumen{0.25}{0.6}{4.5}
+\wfaviso{0.25}{3.4}{4.5}{Hay un artículo con precio a consultar: al final solo podrá solicitar presupuesto.}
+\wfboton{0.25}{4.85}{4.5}{Continuar}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Cesta vacía}
+\wfcabeceramovil{0}
+\wfimg{1.75}{2.2}{1.5}{1.5}
+\wfcentro[font=\normalsize\bfseries]{2.5}{4.1}{4.5}{La cesta está vacía}
+\wfcentro{2.5}{4.6}{4.3}{Añada máquinas o servicios desde su ficha.}
+\wfboton{0.25}{5.5}{4.5}{Ver maquinaria}
+\wfbotonsec{0.25}{6.1}{4.5}{Ver servicios}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Cesta, paso 1, en móvil. Con la cesta vacía no hay barra de pasos: solo los accesos a maquinaria y servicios.}
+\label{fig:wf-cesta1-movil}
+\end{figure}
+
+\subsubsection*{Paso 2: Entrega}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.7}{/cesta/entrega}
+\wfcabecera{3}
+\wfpasos{3.5}{2.1}{8}{2}
+\wftitulo{0.6}{3.15}{8.6}{¿Cómo quiere recibir las máquinas?}
+\wfradio{0.6}{3.8}{8}{Recogida en nuestro taller, en Almería}
+\wfradiosi{0.6}{4.2}{8}{Entrega en la obra: el transporte va incluido en el precio}
+\wfcampo[Calle y número]{0.6}{4.7}{8.6}{Dirección de la obra*}
+\wfcampo{0.6}{5.6}{4.2}{Municipio*}
+\wfcampo{5.0}{5.6}{1.9}{Código postal*}
+\wfcampo{7.1}{5.6}{2.1}{Provincia*}
+\wfarea{0.6}{6.5}{8.6}{0.7}{Indicaciones para la entrega}
+\wfgris{0.6}{7.8}{8.6}{El transporte que se contrata como servicio (2.2) ya lleva su origen y su destino: aquí no se vuelven a pedir.}
+\wfresumen{9.8}{3.15}{4.6}
+\wfbotonsec{9.8}{5.95}{1.6}{Atrás}
+\wfboton{11.6}{5.95}{2.8}{Continuar}
+\wfpie{9.0}
+\end{escritorio}
+\caption{Cesta, paso 2, en escritorio. Solo pregunta cómo se entregan las máquinas. La dirección de entrega no se vuelve a pedir en el paso 3. Si en la cesta solo hay servicios, este paso no aparece.}
+\label{fig:wf-cesta2-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Entrega}
+\wfcabeceramovil{3}
+\wfpasosmovil{0.25}{1.4}{4.5}{2}{Entrega}
+\wftitulo[font=\normalsize\bfseries]{0.25}{2.05}{4.5}{¿Cómo quiere recibir las máquinas?}
+\wfradio{0.25}{2.85}{4.1}{Recogida en nuestro taller}
+\wfradiosi{0.25}{3.25}{4.1}{Entrega en la obra: transporte incluido en el precio}
+\wfcampo[Calle y número]{0.25}{3.95}{4.5}{Dirección de la obra*}
+\wfcampo{0.25}{4.85}{4.5}{Municipio*}
+\wfcampo{0.25}{5.75}{2.15}{Código postal*}
+\wfcampo{2.6}{5.75}{2.15}{Provincia*}
+\wfarea{0.25}{6.65}{4.5}{0.65}{Indicaciones para la entrega}
+\wftexto[font=\scriptsize\bfseries]{0.25}{7.85}{4.5}{Total: 000 € · Transporte incluido}
+\wfbotonsec{0.25}{8.35}{1.4}{Atrás}
+\wfboton{1.85}{8.35}{2.9}{Continuar}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}
+\caption{Cesta, paso 2, en móvil.}
+\label{fig:wf-cesta2-movil}
+\end{figure}
+
+\subsubsection*{Paso 3: Datos}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{12.4}{/cesta/datos}
+\wfcabecera{3}
+\wfpasos{3.5}{2.1}{8}{3}
+\wftitulo{0.6}{3.15}{8.6}{Sus datos}
+\wfcampo{0.6}{3.75}{4.2}{Nombre y apellidos*}
+\wfcampo{5.0}{3.75}{4.2}{Empresa}
+\wfcampo{0.6}{4.65}{4.2}{Teléfono*}
+\wfcampo{5.0}{4.65}{4.2}{Correo electrónico*}
+\wfcampo{0.6}{5.55}{4.2}{Municipio de la obra}
+\wfdesplegable[Google, recomendación u otro]{5.0}{5.55}{4.2}{¿Cómo nos ha conocido?}
+\wfarea{0.6}{6.45}{8.6}{0.7}{Mensaje}
+\wftexto[font=\scriptsize\bfseries]{0.6}{7.7}{8.6}{Solo para comprar}
+\wfcampo{0.6}{8.05}{4.2}{NIF o CIF*}
+\wfcampo{5.0}{8.05}{4.2}{Dirección de facturación*}
+\wfcasilla{0.6}{9.1}{8.2}{He leído y acepto la \underline{política de privacidad}*}
+\wfcasilla{0.6}{9.45}{8.2}{Acepto las \underline{condiciones de compra}* (solo para comprar)}
+\wfgris[font=\tiny]{0.6}{9.9}{8.6}{Información básica de protección de datos: responsable, Hermagas SL; finalidad, gestionar su pedido o su solicitud. Más información en la política de privacidad.}
+\wfresumen{9.8}{3.15}{4.6}
+\wfboton{9.8}{5.95}{4.6}{Comprar}
+\wfbotonsec{9.8}{6.55}{4.6}{Solicitar presupuesto}
+\wfenlace{9.8}{7.25}{Atrás}
+\wfpie{10.7}
+\end{escritorio}
+\caption{Cesta, paso 3, en escritorio, cuando todos los artículos tienen precio: salen los botones «Comprar» y «Solicitar presupuesto». Los datos se rellenan una sola vez y valen para los dos botones \p{14}. «Comprar» pide además NIF, facturación y las condiciones de compra, y lleva a la pasarela del banco (paso 4). Los campos que falten se marcan al pulsar el botón.}
+\label{fig:wf-cesta3-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceramovil{3}
+\wfpasosmovil{0.25}{1.4}{4.5}{3}{Datos}
+\wftitulo[font=\normalsize\bfseries]{0.25}{2.05}{4.5}{Sus datos}
+\wfcampo{0.25}{2.55}{4.5}{Nombre y apellidos*}
+\wfcampo{0.25}{3.4}{4.5}{Empresa}
+\wfcampo{0.25}{4.25}{4.5}{Teléfono*}
+\wfcampo{0.25}{5.1}{4.5}{Correo electrónico*}
+\wfcampo{0.25}{5.95}{4.5}{Municipio de la obra}
+\wfdesplegable[Elija una opción]{0.25}{6.8}{4.5}{¿Cómo nos ha conocido?}
+\wfarea{0.25}{7.65}{4.5}{0.9}{Mensaje}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Comprar o presupuesto}
+\wftexto[font=\scriptsize\bfseries]{0.25}{0.6}{4.5}{Solo para comprar}
+\wfcampo{0.25}{0.95}{4.5}{NIF o CIF*}
+\wfcampo{0.25}{1.8}{4.5}{Dirección de facturación*}
+\wfcasilla{0.25}{2.8}{4.1}{He leído y acepto la \underline{política de privacidad}*}
+\wfcasilla{0.25}{3.45}{4.1}{Acepto las \underline{condiciones de compra}* (solo para comprar)}
+\wfgris[font=\tiny]{0.25}{4.15}{4.5}{Información básica de protección de datos: responsable, Hermagas SL; finalidad, gestionar su pedido o su solicitud.}
+\wftexto[font=\scriptsize\bfseries]{0.25}{4.95}{4.5}{Total: 000 €}
+\wfboton{0.25}{5.4}{4.5}{Comprar}
+\wfbotonsec{0.25}{6.0}{4.5}{Solicitar presupuesto}
+\wfenlace{0.25}{6.7}{Atrás}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Con artículos a consultar}
+\wftexto[font=\scriptsize\bfseries]{0.25}{0.6}{4.5}{Total: 000 € + 1 a consultar}
+\wfaviso{0.25}{1.05}{4.5}{La grúa autopropulsada tiene precio a consultar. Le enviaremos un presupuesto por correo.}
+\wfcasilla{0.25}{2.6}{4.1}{He leído y acepto la \underline{política de privacidad}*}
+\wfgris[font=\tiny]{0.25}{3.3}{4.5}{Información básica de protección de datos: responsable, Hermagas SL; finalidad, gestionar su solicitud.}
+\wfboton{0.25}{4.1}{4.5}{Solicitar presupuesto}
+\wfenlace{0.25}{4.8}{Atrás}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Cesta, paso 3, en móvil. La pantalla 3 es el final del paso cuando hay algún artículo con «Precio: consultar»: no aparecen ni el botón «Comprar» ni los campos que solo sirven para comprar.}
+\label{fig:wf-cesta3-movil}
+\end{figure}
+
+\subsubsection*{Confirmación}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.9}{/cesta/confirmacion}
+\wfcabecera{0}
+\wfpasos{3.5}{2.1}{8}{5}
+\wfcaja{3.5}{3.4}{8}{5.1}
+\node[circle, fill=wfoscuro, text=white, minimum size=0.8cm, font=\large] at (7.5,4.15) {$\checkmark$};
+\wfcentro[font=\large\bfseries]{7.5}{4.8}{7}{Gracias por su compra}
+\wfcentro{7.5}{5.4}{7}{Hemos recibido el pago. Le hemos enviado un correo con la confirmación del pedido.}
+\wfcentro[font=\scriptsize\bfseries]{7.5}{6.2}{7}{Número de pedido: 0000}
+\wfcentro{7.5}{6.6}{7}{Le avisaremos por correo cuando su pedido esté en preparación y cuando se entregue.}
+\wfboton{6.0}{7.55}{3.0}{Volver a Inicio}
+\wfpie{9.2}
+\end{escritorio}
+\caption{Confirmación de compra, en escritorio, al volver de la pasarela del banco con el pago aceptado. Si el banco rechaza el pago, se vuelve al paso 3 con el motivo. La confirmación de una solicitud de presupuesto tiene la misma forma (pantalla 2 del móvil).}
+\label{fig:wf-confirmacion-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Compra}
+\wfcabeceramovil{0}
+\node[circle, fill=wfoscuro, text=white, minimum size=0.8cm, font=\large] at (2.5,2.3) {$\checkmark$};
+\wfcentro[font=\normalsize\bfseries]{2.5}{3.0}{4.5}{Gracias por su compra}
+\wfcentro{2.5}{3.55}{4.4}{Hemos recibido el pago. Le hemos enviado un correo con la confirmación del pedido.}
+\wfcentro[font=\scriptsize\bfseries]{2.5}{4.75}{4.5}{Número de pedido: 0000}
+\wfcentro{2.5}{5.2}{4.4}{Le avisaremos por correo cuando esté en preparación y cuando se entregue.}
+\wfboton{0.25}{6.35}{4.5}{Volver a Inicio}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Solicitud de presupuesto}
+\wfcabeceramovil{0}
+\node[circle, fill=wfoscuro, text=white, minimum size=0.8cm, font=\large] at (2.5,2.3) {$\checkmark$};
+\wfcentro[font=\normalsize\bfseries]{2.5}{3.0}{4.5}{Solicitud enviada}
+\wfcentro{2.5}{3.55}{4.4}{Le hemos enviado un correo con el número de su solicitud. El presupuesto le llegará también por correo.}
+\wfcentro[font=\scriptsize\bfseries]{2.5}{4.95}{4.5}{Número de solicitud: 0000}
+\wfboton{0.25}{5.9}{4.5}{Volver a Inicio}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}
+\caption{Confirmaciones en móvil: compra pagada y solicitud de presupuesto enviada. En la solicitud la barra de pasos ya no aparece, porque el proceso no llega al pago.}
+\label{fig:wf-confirmacion-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{4.1}{Presupuesto recibido: aceptarlo, pedir otro o rechazarlo}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{13.1}{/presupuesto/0000}
+\wfcabecera{0}
+\wfgris{0.6}{2.05}{8}{Se abre desde el enlace del correo}
+\wftitulo{0.6}{2.4}{8.6}{Presupuesto de la solicitud nº 0000}
+\wfetiqueta{0.6}{3.05}{PENDIENTE DE SU RESPUESTA}
+\wfgris{4.5}{3.08}{4.6}{Válido hasta el 00/00/2026}
+\wftabla{0.6}{3.55}{P{4.6cm}P{2.2cm}r}{%
+  \toprule \textbf{Artículo} & \textbf{Detalle} & \textbf{Importe} \\ \midrule
+  Plataforma de tijera 12 m & Alquiler, 0 días & 000 € \\
+  Elevación con operador & Con operador, 0 días & 000 € \\
+  Grúa autopropulsada & Compra & 00.000 € \\
+  Transporte & Incluido & 0 € \\ \midrule
+  \textbf{Total} & & \textbf{00.000 €} \\ \bottomrule}
+\wfcaja{0.6}{6.55}{8.6}{1.15}
+\wftexto[font=\scriptsize\bfseries]{0.8}{6.7}{8}{Mensaje de Hermagas}
+\wflineas{0.8}{7.05}{8.2}{2}
+\wftexto[font=\small\bfseries]{0.6}{8.0}{8}{Historial}
+\draw[black!35] (0.72,8.6) -- (0.72,10.4);
+\foreach \y/\t in {8.5/{Usted pidió presupuesto · 00/00/2026},
+                   9.1/{Hermagas le envió un presupuesto de 00.000 € · 00/00/2026},
+                   9.7/{Usted pidió otro: «...». Importe que propone: 00.000 € · 00/00/2026},
+                   10.3/{Hermagas le envió este presupuesto · 00/00/2026}}{%
+  \fill[wfoscuro] (0.72,{\y+0.1}) circle (0.07);
+  \wftexto{1.0}{\y}{8.2}{\t}}
+\wfboton{9.8}{3.55}{4.6}{Aceptar y pagar}
+\wfgris{9.8}{4.15}{4.6}{Se abre la pasarela del banco. Si no paga ahora, el presupuesto queda aceptado y puede pagarlo después desde este mismo enlace.}
+\wfbotonsec{9.8}{5.25}{4.6}{Pedir otro presupuesto}
+\wfenlace{9.8}{5.9}{Rechazar el presupuesto}
+\wfcaja{9.8}{6.45}{4.6}{3.55}
+\wftexto[font=\scriptsize\bfseries]{10.0}{6.6}{4.2}{Pedir otro presupuesto}
+\wfarea{10.0}{7.0}{4.2}{0.9}{Qué quiere cambiar*}
+\wfcampo[00.000 €]{10.0}{8.3}{4.2}{Importe que propone (opcional)}
+\wfboton{10.0}{9.3}{4.2}{Enviar petición}
+\wfpie{11.4}
+\end{escritorio}
+\caption{Presupuesto recibido (4.1) en escritorio, con el bloque «Pedir otro presupuesto» desplegado. Solo se puede aceptar un presupuesto que envía Hermagas. Si el presupuesto está aceptado y sin pagar, la etiqueta pasa a «Aceptado, pendiente de pago» y el único botón es «Pagar». Al enviar una petición o rechazar el presupuesto, la página muestra un mensaje de confirmación.}
+\label{fig:wf-presupuesto-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Presupuesto de la solicitud nº 0000}
+\wfetiqueta{0.25}{2.4}{PENDIENTE DE SU RESPUESTA}
+\wfgris{0.25}{2.8}{4.5}{Válido hasta el 00/00/2026}
+\wftabla{0.25}{3.15}{P{2.6cm}r}{%
+  \toprule Plataforma de tijera 12 m & 000 € \\ Elevación con operador & 000 € \\
+  Grúa autopropulsada & 00.000 € \\ Transporte & Incluido \\ \midrule
+  \textbf{Total} & \textbf{00.000 €} \\ \bottomrule}
+\wfboton{0.25}{5.6}{4.5}{Aceptar y pagar}
+\wfbotonsec{0.25}{6.2}{4.5}{Pedir otro presupuesto}
+\wfenlace{0.25}{6.9}{Rechazar el presupuesto}
+\wftexto[font=\scriptsize\bfseries]{0.25}{7.5}{4.5}{Mensaje de Hermagas}
+\wflineas{0.25}{7.85}{4.5}{3}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Pedir otro}
+\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Pedir otro presupuesto}
+\wfarea{0.25}{1.05}{4.5}{1.0}{Qué quiere cambiar*}
+\wfcampo[00.000 €]{0.25}{2.45}{4.5}{Importe que propone (opcional)}
+\wfboton{0.25}{3.45}{4.5}{Enviar petición}
+\wftexto[font=\small\bfseries]{0.25}{4.35}{4.5}{Historial}
+\draw[black!35] (0.37,4.95) -- (0.37,6.9);
+\foreach \y/\t in {4.85/Usted pidió presupuesto,5.5/Hermagas envió 00.000 €,6.15/Usted pidió otro,6.8/Hermagas envió este}{%
+  \fill[wfoscuro] (0.37,{\y+0.1}) circle (0.07);
+  \wftexto{0.65}{\y}{4}{\t}
+  \wfgris{0.65}{\y+0.27}{4}{00/00/2026}}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Presupuesto caducado}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Presupuesto de la solicitud nº 0000}
+\wfetiqueta{0.25}{2.4}{CADUCADO}
+\wfaviso{0.25}{2.85}{4.5}{Este presupuesto caducó el 00/00/2026. Pida uno nuevo: no hace falta que explique nada.}
+\wfboton{0.25}{4.3}{4.5}{Pedir uno nuevo}
+\wftexto[font=\small\bfseries]{0.25}{5.2}{4.5}{Historial}
+\wflineas{0.25}{5.6}{4.5}{4}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}}
+\caption{Presupuesto recibido (4.1) en móvil. La pantalla 3 sale si el visitante pulsa «Aceptar y pagar» con el presupuesto ya caducado: puede pedir uno nuevo sin escribir el motivo.}
+\label{fig:wf-presupuesto-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{5}{Aviso legal, privacidad y cookies: textos legales}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{13.4}{/aviso-legal}
+\wfcabecera{0}
+\wftitulo{0.6}{2.25}{13}{Aviso legal, privacidad y cookies}
+\wfcaja{0.6}{3.0}{3.6}{2.75}
+\wftexto[font=\scriptsize\bfseries]{0.85}{3.2}{3.2}{En esta página}
+\wftexto{0.85}{3.6}{3.2}{\underline{Aviso legal}\\[3pt]\underline{Política de privacidad}\\[3pt]\underline{Política de cookies}\\[3pt]\underline{Condiciones de compra}}
+\foreach \y/\t/\n in {3.0/Aviso legal/4, 4.6/Política de privacidad/5, 6.45/Política de cookies/4, 8.5/Condiciones de compra/5}{%
+  \wftexto[font=\small\bfseries]{4.8}{\y}{9}{\t}
+  \wflineas{4.8}{\y+0.45}{9.6}{\n}}
+\wfenlace{4.8}{8.0}{Configurar cookies}
+\wfbotonsec{4.8}{10.5}{3.0}{Volver a Inicio}
+\wfpie{11.7}
+\end{escritorio}
+\caption{Aviso legal, privacidad y cookies (5) en escritorio. Una sola página con un apartado por texto; el índice de la izquierda baja hasta cada apartado. Las cookies se configuran con el aviso o con el enlace del pie (\cref{fig:wf-comunes-escritorio}), sin tener que entrar aquí.}
+\label{fig:wf-legal-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceramovil{0}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Aviso legal, privacidad y cookies}
+\foreach \t [count=\i] in {Aviso legal,Política de privacidad,Política de cookies,Condiciones de compra}{%
+  \node[anchor=west, inner sep=0] at (0.25,{2.2+\i*0.6}) {\t};
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{2.2+\i*0.6}) {›};
+  \wfraya{0.25}{2.2+\i*0.6+0.3}{4.5}}
+\wftexto[font=\small\bfseries]{0.25}{5.6}{4.5}{Aviso legal}
+\wflineas{0.25}{6.05}{4.5}{12}
+\wfbarramovil
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Final de la página}
+\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Condiciones de compra}
+\wflineas{0.25}{1.05}{4.5}{10}
+\wfbotonsec{0.25}{3.7}{4.5}{Volver a Inicio}
+\wfpiemovil{4.6}
+\wfbarramovil
+\end{pantalla}
+\end{moviles}
+\caption{Aviso legal, privacidad y cookies (5) en móvil. El índice es una lista que baja hasta cada apartado.}
+\label{fig:wf-legal-movil}
+\end{figure}
