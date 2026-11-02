@@ -8,7 +8,7 @@ Es un wireframe de alta fidelidad. Lleva los textos reales, todos los campos y b
 Hay un wireframe por página del árbol de contenidos del subproblema 4, con la misma numeración que los diagramas de flujo, y cada página se dibuja dos veces:
 \begin{itemize}
   \item \textbf{Escritorio}: ventana de navegador de \qty{1280}{px} de ancho, con la página entera, sin cortar.
-  \item \textbf{Móvil}: pantalla de \qtyproduct{375 x 812}{px}. Cuando la página no cabe en una pantalla, se dibujan las pantallas que van apareciendo al desplazarse, una al lado de otra. Algunas pantallas muestran un estado distinto de la misma página (un aviso, una ventana o un caso vacío) y su rótulo lo indica.
+  \item \textbf{Móvil}: pantalla de \qtyproduct{375 x 812}{px}. Cuando la página no cabe en una pantalla, se dibujan las pantallas que van apareciendo al desplazarse, una al lado de otra y unidas por una flecha «al bajar». Algunas pantallas muestran un estado distinto de la misma página (un aviso, una ventana o un caso vacío) y su rótulo lo indica.
 \end{itemize}
 
 \begin{table}[H]
@@ -48,7 +48,7 @@ Hay un wireframe por página del árbol de contenidos del subproblema 4, con la 
 \section{Elementos comunes de la web pública}
 \label{sec:comunes}
 
-La cabecera, el pie, la barra fija del móvil y el aviso de cookies están en todas las páginas públicas. Se dibujan aquí con sus estados y, en el resto de páginas, solo en su posición.
+La cabecera, el pie y el aviso de cookies están en todas las páginas públicas. Se dibujan aquí con sus estados y, en el resto de páginas, solo en su posición.
 
 \begin{figure}[H]
 \centering
@@ -74,11 +74,10 @@ La cabecera, el pie, la barra fija del móvil y el aviso de cookies están en to
 \centering
 \makebox[\textwidth][c]{%
 \begin{moviles}
-\begin{pantalla}{0}{1. Cabecera y barra fija}
+\begin{pantalla}{0}{1. Cabecera}
 \wfcabeceramovil{2}
 \wffondo{0.25}{1.5}{4.5}{8.2}
 \node[text=black!55] at (2.5,5.6) {Contenido de la página};
-\wfbarramovil
 \end{pantalla}
 \begin{pantalla}{5.45}{2. Menú abierto}
 \wfcabeceramovil{2}
@@ -90,7 +89,6 @@ La cabecera, el pie, la barra fija del móvil y el aviso de cookies están en to
   \wfraya{0.3}{1.2+\i*0.75}{4.4}}
 \wftexto[font=\scriptsize\bfseries]{0.3}{5.4}{4.4}{Contacto}
 \wftexto{0.3}{5.75}{4.4}{Llamar: 950 00 00 00\\Escribir por WhatsApp\\Enviar un correo}
-\wfbarramovil
 \end{pantalla}
 \begin{pantalla}{10.9}{3. Configurar cookies}
 \wfcabeceramovil{0}
@@ -106,6 +104,6 @@ La cabecera, el pie, la barra fija del móvil y el aviso de cookies están en to
 \wfbotonsec{0.3}{7.1}{4.4}{Guardar mi elección}
 \end{pantalla}
 \end{moviles}}
-\caption{Elementos comunes en móvil. El menú se abre con el icono de la izquierda. Llamar y WhatsApp quedan siempre a mano en una barra fija abajo, porque Hermagas los quiere visibles en cada página \p{15}. El aviso de cookies tiene los mismos botones que en escritorio; «Configurar» abre la ventana de la pantalla 3.}
+\caption{Elementos comunes en móvil. El menú se abre con el icono de la izquierda. El icono del teléfono de la cabecera llama directamente a Hermagas; WhatsApp está en el menú y en el pie de cada página, y también en Quiénes somos y contacto \p{15}. El aviso de cookies tiene los mismos botones que en escritorio; «Configurar» abre la ventana de la pantalla 3.}
 \label{fig:wf-comunes-movil}
 \end{figure}

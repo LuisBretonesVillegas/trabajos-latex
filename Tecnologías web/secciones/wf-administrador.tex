@@ -80,21 +80,21 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
   \wftexto[font=\large\bfseries]{\x+0.15}{\y+0.12}{1.8}{\n}
   \wfgris{\x+0.15}{\y+0.65}{1.9}{\t}}
 \wftexto[font=\small\bfseries]{0.25}{3.95}{4.5}{Últimos presupuestos}
-\foreach \y/\n/\e in {4.4/0015/PENDIENTE DE HERMAGAS, 5.25/0014/PENDIENTE DEL CLIENTE, 6.1/0013/ACEPTADO}{%
-  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{2.5}{Nº \n · Nombre Apellido}
-  \wfgris{0.25}{\y+0.3}{2.5}{00/00/2026 · 3 artículos}
-  \wfetiqueta{0.25}{\y+0.52}{\e}
+\foreach \y/\n/\e in {4.4/0015/PENDIENTE DE HERMAGAS, 5.4/0014/PENDIENTE DEL CLIENTE, 6.4/0013/ACEPTADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n{} · Nombre Apellido}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · 3 artículos}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
   \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
-  \wfraya{0.25}{\y+0.8}{4.5}}
-\wfenlace{0.25}{7.1}{Ver todos los presupuestos}
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\wfenlace{0.25}{7.5}{Ver todos los presupuestos}
 \end{pantalla}
 \begin{pantalla}{10.9}{3. Menú abierto}
 \wfcabeceraadminmovil{Panel}
 \fill[black!7] (0,1.05) rectangle (5,10.6);
-\foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos}{%
+\foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos,Clientes registrados,Alquileres de clientes}{%
   \node[anchor=west, inner sep=0, font=\small] at (0.3,{1.05+\i*0.7-0.35}) {\t};
   \wfraya{0.3}{1.05+\i*0.7}{4.4}}
-\wfenlace{0.3}{5.0}{Cerrar sesión}
+\wfenlace{0.3}{6.2}{Cerrar sesión}
 \end{pantalla}
 \end{moviles}}
 \caption{Acceso y panel (\O) en móvil. Los contadores se ponen en dos columnas y las tablas pasan a ser listas.}
@@ -115,7 +115,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \node[wftxt, font=\scriptsize] at (3.5,2.55) {\textbf{\underline{Todas}}\qquad Máquinas\qquad Servicios};
 \wfdesplegable[Todos]{8.9}{2.25}{2.6}{Tipo de máquina}
 \wfcampo[Nombre]{11.8}{2.25}{2.6}{Buscar}
-\wftabla{3.5}{3.35}{P{0.45cm}P{2.6cm}P{1.3cm}P{1.2cm}P{0.8cm}P{1.0cm}P{2.0cm}}{%
+\wftabla{3.5}{3.35}{P{0.45cm}P{2.5cm}P{1.2cm}P{1.2cm}P{1.1cm}P{1.0cm}P{2.0cm}}{%
   \toprule & \textbf{Nombre} & \textbf{Modalidad} & \textbf{Precio o tarifa} & \textbf{Destacada} & \textbf{Estado} & \textbf{Acciones} \\ \midrule
   \wfmini & Plataforma de tijera 12 m\newline\textcolor{black!55}{Plataforma elevadora · 2019} & Alquiler & 000 € / día & Sí & Publicada & \underline{Editar} · \underline{Ocultar} · \underline{No destacar} \\
   \wfmini & Grúa autopropulsada\newline\textcolor{black!55}{Grúa · 2015} & Venta y alquiler & Consultar & No & Publicada & \underline{Editar} · \underline{Ocultar} · \underline{Destacar} \\
@@ -136,17 +136,17 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wfboton{0.25}{1.3}{2.15}{Nueva máquina}
 \wfbotonsec{2.6}{1.3}{2.15}{Nuevo servicio}
 \node[wftxt, font=\scriptsize] at (0.25,2.0) {\textbf{\underline{Todas}}\quad Máquinas\quad Servicios};
-\wfcampo[Nombre]{0.25}{2.35}{4.5}{Buscar}
-\foreach \y/\n/\d/\e in {3.35/{Plataforma de tijera 12 m}/{Alquiler · 000 € / día · Destacada}/PUBLICADA,
-                         4.55/{Grúa autopropulsada}/{Venta y alquiler · Consultar}/PUBLICADA,
-                         5.75/{Manipulador telescópico 14 m}/{Venta · 00.000 €}/VENDIDA,
-                         6.95/{Plataforma articulada 20 m}/{Alquiler · Consultar}/BORRADOR}{%
+\wfcampo[Nombre]{0.25}{2.55}{4.5}{Buscar}
+\foreach \y/\n/\d/\e in {3.7/{Plataforma de tijera 12 m}/{Alquiler · 000 € / día}/PUBLICADA,
+                         5.25/{Grúa autopropulsada}/{Venta y alquiler · Consultar}/PUBLICADA,
+                         6.8/{Manipulador telescópico 14 m}/{Venta · 00.000 €}/VENDIDA,
+                         8.35/{Plataforma articulada 20 m}/{Alquiler · Consultar}/BORRADOR}{%
   \wfimg{0.25}{\y}{0.9}{0.75}
-  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{3.0}{\n}
-  \wfgris{1.3}{\y+0.3}{3.0}{\d}
-  \wfetiqueta{1.3}{\y+0.55}{\e}
+  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{2.7}{\n}
+  \wfgris{1.3}{\y+0.78}{2.7}{\d}
+  \wfetiqueta{1.3}{\y+1.02}{\e}
   \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {$\cdots$};
-  \wfraya{0.25}{\y+1.05}{4.5}}
+  \wfraya{0.25}{\y+1.4}{4.5}}
 \end{pantalla}
 \begin{pantalla}{5.45}{2. Acciones de una ficha}
 \wfcabeceraadminmovil{Catálogo}
@@ -239,6 +239,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wfentrada[Carga máxima]{0.25}{8.25}{2.15}
 \wfentrada[000 kg]{2.6}{8.25}{2.15}
 \end{pantalla}
+\wfscroll{0}
 \begin{pantalla}{5.45}{2. Fotos y publicación}
 \wftexto[font=\scriptsize\bfseries]{0.25}{0.6}{4.5}{Fotos (hasta 8)}
 \foreach \c in {0,1,2}{\foreach \r in {0,1}{\wfimg{0.25+\c*1.55}{0.95+\r*1.15}{1.4}{1.0}}}
@@ -293,14 +294,14 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \begin{pantalla}{0}{1. Trabajos}
 \wfcabeceraadminmovil{Trabajos destacados}
 \wfboton{0.25}{1.3}{4.5}{Nuevo trabajo}
-\foreach \y/\s/\e in {2.05/{Elevación con operador · 2025}/{Sí}, 3.25/{Transporte · 2025}/{Sí},
-                      4.45/{Reparación y montaje · 2024}/{Sí}, 5.65/{Elevación con operador · 2023}/{No}}{%
+\foreach \y/\s/\e in {2.05/{Elevación con operador · 2025}/{Sí}, 3.55/{Transporte · 2025}/{Sí},
+                      5.05/{Reparación y montaje · 2024}/{Sí}, 6.55/{Elevación con operador · 2023}/{No}}{%
   \wfimg{0.25}{\y}{0.9}{0.75}
-  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{3.0}{Título del trabajo realizado}
-  \wfgris{1.3}{\y+0.3}{3.0}{\s}
-  \wftexto{1.3}{\y+0.55}{3.0}{En Inicio: \e}
+  \wftexto[font=\scriptsize\bfseries]{1.3}{\y}{2.7}{Título del trabajo realizado}
+  \wfgris{1.3}{\y+0.62}{3.1}{\s}
+  \wftexto{1.3}{\y+0.9}{3.1}{En Inicio: \e}
   \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {$\cdots$};
-  \wfraya{0.25}{\y+1.05}{4.5}}
+  \wfraya{0.25}{\y+1.3}{4.5}}
 \end{pantalla}
 \end{moviles}
 \caption{Trabajos destacados en Inicio (2) en móvil.}
@@ -385,7 +386,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wfdesplegable[Todos]{6.3}{3.95}{2.6}{Servicio}
 \wfcampo[00/00/2026]{9.1}{3.95}{2.6}{Desde}
 \wfcampo[00/00/2026]{11.8}{3.95}{2.6}{Hasta}
-\wftabla{3.5}{5.0}{P{0.6cm}P{1.2cm}P{1.8cm}P{1.6cm}P{2.1cm}P{1.1cm}P{1.9cm}}{%
+\wftabla{3.5}{5.0}{P{0.6cm}P{1.2cm}P{1.5cm}P{1.2cm}P{1.9cm}P{1.4cm}P{1.5cm}}{%
   \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Nombre} & \textbf{Empresa} & \textbf{Artículos} & \textbf{Nos conoció} & \textbf{Estado} \\ \midrule
   0015 & 00/00/2026 & Nombre Apellido & Empresa & Plataforma, grúa y operador & Google & Pendiente de Hermagas \\
   0014 & 00/00/2026 & Nombre Apellido & -- & Transporte & Recomendación & Pendiente del cliente \\
@@ -403,10 +404,10 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wfcabeceraadminmovil{Presupuestos}
 \wftexto[font=\scriptsize\bfseries]{0.25}{1.3}{4.5}{00 solicitudes este mes}
 \wfgris{0.25}{1.6}{4.5}{Google 00 \% · Recomendación 00 \% · Otro 00 \%}
-\wfbotonsec{0.25}{2.0}{2.15}{Filtros}
-\wfdesplegable[Todos]{2.6}{1.75}{2.15}{Estado}
-\foreach \y/\n/\e in {2.85/0015/PENDIENTE DE HERMAGAS, 3.85/0014/PENDIENTE DEL CLIENTE, 4.85/0013/ACEPTADO, 5.85/0012/CERRADO SIN ACUERDO}{%
-  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n · Nombre Apellido}
+\wfbotonsec{0.25}{2.4}{2.15}{Filtros}
+\wfdesplegable[Todos]{2.6}{2.15}{2.15}{Estado}
+\foreach \y/\n/\e in {3.4/0015/PENDIENTE DE HERMAGAS, 4.4/0014/PENDIENTE DEL CLIENTE, 5.4/0013/ACEPTADO, 6.4/0012/CERRADO SIN ACUERDO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n{} · Nombre Apellido}
   \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · Empresa · Google}
   \wfetiqueta{0.25}{\y+0.55}{\e}
   \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
@@ -427,7 +428,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wfmenuadmin{4}
 \wfgris{3.5}{1.35}{8}{Presupuestos solicitados \ › \ Nº 0015}
 \wftitulo{3.5}{1.65}{5}{Solicitud nº 0015}
-\wfetiqueta{6.9}{1.75}{PENDIENTE DE HERMAGAS}
+\wfetiqueta{7.2}{1.75}{PENDIENTE DE HERMAGAS}
 \wfcaja{3.5}{2.35}{6.3}{2.4}
 \wftexto[font=\scriptsize\bfseries]{3.7}{2.5}{5.9}{Nombre Apellido · Empresa}
 \wftexto{3.7}{2.85}{5.9}{Teléfono: 600 00 00 00 · Correo: correo@dominio\\Municipio de la obra: Municipio · Nos conoció por: Google\\Mensaje: «Lo necesito para una obra de dos semanas.»}
@@ -484,6 +485,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \wftexto[font=\small\bfseries]{0.25}{6.15}{4.5}{Historial}
 \wflineas{0.25}{6.55}{4.5}{4}
 \end{pantalla}
+\wfscroll{0}
 \begin{pantalla}{5.45}{2. Enviar presupuesto}
 \wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Enviar presupuesto}
 \foreach \y/\t/\v in {1.05/Plataforma de tijera 12 m/000 €, 1.6/Elevación con operador/000 €, 2.15/Grúa autopropulsada/00.000 €}{%
@@ -531,9 +533,9 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \begin{pantalla}{0}{1. Lista}
 \wfcabeceraadminmovil{Pedidos}
 \wfdesplegable[Todos]{0.25}{1.25}{4.5}{Estado}
-\foreach \y/\n/\o/\e in {2.25/0008/{Compra · 000 €}/PAGADO, 3.25/0007/{Presupuesto nº 0013 · 00.000 €}/EN PREPARACIÓN,
-                         4.25/0006/{Compra · 000 €}/ENTREGADO, 5.25/0005/{Presupuesto nº 0009 · 0.000 €}/ENTREGADO}{%
-  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n · Nombre Apellido}
+\foreach \y/\n/\o/\e in {2.25/0008/{Compra · 000 €}/PAGADO, 3.25/0007/{Presup. nº 0013 · 00.000 €}/EN PREPARACIÓN,
+                         4.25/0006/{Compra · 000 €}/ENTREGADO, 5.25/0005/{Presup. nº 0009 · 0.000 €}/ENTREGADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n{} · Nombre Apellido}
   \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · \o}
   \wfetiqueta{0.25}{\y+0.55}{\e}
   \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
@@ -603,6 +605,7 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
   Grúa autopropulsada & 00.000 € \\ Transporte & Incluido \\ \midrule
   \textbf{Total} & \textbf{00.000 €} \\ \bottomrule}
 \end{pantalla}
+\wfscroll{0}
 \begin{pantalla}{5.45}{2. Datos del pedido}
 \foreach \y/\t/\c in {0.6/Entrega/{Entrega en la obra\\Calle y número, Municipio}, 1.75/Facturación/{Nombre Apellido · Empresa\\NIF B00000000}, 2.9/Cliente/{600 00 00 00\\correo@dominio}, 4.05/Pago/{Tarjeta · 00/00/2026\\Referencia: 0000000000}}{%
   \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{4.5}{\t}
@@ -612,4 +615,170 @@ El panel se usa sobre todo en el ordenador de la oficina, pero también tiene qu
 \end{moviles}
 \caption{Detalle y estado del pedido (4.1) en móvil: primero el estado, que es lo que más se cambia.}
 \label{fig:wf-pedido-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{5}{Clientes registrados (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/admin/clientes}
+\wfcabeceraadmin
+\wfmenuadmin{6}
+\wftitulo{3.5}{1.5}{6.5}{Clientes registrados}
+\wfboton{12.4}{1.5}{2.0}{Nuevo cliente}
+\wftabla{3.5}{2.5}{P{2.4cm}P{1.5cm}P{2.0cm}P{2.6cm}P{1.2cm}}{%
+  \toprule \textbf{Razón social} & \textbf{CIF} & \textbf{Contacto} & \textbf{Correo (usuario)} & \textbf{Cuenta} \\ \midrule
+  Empresa, S. L. & B00000000 & Nombre Apellido & correo@dominio & Activa \\
+  Empresa, S. A. & A00000000 & Nombre Apellido & correo@dominio & Activa \\
+  Nombre Apellido & 00000000A & Nombre Apellido & correo@dominio & Desactivada \\ \bottomrule}
+\end{escritorio}
+\caption{Clientes registrados (5) en escritorio, solo en fase 2. Cada fila abre la ficha del cliente (5.1); «Nuevo cliente» la abre vacía.}
+\label{fig:wf-clientes-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Clientes}
+\wfboton{0.25}{1.3}{4.5}{Nuevo cliente}
+\foreach \y/\n/\e in {2.2/{Empresa, S. L.}/ACTIVA, 3.2/{Empresa, S. A.}/ACTIVA, 4.2/{Nombre Apellido}/DESACTIVADA}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{\n}
+  \wfgris{0.25}{\y+0.3}{3.8}{B00000000 · Nombre Apellido}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Clientes registrados (5) en móvil.}
+\label{fig:wf-clientes-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{5.1}{Alta y edición de cliente (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.0}{/admin/clientes/nuevo}
+\wfcabeceraadmin
+\wfmenuadmin{6}
+\wfgris{3.5}{1.35}{8}{Clientes registrados \ › \ Nuevo cliente}
+\wftitulo{3.5}{1.65}{6.6}{Nuevo cliente}
+\wftexto[font=\scriptsize\bfseries]{3.5}{2.4}{6.6}{Datos de la empresa}
+\wfcampo[Razón social]{3.5}{2.75}{4.4}{Razón social*}
+\wfcampo[B00000000]{8.1}{2.75}{2.4}{CIF*}
+\wftexto[font=\scriptsize\bfseries]{3.5}{3.8}{6.6}{Contacto y acceso}
+\wfcampo[Nombre Apellido]{3.5}{4.15}{3.3}{Contacto*}
+\wfcampo[600 00 00 00]{7.0}{4.15}{3.5}{Teléfono*}
+\wfcampo[correo@dominio]{3.5}{5.0}{7.0}{Correo electrónico (será su usuario)*}
+\wfcasillasi{3.5}{6.0}{6.6}{Cuenta activa}
+\wfgris{3.5}{6.35}{7}{Al crear el cliente se le envía un correo de bienvenida con el acceso. Para desactivar una cuenta, quite la marca: el cliente ya no podrá entrar, pero sus datos se conservan.}
+\wfraya{3.5}{7.35}{7.0}
+\wfboton{3.5}{7.6}{1.8}{Guardar}
+\wfenlace{5.6}{7.72}{Cancelar}
+\end{escritorio}
+\caption{Alta y edición de cliente (5.1) en escritorio, solo en fase 2. La edición usa el mismo formulario con los datos del cliente. Si faltan datos obligatorios, se marcan. Al guardar sale «Cliente guardado» y se vuelve a Clientes registrados (5).}
+\label{fig:wf-cliente-admin-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceraadminmovil{Nuevo cliente}
+\wfcampo[Razón social]{0.25}{1.3}{2.8}{Razón social*}
+\wfcampo[B00000000]{3.25}{1.3}{1.5}{CIF*}
+\wfcampo[Nombre Apellido]{0.25}{2.15}{4.5}{Contacto*}
+\wfcampo[600 00 00 00]{0.25}{3.0}{4.5}{Teléfono*}
+\wfcampo[correo@dominio]{0.25}{3.85}{4.5}{Correo electrónico (usuario)*}
+\wfcasillasi{0.25}{4.85}{4.2}{Cuenta activa}
+\wfgris{0.25}{5.2}{4.5}{Se le envía un correo de bienvenida con el acceso.}
+\wfboton{0.25}{5.9}{4.5}{Guardar}
+\wfenlace{0.25}{6.6}{Cancelar}
+\end{pantalla}
+\end{moviles}
+\caption{Alta y edición de cliente (5.1) en móvil.}
+\label{fig:wf-cliente-admin-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{6}{Alquileres de clientes (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/admin/alquileres}
+\wfcabeceraadmin
+\wfmenuadmin{7}
+\wftitulo{3.5}{1.5}{6.5}{Alquileres de clientes}
+\wfboton{12.4}{1.5}{2.0}{Nuevo alquiler}
+\wftabla{3.5}{2.5}{P{2.2cm}P{2.6cm}P{1.4cm}P{1.4cm}P{1.6cm}}{%
+  \toprule \textbf{Cliente} & \textbf{Máquina} & \textbf{Inicio} & \textbf{Fin} & \textbf{Estado} \\ \midrule
+  Empresa, S. L. & Plataforma de tijera 12 m & 00/00/2026 & 00/00/2026 & En curso \\
+  Empresa, S. A. & Manipulador telescópico 14 m & 00/00/2026 & 00/00/2026 & Reservado \\
+  Nombre Apellido & Grúa autopropulsada & 00/00/2026 & 00/00/2026 & Finalizado \\ \bottomrule}
+\end{escritorio}
+\caption{Alquileres de clientes (6) en escritorio, solo en fase 2. Cada fila abre el detalle del alquiler (6.1); «Nuevo alquiler» lo abre vacío.}
+\label{fig:wf-alquileres-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Alquileres}
+\wfboton{0.25}{1.3}{4.5}{Nuevo alquiler}
+\foreach \y/\n/\e in {2.2/{Empresa, S. L.}/EN CURSO, 3.2/{Empresa, S. A.}/RESERVADO, 4.2/{Nombre Apellido}/FINALIZADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{\n}
+  \wfgris{0.25}{\y+0.3}{3.8}{Plataforma de tijera 12 m · 00/00 al 00/00}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Alquileres de clientes (6) en móvil.}
+\label{fig:wf-alquileres-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{6.1}{Detalle del alquiler (fase 2)}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.2}{/admin/alquileres/nuevo}
+\wfcabeceraadmin
+\wfmenuadmin{7}
+\wfgris{3.5}{1.35}{8}{Alquileres de clientes \ › \ Nuevo alquiler}
+\wftitulo{3.5}{1.65}{6.6}{Nuevo alquiler}
+\wfdesplegable[Empresa, S. L.]{3.5}{2.4}{3.4}{Cliente*}
+\wfdesplegable[Plataforma de tijera 12 m]{7.1}{2.4}{3.4}{Máquina*}
+\wfcampo[00/00/2026]{3.5}{3.25}{3.4}{Fecha de inicio*}
+\wfcampo[00/00/2026]{7.1}{3.25}{3.4}{Fecha de fin*}
+\wfcampo[Municipio]{3.5}{4.1}{3.4}{Municipio de la obra*}
+\wfdesplegable[Reservado]{7.1}{4.1}{3.4}{Estado*}
+\wfraya{3.5}{5.3}{7.0}
+\wfboton{3.5}{5.55}{1.8}{Guardar}
+\wfenlace{5.6}{5.67}{Cancelar}
+\end{escritorio}
+\caption{Detalle del alquiler (6.1) en escritorio, solo en fase 2. La edición usa el mismo formulario con los datos del alquiler. Si faltan datos obligatorios, se marcan. Al guardar sale «Alquiler guardado», se vuelve a Alquileres de clientes (6) y el alquiler aparece en el área del cliente (2 del Cliente registrado).}
+\label{fig:wf-alquiler-admin-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceraadminmovil{Nuevo alquiler}
+\wfdesplegable[Empresa, S. L.]{0.25}{1.3}{4.5}{Cliente*}
+\wfdesplegable[Plataforma de tijera 12 m]{0.25}{2.15}{4.5}{Máquina*}
+\wfcampo[00/00/2026]{0.25}{3.0}{2.15}{Fecha de inicio*}
+\wfcampo[00/00/2026]{2.6}{3.0}{2.15}{Fecha de fin*}
+\wfcampo[Municipio]{0.25}{3.85}{4.5}{Municipio de la obra*}
+\wfdesplegable[Reservado]{0.25}{4.7}{4.5}{Estado*}
+\wfboton{0.25}{5.7}{4.5}{Guardar}
+\wfenlace{0.25}{6.4}{Cancelar}
+\end{pantalla}
+\end{moviles}
+\caption{Detalle del alquiler (6.1) en móvil.}
+\label{fig:wf-alquiler-admin-movil}
 \end{figure}

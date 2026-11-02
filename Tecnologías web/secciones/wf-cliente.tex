@@ -1,0 +1,417 @@
+% Wireframe — Cliente registrado (fase 2)
+% ---------------------------------------------------------------
+\clearpage
+\section{Cliente registrado (fase 2)}
+\label{sec:wf-cliente}
+
+Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrado piden haber iniciado sesión, y el cliente sigue viendo toda la web pública y usando la misma cesta, con sus datos ya rellenados. El área tiene su propia barra superior y un menú lateral, como el panel del Administrador, pero con sus cuatro secciones. En móvil, el menú se abre con el icono de la barra superior.
+
+% Barra superior y menú lateral del área de cliente (mismas medidas que las del panel)
+\newcommand{\wfcabeceracliente}{%
+  \fill[wfoscuro] (0,0.5) rectangle (15,1.1);
+  \node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.4,0.8) {HERMAGAS · Mi área de cliente};
+  \node[anchor=east, inner sep=0, text=white] at (14.4,0.8) {Nombre Apellido\quad\underline{Cerrar sesión}};}
+\newcommand{\wfmenucliente}[1]{%
+  \fill[black!7] (0,1.1) rectangle (3.0,\wfalto);
+  \foreach \t [count=\i] in {Panel,Mis presupuestos,Mis pedidos y alquileres,Mi cuenta}{%
+    \pgfmathsetmacro{\my}{1.1+\i*0.6}%
+    \ifnum\i=#1
+      \fill[black!18] (0,{\my-0.28}) rectangle (3.0,{\my+0.28});
+      \fill[wfoscuro] (0,{\my-0.28}) rectangle (0.08,{\my+0.28});
+      \node[anchor=west, inner sep=0, font=\tiny\bfseries] at (0.35,\my) {\t};
+    \else
+      \node[anchor=west, inner sep=0] at (0.35,\my) {\t};
+    \fi}
+  \wfraya{0.35}{4.0}{2.3}
+  \wfenlace{0.35}{4.2}{Ir a la web pública}}
+
+% ===============================================================
+\pagina{\O}{Panel de cliente: presupuestos y pedidos en curso}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{8.6}{/cliente}
+\fill[wfoscuro] (0,0.5) rectangle (15,1.1);
+\node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.4,0.8) {HERMAGAS · Mi área de cliente};
+\wfcaja{5.0}{1.7}{5.0}{6.2}
+\draw[wfborde] (6.4,2.0) rectangle ++(2.2,0.5);
+\node[font=\scriptsize\bfseries] at (7.5,2.25) {HERMAGAS};
+\wfcentro[font=\small\bfseries]{7.5}{2.8}{4.6}{Acceso de clientes}
+\wfcampo{5.4}{3.4}{4.2}{Correo electrónico*}
+\wfcampo{5.4}{4.3}{4.2}{Contraseña*}
+\wfaviso{5.4}{5.3}{4.2}{Correo o contraseña incorrectos.}
+\wfboton{5.4}{6.15}{4.2}{Entrar}
+\wfcentro{7.5}{6.95}{4.2}{\underline{Volver a la web}}
+\end{escritorio}
+\caption{Acceso al área de cliente, en escritorio. Sale al entrar en cualquier página del Cliente registrado sin haber iniciado sesión. El aviso solo aparece después de un intento fallido.}
+\label{fig:wf-cliente-acceso-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/cliente}
+\wfcabeceracliente
+\wfmenucliente{1}
+\wftitulo{3.5}{1.5}{8}{Hola, Nombre}
+\foreach \x/\n/\t in {3.5/0/{Presupuestos por responder}, 7.2/0/{Pedidos en curso}, 10.9/0/{Alquileres en curso}}{%
+  \wfcaja{\x}{2.2}{3.5}{1.5}
+  \wftexto[font=\Large\bfseries]{\x+0.2}{2.35}{3.0}{\n}
+  \wfgris{\x+0.2}{2.95}{3.0}{\t}}
+\wftexto[font=\small\bfseries]{3.5}{4.05}{6}{Últimos presupuestos}
+\wfder{14.4}{4.1}{\underline{Ver todos}}
+\wftabla{3.5}{4.5}{P{0.8cm}P{1.4cm}P{2.9cm}P{1.4cm}P{3.0cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Artículos} & \textbf{Total} & \textbf{Estado} \\ \midrule
+  0015 & 00/00/2026 & Plataforma, grúa y operador & 00.000 € & Pendiente de su respuesta \\
+  0014 & 00/00/2026 & Transporte & 000 € & Pendiente de Hermagas \\
+  0013 & 00/00/2026 & Plataforma de tijera 12 m & 000 € & Aceptado, pendiente de pago \\
+  0012 & 00/00/2026 & Reparación & Consultar & Cerrado sin acuerdo \\ \bottomrule}
+\end{escritorio}
+\caption{Panel de cliente (\O) en escritorio. Cada fila abre la conversación de su presupuesto (1.1). El menú de la izquierda está en todas las páginas del área y solo se dibuja entero aquí; «Cerrar sesión» lleva a Inicio de la web.}
+\label{fig:wf-cliente-panel-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Acceso}
+\draw[wfborde] (1.4,1.6) rectangle ++(2.2,0.5);
+\node[font=\scriptsize\bfseries] at (2.5,1.85) {HERMAGAS};
+\wfcentro[font=\small\bfseries]{2.5}{2.5}{4.5}{Acceso de clientes}
+\wfcampo{0.25}{3.1}{4.5}{Correo electrónico*}
+\wfcampo{0.25}{4.0}{4.5}{Contraseña*}
+\wfboton{0.25}{5.0}{4.5}{Entrar}
+\wfcentro{2.5}{5.75}{4.5}{\underline{Volver a la web}}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Panel}
+\wfcabeceraadminmovil{Panel}
+\wftexto[font=\small\bfseries]{0.25}{1.3}{4.5}{Hola, Nombre}
+\foreach \x/\n/\t in {0.25/0/{Por responder}, 1.95/0/{Pedidos en curso}, 3.65/0/{Alquileres en curso}}{%
+  \wfcaja{\x}{1.8}{1.1}{1.1}
+  \wftexto[font=\large\bfseries]{\x+0.12}{1.9}{0.9}{\n}
+  \wfgris[font=\fontsize{5}{5.5}\selectfont]{\x+0.12}{2.45}{0.9}{\t}}
+\wftexto[font=\small\bfseries]{0.25}{3.3}{4.5}{Últimos presupuestos}
+\foreach \y/\n/\e in {3.75/0015/PENDIENTE DE SU RESPUESTA, 4.75/0014/PENDIENTE DE HERMAGAS, 5.75/0013/{ACEPTADO, PENDIENTE DE PAGO}}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · 000 €}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\wfenlace{0.25}{7.0}{Ver todos mis presupuestos}
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Menú abierto}
+\wfcabeceraadminmovil{Panel}
+\fill[black!7] (0,1.05) rectangle (5,10.6);
+\foreach \t [count=\i] in {Panel,Mis presupuestos,Mis pedidos y alquileres,Mi cuenta}{%
+  \node[anchor=west, inner sep=0, font=\small] at (0.3,{1.05+\i*0.7-0.35}) {\t};
+  \wfraya{0.3}{1.05+\i*0.7}{4.4}}
+\wfenlace{0.3}{4.1}{Ir a la web pública}
+\wfenlace{0.3}{4.6}{Cerrar sesión}
+\end{pantalla}
+\end{moviles}}
+\caption{Acceso y panel (\O) en móvil. Los contadores se ponen en una fila y los presupuestos pasan a ser una lista.}
+\label{fig:wf-cliente-panel-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1}{Mis presupuestos}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/cliente/presupuestos}
+\wfcabeceracliente
+\wfmenucliente{2}
+\wftitulo{3.5}{1.5}{8}{Mis presupuestos}
+\node[wftxt, font=\scriptsize] at (3.5,2.25) {\textbf{\underline{Todos}}\qquad Por responder\qquad Aceptados\qquad Cerrados};
+\wftabla{3.5}{2.75}{P{0.8cm}P{1.4cm}P{2.7cm}P{1.3cm}P{2.6cm}P{0.6cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Artículos} & \textbf{Total} & \textbf{Estado} & \\ \midrule
+  0015 & 00/00/2026 & Plataforma, grúa y operador & 00.000 € & Pendiente de su respuesta & \underline{Ver} \\
+  0014 & 00/00/2026 & Transporte & 000 € & Pendiente de Hermagas & \underline{Ver} \\
+  0013 & 00/00/2026 & Plataforma de tijera 12 m & 000 € & Aceptado, pendiente de pago & \underline{Ver} \\
+  0012 & 00/00/2026 & Reparación & Consultar & Cerrado sin acuerdo & \underline{Ver} \\ \bottomrule}
+\end{escritorio}
+\caption{Mis presupuestos (1) en escritorio. Cada fila abre la conversación del presupuesto (1.1). Si el cliente no ha pedido ninguno, la lista se sustituye por el aviso de la pantalla 2 del móvil.}
+\label{fig:wf-cliente-presupuestos-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Mis presupuestos}
+\wfdesplegable[Todos]{0.25}{1.25}{4.5}{Estado}
+\foreach \y/\n/\e in {2.25/0015/PENDIENTE DE SU RESPUESTA, 3.25/0014/PENDIENTE DE HERMAGAS, 4.25/0013/{ACEPTADO, PENDIENTE DE PAGO}, 5.25/0012/CERRADO SIN ACUERDO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · 000 €}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Sin presupuestos}
+\wfcabeceraadminmovil{Mis presupuestos}
+\wfimg{1.75}{2.2}{1.5}{1.2}
+\wfcentro[font=\small\bfseries]{2.5}{3.8}{4.4}{Aún no ha pedido ningún presupuesto}
+\wfboton{0.25}{4.9}{4.5}{Ver maquinaria}
+\end{pantalla}
+\end{moviles}
+\caption{Mis presupuestos (1) en móvil. El botón del caso vacío lleva a Venta y alquiler de maquinaria (1 del Visitante).}
+\label{fig:wf-cliente-presupuestos-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{1.1}{Conversación del presupuesto: aceptar, pedir otro o rechazar}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.7}{/cliente/presupuestos/0015}
+\wfcabeceracliente
+\wfmenucliente{2}
+\wfgris{3.5}{1.35}{8}{Mis presupuestos \ › \ Nº 0015}
+\wftitulo{3.5}{1.65}{6}{Presupuesto nº 0015}
+\wfetiqueta{3.5}{2.3}{PENDIENTE DE SU RESPUESTA}
+\wfgris{7.4}{2.33}{2.4}{Válido hasta el 00/00/2026}
+\wftabla{3.5}{2.75}{P{2.8cm}P{2.0cm}r}{%
+  \toprule \textbf{Artículo} & \textbf{Detalle} & \textbf{Importe} \\ \midrule
+  Plataforma de tijera 12 m & Alquiler, 0 días & 000 € \\
+  Elevación con operador & Con operador, 0 días & 000 € \\
+  Grúa autopropulsada & Compra & 00.000 € \\
+  Transporte & Incluido & 0 € \\ \midrule
+  \textbf{Total} & & \textbf{00.000 €} \\ \bottomrule}
+\wfcaja{3.5}{5.75}{6.3}{1.15}
+\wftexto[font=\scriptsize\bfseries]{3.7}{5.9}{5.9}{Mensaje de Hermagas}
+\wflineas{3.7}{6.25}{5.9}{2}
+\wftexto[font=\small\bfseries]{3.5}{7.25}{6}{Historial}
+\draw[black!35] (3.62,7.85) -- (3.62,9.65);
+\foreach \y/\t in {7.75/{Usted pidió presupuesto · 00/00/2026},
+                   8.35/{Hermagas le envió un presupuesto de 00.000 € · 00/00/2026},
+                   8.95/{Usted pidió otro: «...». Propone 00.000 € · 00/00/2026},
+                   9.55/{Hermagas le envió este presupuesto · 00/00/2026}}{%
+  \fill[wfoscuro] (3.62,{\y+0.1}) circle (0.06);
+  \wftexto{3.85}{\y}{5.9}{\t}}
+\wfboton{10.2}{2.3}{4.2}{Aceptar y pagar}
+\wfgris{10.2}{2.9}{4.2}{Se abre la pasarela del banco. Si no paga ahora, el presupuesto queda aceptado y puede pagarlo después desde esta página.}
+\wfbotonsec{10.2}{4.0}{4.2}{Pedir otro presupuesto}
+\wfenlace{10.2}{4.65}{Rechazar el presupuesto}
+\wfcaja{10.2}{5.2}{4.2}{3.55}
+\wftexto[font=\scriptsize\bfseries]{10.4}{5.35}{3.8}{Pedir otro presupuesto}
+\wfarea{10.4}{5.75}{3.8}{0.9}{Qué quiere cambiar*}
+\wfcampo[00.000 €]{10.4}{7.05}{3.8}{Importe que propone (opcional)}
+\wfboton{10.4}{8.05}{3.8}{Enviar petición}
+\end{escritorio}
+\caption{Conversación del presupuesto (1.1) en escritorio, con el bloque «Pedir otro presupuesto» desplegado. Funciona como 4.1 del Visitante, sin tener que buscar el correo. Si el presupuesto está aceptado y sin pagar, la etiqueta pasa a «Aceptado, pendiente de pago» y el único botón es «Pagar». Si la solicitud espera a Hermagas, o ya está pagada o cerrada, solo se ven el estado y el historial. «Rechazar» pide confirmación.}
+\label{fig:wf-cliente-conversacion-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Al entrar}
+\wfcabeceraadminmovil{Presupuesto nº 0015}
+\wfetiqueta{0.25}{1.3}{PENDIENTE DE SU RESPUESTA}
+\wfgris{0.25}{1.7}{4.5}{Válido hasta el 00/00/2026}
+\wftabla{0.25}{2.05}{P{2.6cm}r}{%
+  \toprule Plataforma de tijera 12 m & 000 € \\ Elevación con operador & 000 € \\
+  Grúa autopropulsada & 00.000 € \\ Transporte & Incluido \\ \midrule
+  \textbf{Total} & \textbf{00.000 €} \\ \bottomrule}
+\wfboton{0.25}{4.5}{4.5}{Aceptar y pagar}
+\wfbotonsec{0.25}{5.1}{4.5}{Pedir otro presupuesto}
+\wfenlace{0.25}{5.8}{Rechazar el presupuesto}
+\wftexto[font=\scriptsize\bfseries]{0.25}{6.4}{4.5}{Mensaje de Hermagas}
+\wflineas{0.25}{6.75}{4.5}{3}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Pedir otro}
+\wfcabeceraadminmovil{Presupuesto nº 0015}
+\wftexto[font=\small\bfseries]{0.25}{1.3}{4.5}{Pedir otro presupuesto}
+\wfarea{0.25}{1.75}{4.5}{1.0}{Qué quiere cambiar*}
+\wfcampo[00.000 €]{0.25}{3.15}{4.5}{Importe que propone (opcional)}
+\wfboton{0.25}{4.15}{4.5}{Enviar petición}
+\wftexto[font=\small\bfseries]{0.25}{5.05}{4.5}{Historial}
+\draw[black!35] (0.37,5.65) -- (0.37,7.6);
+\foreach \y/\t in {5.55/Usted pidió presupuesto,6.2/Hermagas envió 00.000 €,6.85/Usted pidió otro,7.5/Hermagas envió este}{%
+  \fill[wfoscuro] (0.37,{\y+0.1}) circle (0.07);
+  \wftexto{0.65}{\y}{4}{\t}
+  \wfgris{0.65}{\y+0.27}{4}{00/00/2026}}
+\end{pantalla}
+\begin{pantalla}{10.9}{3. Presupuesto caducado}
+\wfcabeceraadminmovil{Presupuesto nº 0015}
+\wfetiqueta{0.25}{1.3}{CADUCADO}
+\wfaviso{0.25}{1.75}{4.5}{Este presupuesto caducó el 00/00/2026. Pida uno nuevo: no hace falta que explique nada.}
+\wfboton{0.25}{3.2}{4.5}{Pedir uno nuevo}
+\wftexto[font=\small\bfseries]{0.25}{4.1}{4.5}{Historial}
+\wflineas{0.25}{4.5}{4.5}{4}
+\end{pantalla}
+\end{moviles}}
+\caption{Conversación del presupuesto (1.1) en móvil. La pantalla 3 sale si el cliente pulsa «Aceptar y pagar» con el presupuesto ya caducado: puede pedir uno nuevo sin escribir el motivo.}
+\label{fig:wf-cliente-conversacion-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2}{Mis pedidos y alquileres}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{7.2}{/cliente/pedidos}
+\wfcabeceracliente
+\wfmenucliente{3}
+\wftitulo{3.5}{1.5}{8}{Mis pedidos y alquileres}
+\node[wftxt, font=\scriptsize] at (3.5,2.25) {\textbf{\underline{Todos}}\qquad Pedidos\qquad Alquileres\qquad En curso\qquad Finalizados};
+\wftabla{3.5}{2.75}{P{0.8cm}P{1.4cm}P{1.2cm}P{2.8cm}P{1.3cm}P{1.6cm}}{%
+  \toprule \textbf{Nº} & \textbf{Fecha} & \textbf{Tipo} & \textbf{Artículo} & \textbf{Importe} & \textbf{Estado} \\ \midrule
+  0008 & 00/00/2026 & Alquiler & Plataforma de tijera 12 m & 000 € & En curso \\
+  0007 & 00/00/2026 & Pedido & Presupuesto aceptado nº 0013 & 00.000 € & En preparación \\
+  0006 & 00/00/2026 & Alquiler & Manipulador telescópico 14 m & 000 € & Finalizado \\
+  0005 & 00/00/2026 & Pedido & Compra & 000 € & Entregado \\ \bottomrule}
+\end{escritorio}
+\caption{Mis pedidos y alquileres (2) en escritorio. Cada fila abre su detalle (2.1). Si el cliente no tiene ninguno, la lista se sustituye por un aviso y un botón a la maquinaria, como en Mis presupuestos.}
+\label{fig:wf-cliente-pedidos-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Lista}
+\wfcabeceraadminmovil{Pedidos y alquileres}
+\wfdesplegable[Todos]{0.25}{1.25}{4.5}{Mostrar}
+\foreach \y/\n/\o/\e in {2.25/0008/{Alquiler · 000 €}/EN CURSO, 3.25/0007/{Pedido · 00.000 €}/EN PREPARACIÓN,
+                         4.25/0006/{Alquiler · 000 €}/FINALIZADO, 5.25/0005/{Pedido · 000 €}/ENTREGADO}{%
+  \wftexto[font=\scriptsize\bfseries]{0.25}{\y}{3.8}{Nº \n}
+  \wfgris{0.25}{\y+0.3}{3.8}{00/00/2026 · \o}
+  \wfetiqueta{0.25}{\y+0.55}{\e}
+  \node[anchor=east, inner sep=0, font=\small] at (4.75,{\y+0.35}) {›};
+  \wfraya{0.25}{\y+0.9}{4.5}}
+\end{pantalla}
+\end{moviles}
+\caption{Mis pedidos y alquileres (2) en móvil.}
+\label{fig:wf-cliente-pedidos-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{2.1}{Detalle del pedido o alquiler}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{9.4}{/cliente/pedidos/0008}
+\wfcabeceracliente
+\wfmenucliente{3}
+\wfgris{3.5}{1.35}{8}{Mis pedidos y alquileres \ › \ Nº 0008}
+\wftitulo{3.5}{1.65}{5}{Alquiler nº 0008}
+\wfetiqueta{7.4}{1.75}{EN CURSO}
+\wftexto[font=\small\bfseries]{3.5}{2.4}{6}{Máquina}
+\wfimg{3.5}{2.8}{1.6}{1.2}
+\wftexto[font=\scriptsize\bfseries]{5.3}{2.85}{4.4}{Plataforma de tijera 12 m}
+\wfgris{5.3}{3.2}{4.4}{Plataforma elevadora · 2019}
+\wftexto{5.3}{3.55}{4.4}{Del 00/00/2026 al 00/00/2026 · 0 días}
+\wftexto[font=\scriptsize\bfseries]{3.5}{4.3}{3}{Ubicación de la obra}
+\wftexto{3.5}{4.6}{3.1}{Calle y número, Municipio\\00000 Provincia}
+\wftexto[font=\scriptsize\bfseries]{6.8}{4.3}{3}{Importe}
+\wftexto{6.8}{4.6}{3.1}{000 €\\Transporte incluido}
+\wfcaja{3.5}{5.7}{6.3}{3.2}
+\wftexto[font=\small\bfseries]{3.7}{5.85}{5.9}{Ampliar el alquiler}
+\wfcampo[00/00/2026]{3.7}{6.3}{2.8}{Nueva fecha de fin*}
+\wfaviso{3.7}{7.35}{5.9}{La fecha debe ser posterior a la de fin actual.}
+\wfboton{3.7}{8.2}{3.4}{Añadir a la cesta}
+\wfcaja{10.2}{2.4}{4.2}{5.4}
+\wftexto[font=\small\bfseries]{10.4}{2.55}{3.8}{Estado del alquiler}
+\draw[black!35] (10.55,3.25) -- (10.55,4.15);
+\node[circle, fill=wfoscuro, text=white, minimum size=0.3cm, inner sep=0, font=\tiny] at (10.55,3.2) {$\checkmark$};
+\wftexto{10.85}{3.1}{3.4}{Reservado · 00/00/2026}
+\node[circle, fill=wfoscuro, text=white, minimum size=0.3cm, inner sep=0, font=\tiny] at (10.55,3.7) {$\checkmark$};
+\wftexto[font=\tiny\bfseries]{10.85}{3.6}{3.4}{En curso · 00/00/2026}
+\node[circle, draw=wfborde, fill=white, minimum size=0.3cm, inner sep=0] at (10.55,4.2) {};
+\wfgris{10.85}{4.1}{3.4}{Finalizado}
+\wfbotonsec{10.4}{6.4}{3.8}{Volver}
+\end{escritorio}
+\caption{Detalle del alquiler (2.1) en escritorio. «Añadir a la cesta» lleva a la cesta (4 del Visitante) con las fechas nuevas, y allí se paga o se pide presupuesto como cualquier alquiler. Un pedido de compra usa la misma página, con sus artículos, la entrega y el estado (Pagado, En preparación o Entregado), y sin el bloque de ampliar. Solo los alquileres se pueden ampliar.}
+\label{fig:wf-cliente-detalle-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{moviles}
+\begin{pantalla}{0}{1. Alquiler}
+\wfcabeceraadminmovil{Alquiler nº 0008}
+\wfetiqueta{0.25}{1.3}{EN CURSO}
+\wftexto{0.25}{1.8}{4.5}{Reservado · 00/00/2026\\\textbf{En curso · 00/00/2026}\\\textcolor{black!55}{Finalizado}}
+\wfimg{0.25}{2.75}{1.1}{0.85}
+\wftexto[font=\scriptsize\bfseries]{1.5}{2.75}{3.2}{Plataforma de tijera 12 m}
+\wfgris{1.5}{3.5}{3.2}{Del 00/00 al 00/00/2026}
+\wftexto[font=\scriptsize\bfseries]{0.25}{3.85}{4.5}{Ubicación de la obra}
+\wftexto{0.25}{4.15}{4.5}{Calle y número, Municipio}
+\wftexto[font=\scriptsize\bfseries]{0.25}{4.7}{4.5}{Importe}
+\wftexto{0.25}{5.0}{4.5}{000 € · Transporte incluido}
+\wfbotonsec{0.25}{5.6}{4.5}{Ampliar el alquiler}
+\end{pantalla}
+\begin{pantalla}{5.45}{2. Ampliar}
+\wfcabeceraadminmovil{Alquiler nº 0008}
+\wftexto[font=\small\bfseries]{0.25}{1.3}{4.5}{Ampliar el alquiler}
+\wfcampo[00/00/2026]{0.25}{1.75}{4.5}{Nueva fecha de fin*}
+\wfaviso{0.25}{2.75}{4.5}{La fecha debe ser posterior a la de fin actual.}
+\wfboton{0.25}{3.95}{4.5}{Añadir a la cesta}
+\wfbotonsec{0.25}{4.55}{4.5}{Volver}
+\end{pantalla}
+\end{moviles}
+\caption{Detalle del alquiler (2.1) en móvil. El aviso de la pantalla 2 solo sale si la fecha no es posterior a la de fin.}
+\label{fig:wf-cliente-detalle-movil}
+\end{figure}
+
+% ===============================================================
+\pagina{3}{Mi cuenta: datos y contraseña}
+
+\begin{figure}[H]
+\centering
+\begin{escritorio}{10.2}{/cliente/cuenta}
+\wfcabeceracliente
+\wfmenucliente{4}
+\wftitulo{3.5}{1.5}{8}{Mi cuenta}
+\wftexto[font=\scriptsize\bfseries]{3.5}{2.25}{6}{Datos de la empresa}
+\wfcampo[Razón social]{3.5}{2.6}{4.4}{Razón social}
+\wfcampo[B00000000]{8.1}{2.6}{2.4}{CIF}
+\wfgris{3.5}{3.45}{7}{Solo Hermagas puede cambiar la razón social y el CIF. Si hay un error, llámenos.}
+\wftexto[font=\scriptsize\bfseries]{3.5}{4.1}{6}{Datos de contacto}
+\wfcampo[Nombre Apellido]{3.5}{4.45}{3.3}{Contacto*}
+\wfcampo[600 00 00 00]{7.0}{4.45}{3.5}{Teléfono*}
+\wfcampo[correo@dominio]{3.5}{5.3}{7.0}{Correo electrónico*}
+\wftexto[font=\scriptsize\bfseries]{3.5}{6.3}{6}{Cambiar la contraseña (opcional)}
+\wfcampo{3.5}{6.65}{7.0}{Contraseña actual}
+\wfcampo{3.5}{7.5}{3.4}{Contraseña nueva}
+\wfcampo{7.1}{7.5}{3.4}{Repetir la contraseña nueva}
+\wfgris{3.5}{8.35}{7}{Al menos 8 caracteres.}
+\wfraya{3.5}{8.9}{7.0}
+\wfboton{3.5}{9.15}{1.8}{Guardar}
+\wfenlace{5.6}{9.27}{Cancelar}
+\end{escritorio}
+\caption{Mi cuenta (3) en escritorio. Si faltan datos obligatorios se marcan en el formulario; si la contraseña actual no es correcta o la nueva no es válida, se explica el error. Al guardar sale «Datos guardados» y se vuelve al panel. «Cancelar» vuelve al panel sin guardar.}
+\label{fig:wf-cliente-cuenta-escritorio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+\begin{moviles}
+\begin{pantalla}{0}{1. Datos}
+\wfcabeceraadminmovil{Mi cuenta}
+\wftexto[font=\scriptsize\bfseries]{0.25}{1.3}{4.5}{Datos de la empresa}
+\wfcampo[Razón social]{0.25}{1.65}{2.8}{Razón social}
+\wfcampo[B00000000]{3.25}{1.65}{1.5}{CIF}
+\wfgris{0.25}{2.5}{4.5}{Solo Hermagas puede cambiarlos.}
+\wftexto[font=\scriptsize\bfseries]{0.25}{3.1}{4.5}{Datos de contacto}
+\wfcampo[Nombre Apellido]{0.25}{3.45}{4.5}{Contacto*}
+\wfcampo[600 00 00 00]{0.25}{4.3}{4.5}{Teléfono*}
+\wfcampo[correo@dominio]{0.25}{5.15}{4.5}{Correo electrónico*}
+\end{pantalla}
+\wfscroll{0}
+\begin{pantalla}{5.45}{2. Contraseña}
+\wfcabeceraadminmovil{Mi cuenta}
+\wftexto[font=\scriptsize\bfseries]{0.25}{1.3}{4.5}{Cambiar la contraseña (opcional)}
+\wfcampo{0.25}{1.65}{4.5}{Contraseña actual}
+\wfcampo{0.25}{2.5}{4.5}{Contraseña nueva}
+\wfcampo{0.25}{3.35}{4.5}{Repetir la contraseña nueva}
+\wfgris{0.25}{4.2}{4.5}{Al menos 8 caracteres.}
+\wfboton{0.25}{4.8}{4.5}{Guardar}
+\wfenlace{0.25}{5.5}{Cancelar}
+\end{pantalla}
+\end{moviles}}
+\caption{Mi cuenta (3) en móvil.}
+\label{fig:wf-cliente-cuenta-movil}
+\end{figure}

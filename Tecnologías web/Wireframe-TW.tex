@@ -111,11 +111,14 @@
   \subsection*{#1\quad #2}%
   \phantomsection\addcontentsline{toc}{subsection}{#1\texorpdfstring{\quad}{ }#2}}
 
+% Escala de los dibujos (1 = tamaño real); se reducen un poco para aprovechar la página
+\newcommand{\wfescE}{0.88}
+\newcommand{\wfescM}{0.78}
 % ---- Marcos ----
 % \begin{escritorio}{alto}{ruta} ... \end{escritorio}: ventana de navegador
 \newenvironment{escritorio}[2]{%
   \def\wfalto{#1}%
-  \begin{tikzpicture}[wf]
+  \begin{tikzpicture}[wf, scale=\wfescE, transform shape]
   \fill[white] (0,0) rectangle (15,#1);
   \fill[black!12] (0,0) rectangle (15,0.5);
   \foreach \k in {0.3,0.55,0.8} \fill[black!35] (\k,0.25) circle (0.07);
@@ -124,7 +127,7 @@
   \begin{scope}\clip (0,0.5) rectangle (15,#1);}
   {\end{scope}\draw[wfborde] (0,0) rectangle (15,\wfalto);\end{tikzpicture}}
 % \begin{moviles} con varias \begin{pantalla}{desplazamiento x}{etiqueta}
-\newenvironment{moviles}{\begin{tikzpicture}[wf]}{\end{tikzpicture}}
+\newenvironment{moviles}{\begin{tikzpicture}[wf, scale=\wfescM, transform shape]}{\end{tikzpicture}}
 \newenvironment{pantalla}[2]{%
   \begin{scope}[xshift=#1cm]
   \draw[wfborde, line width=1.2pt, rounded corners=8pt, fill=white] (-0.18,-0.3) rectangle (5.18,10.9);
@@ -231,7 +234,7 @@
     \ifnum\i>#4 \fill[black!18] ({\sx},{#2+0.38}) rectangle ++({\wfseg},0.09);
     \else \fill[wfoscuro] ({\sx},{#2+0.38}) rectangle ++({\wfseg},0.09);\fi}}
 
-% ---- Cabecera, pie y barra fija de la web pública ----
+% ---- Cabecera y pie de la web pública ----
 % \wfcabecera{artículos en la cesta}: ocupa de 0,5 a 1,8
 \newcommand{\wfcabecera}[1]{%
   \fill[black!10] (0,0.5) rectangle (15,0.85);
@@ -254,19 +257,22 @@
   \node[wftxt, text width=3.5cm] at (5.2,{#1+0.65}) {Teléfono · WhatsApp\\Correo electrónico};
   \node[wftxt, font=\scriptsize\bfseries] at (9.2,{#1+0.3}) {Información legal};
   \node[wftxt, text width=5.2cm] at (9.2,{#1+0.65}) {\underline{Aviso legal} · \underline{Privacidad} · \underline{Cookies} · \underline{Condiciones de compra}\\[2pt]\underline{Configurar cookies}};}
-% Móvil: la cabecera ocupa de 0,35 a 1,2; la barra fija, de 10 a 10,6
+% Móvil: la cabecera ocupa de 0,35 a 1,2
 \newcommand{\wfcabeceramovil}[1]{%
   \foreach \k in {0,1,2} \fill[wfoscuro] (0.25,{0.62+\k*0.14}) rectangle ++(0.42,0.06);
-  \draw[wfborde] (1.55,0.53) rectangle (3.35,1.0);
-  \node[font=\scriptsize\bfseries] at (2.45,0.765) {HERMAGAS};
+  \draw[wfborde] (0.95,0.53) rectangle (2.55,1.0);
+  \node[font=\scriptsize\bfseries] at (1.75,0.765) {HERMAGAS};
+  % Icono de teléfono: llama directamente a Hermagas
+  \draw[wfoscuro, rounded corners=2pt] (2.78,0.56) rectangle ++(0.6,0.42);
+  \draw[wfoscuro, rounded corners=1pt, line width=0.6pt] (2.98,0.63) rectangle ++(0.2,0.28);
+  \fill[wfoscuro] (3.08,0.85) circle (0.02);
   \node[anchor=north west, draw=wfoscuro, rounded corners=2pt, font=\tiny\bfseries,
     inner sep=2pt, minimum height=0.42cm] at (3.62,0.56) {Cesta (#1)};
   \draw[black!25] (0,1.2) -- (5,1.2);}
-\newcommand{\wfbarramovil}{%
-  \fill[white] (0,10.0) rectangle (5,10.6);
-  \draw[black!25] (0,10.0) -- (5,10.0);
-  \wfbotonsec{0.2}{10.06}{2.2}{Llamar}
-  \wfboton{2.6}{10.06}{2.2}{WhatsApp}}
+% \wfscroll{x}: flecha entre la pantalla que empieza en x y la siguiente (se llega bajando)
+\newcommand{\wfscroll}[1]{%
+  \draw[->, >=stealth, line width=0.7pt] ({#1+1.6},11.75) -- ({#1+6.85},11.75)
+    node[midway, above, fill=white, inner sep=1.5pt, font=\tiny] {al bajar $\downarrow$};}
 % \wfpiemovil{y}: ocupa 3 cm
 \newcommand{\wfpiemovil}[1]{%
   \fill[black!10] (0,#1) rectangle (5,{#1+3.0});
@@ -339,7 +345,7 @@
   \node[anchor=east, inner sep=0, text=white] at (14.4,0.8) {Administración\quad\underline{Cerrar sesión}};}
 \newcommand{\wfmenuadmin}[1]{%
   \fill[black!7] (0,1.1) rectangle (3.0,\wfalto);
-  \foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos}{%
+  \foreach \t [count=\i] in {Panel,Catálogo,Trabajos destacados,Presupuestos solicitados,Seguimiento de pedidos,Clientes registrados,Alquileres de clientes}{%
     \pgfmathsetmacro{\my}{1.1+\i*0.6}%
     \ifnum\i=#1
       \fill[black!18] (0,{\my-0.28}) rectangle (3.0,{\my+0.28});
@@ -355,8 +361,8 @@
   \node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.9,0.7) {#1};}
 
 % ---- Página ----
-\usepackage[a4paper,top=3.2cm,bottom=3cm,left=2.5cm,right=2.5cm,
-            headheight=1.6cm,footskip=2cm]{geometry}
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
 
 % ---- Secciones en azul ----
 \usepackage{titlesec}
@@ -406,7 +412,7 @@
 \newcommand{\subtitulo}{Wireframe de alta fidelidad de la web, en escritorio y móvil}
 \newcommand{\asignatura}{Tecnologías Web}
 \newcommand{\grupo}{Grupo 12}
-\newcommand{\fecha}{Octubre de 2026}
+\newcommand{\fecha}{Noviembre de 2026}
 \newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
 
 % ---- Logos ----
@@ -495,5 +501,6 @@
 \input{secciones/wf-convenciones}
 \input{secciones/wf-visitante}
 \input{secciones/wf-administrador}
+\input{secciones/wf-cliente}
 
 \end{document}
