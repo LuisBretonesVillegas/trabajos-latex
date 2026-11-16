@@ -1,0 +1,327 @@
+% Hermagas SL — Mockups de la web (diseño gráfico en Figma)
+% Tecnologías Web · Subproblema 4 · Grupo 12
+% Compilar con pdflatex (dos pasadas para el índice y las tablas largas).
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+% ---- Mockups ----
+% Capturas exportadas de Figma (1280 px de ancho) en figuras/mockups/.
+% \pantalla{número}{título}{fichero}{pie}: una pantalla por página, con el
+% número de la página en el árbol en el título (como en el wireframe).
+% OJO: \Needspace y no \clearpage: así el título de la sección comparte página
+% con la primera pantalla en lugar de quedarse solo.
+\newcommand{\pantalla}[4]{%
+  \Needspace{0.85\textheight}%
+  \subsection*{#1\quad #2}%
+  \phantomsection\addcontentsline{toc}{subsection}{#1\texorpdfstring{\quad}{ }#2}%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.70\textheight,keepaspectratio]{mockups/#3}}
+    \caption{#4}
+  \end{figure}}
+
+% ---- Página ----
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+% Cada perfil empieza en página nueva, junto a su primera pantalla
+\preto\section{\clearpage}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{Mockup: Hermagas SL}
+\newcommand{\subtitulo}{Mockups de alta fidelidad y prototipo navegable de la web, en escritorio}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Noviembre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Presentación del mockup}
+\label{sec:mk-presentacion}
+
+El mockup pasa el wireframe a diseño gráfico definitivo: colores, tipografías, fotografías y logotipo de Hermagas. Mantiene las mismas páginas, la misma numeración y los mismos flujos que el árbol de contenidos, los diagramas de flujo y el wireframe. Está hecho en Figma, con un sistema de componentes común (cabecera, pie, botones, campos, etiquetas, tarjetas, barra de pasos y menús) para que todas las pantallas sean coherentes.
+
+\begin{itemize}
+  \item \textbf{Archivo de Figma:} \url{https://www.figma.com/design/N3pppkI7HXOGxN1gpwqUi2/Untitled}
+  \item \textbf{Prototipo navegable:} en el mismo archivo, con el botón «Presentar». Tiene tres flujos: \emph{Visitante} (empieza en Inicio), \emph{Cliente registrado} (empieza en el acceso de clientes) y \emph{Administrador} (empieza en el acceso a la administración). Todos los botones, menús y enlaces llevan a su pantalla; ninguna pantalla queda sin salida.
+  \item \textbf{Organización del lienzo:} cada perfil está en su sección y cada recorrido en una columna numerada, con una etiqueta entre pantallas que indica el botón que lleva de una a otra.
+\end{itemize}
+
+\subsection{Decisiones de diseño}
+
+\begin{itemize}
+  \item \textbf{Colores:} azul marino con acento naranja, como pidió el cliente \p{19}. El verde se reserva para WhatsApp y los estados correctos, y el naranja claro para los avisos.
+  \item \textbf{Tipografías:} Oswald para títulos y precios, que transmite fuerza y se asocia a la maquinaria, y Barlow para el texto, muy legible en el móvil \p{19, P30}.
+  \item \textbf{Logotipo:} lo diseña el grupo, porque Hermagas no tenía \p{12}: una H formada por dos excavadoras con «SL» en el travesaño. El logotipo anterior se conserva como alternativo en el sistema de componentes.
+  \item \textbf{Fotografías:} fotos reales de bancos de imágenes gratuitos (Unsplash y Pexels, licencia sin atribución obligatoria), elegidas para un entorno como el de Almería. No se usan imágenes generadas con inteligencia artificial.
+  \item \textbf{Precios:} se muestran con el IVA incluido, como exige la normativa de consumidores para el precio final. Las máquinas que necesitan un precio a medida muestran «Precio: consultar» y solo se pueden pedir por presupuesto.
+  \item \textbf{Cookies:} el aviso de la primera visita bloquea la página hasta que el usuario elige, con «Rechazar todas» tan visible como «Aceptar todas».
+\end{itemize}
+
+\pantalla{}{Sistema de diseño: componentes}{fundamentos.png}{Componentes comunes en Figma: logotipos (principal y alternativo), botones, etiquetas, campos, cabecera y pie de escritorio y móvil, tarjetas, barra de pasos de la cesta, fila de artículo y menús laterales del Administrador y del Cliente registrado.}
+
+% ---------------------------------------------------------------
+\section{Visitante}
+\label{sec:mk-visitante}
+
+\pantalla{\O}{Inicio}{v00-inicio.png}{Inicio: foto de cabecera con el titular «Venta y alquiler de maquinaria en Almería: todo en una sola empresa», bloques de servicios en el orden de la pregunta 3, máquinas destacadas y trabajos destacados (información que cambia con el tiempo).}
+\pantalla{1}{Venta y alquiler de maquinaria}{v01-maquinaria.png}{Listado de máquinas con filtros por modalidad, tipo y estado, ordenación y paginación. Cada tarjeta abre la ficha de la máquina.}
+\pantalla{1.1}{Ficha de la máquina}{v02-ficha-maquina.png}{Ficha de la máquina: galería de fotos, precio de venta y de alquiler con IVA incluido, elección de compra o alquiler con fechas, «Añadir a la cesta» y «Preguntar por WhatsApp», características y descripción.}
+\pantalla{2}{Servicios para maquinaria}{v03-servicios.png}{Servicios: elevación con operador, transporte y reparación y montaje, con su tarifa, y franja «Un solo proveedor para toda su obra».}
+\pantalla{2.1}{Elevación con operador}{v04-servicio-elevacion.png}{Ficha de servicio de elevación con operador: con o sin operador y fechas.}
+\pantalla{2.2}{Transporte de maquinaria}{v05-servicio-transporte.png}{Ficha de servicio de transporte: origen, destino y fecha del trayecto.}
+\pantalla{2.3}{Reparación y montaje}{v06-servicio-reparacion.png}{Ficha de servicio de reparación y montaje: descripción de la avería, «Precio: consultar» y enlace al taller.}
+\pantalla{3}{Quiénes somos y contacto}{v07-contacto.png}{Quiénes somos y contacto: presentación, dónde trabaja Hermagas, teléfono, WhatsApp y correo con un toque, mapa y horario del taller.}
+\pantalla{4}{Cesta con un artículo a consultar}{v08-cesta-consultar.png}{Cesta, paso 1, con un artículo con «Precio: consultar»: el aviso indica que solo se podrá pedir presupuesto. Al quitar ese artículo se pasa a la cesta con todo con precio.}
+\pantalla{4}{Cesta con todo con precio}{v12-cesta-con-precio.png}{Cesta, paso 1, con todos los artículos con precio: «Continuar con la compra» o «Solicitar presupuesto» (por ejemplo, para negociar el precio).}
+\pantalla{4}{Cesta: entrega y compra}{v13-entrega.png}{Paso de entrega: recogida en el taller o entrega en la obra, con el transporte incluido en el precio, y botón «Comprar» con el total con IVA.}
+\pantalla{4}{Cesta: gracias por su compra}{v14-gracias.png}{Confirmación de la compra con el número de pedido y vuelta a Inicio.}
+\pantalla{4}{Cesta: solicitar presupuesto}{v09-solicitar-presupuesto.png}{Datos para pedir presupuesto, sin los campos que solo hacen falta para comprar.}
+\pantalla{4.1}{Acceso de clientes desde la cesta}{v17-acceso-clientes-cesta.png}{Para enviar la solicitud de presupuesto hay que entrar o crear una cuenta, y así seguir, aceptar y pagar el presupuesto desde «Mis presupuestos».}
+\pantalla{4}{Cesta: solicitud enviada}{v10-solicitud-enviada.png}{Confirmación de la solicitud de presupuesto con su número.}
+\pantalla{4.1}{Acceso de clientes}{v16-acceso-clientes.png}{Acceso de clientes desde la cabecera («Acceder»): entrar o crear una cuenta.}
+\pantalla{5}{Aviso legal, privacidad y cookies}{v15-legal-cookies.png}{Textos legales con índice, y aviso de cookies de la primera visita, que bloquea la página hasta que se elige una opción.}
+
+% ---------------------------------------------------------------
+\section{Cliente registrado}
+\label{sec:mk-cliente}
+
+\pantalla{\O}{Panel de cliente}{c00-panel-cliente.png}{Panel del cliente: presupuestos por responder, pedidos y alquileres en curso, y sus últimos movimientos.}
+\pantalla{1}{Mis presupuestos}{c01-mis-presupuestos.png}{Listado de las solicitudes de presupuesto y su estado.}
+\pantalla{1.1}{Conversación del presupuesto}{c02-conversacion-presupuesto.png}{Presupuesto recibido: artículos, total con IVA, mensaje de Hermagas e historial, con los botones para aceptarlo, pedir otro o rechazarlo.}
+\pantalla{2}{Mis pedidos y alquileres}{c03-mis-pedidos.png}{Compras y alquileres del cliente, en curso y finalizados.}
+\pantalla{2.1}{Detalle del pedido o alquiler}{c04-detalle-pedido.png}{Detalle del pedido o alquiler: máquina, fechas, obra, importe y estado.}
+\pantalla{3}{Mi cuenta: datos y contraseña}{c05-mi-cuenta.png}{Datos de contacto y cambio de contraseña en la misma página.}
+
+% ---------------------------------------------------------------
+\section{Administrador}
+\label{sec:mk-administrador}
+
+\pantalla{}{Acceso a la administración}{a00-acceso.png}{Acceso al panel con usuario y contraseña. El aviso de error solo aparece tras un intento fallido.}
+\pantalla{\O}{Panel de administración}{a01-panel.png}{Panel: contadores de presupuestos pendientes, solicitudes del mes, pedidos nuevos y máquinas publicadas, y últimos presupuestos y pedidos. El menú lateral muestra todas las secciones con sus submenús.}
+\pantalla{1}{Gestión del catálogo}{a02-catalogo.png}{Catálogo de máquinas y servicios: filtros, búsqueda, destacar en Inicio con un interruptor, estado de publicación y acciones.}
+\pantalla{1.1}{Alta y edición de máquina}{a03-editar-maquina.png}{Formulario de la máquina con una ayuda por campo: datos, precio con IVA incluido o «Precio: consultar», características, descripción, fotos y publicación.}
+\pantalla{2}{Trabajos destacados en Inicio}{a04-trabajos.png}{Trabajos destacados: mostrar u ocultar en Inicio. El nombre del cliente solo se publica con su permiso.}
+\pantalla{2.1}{Alta y edición de trabajo}{a05-editar-trabajo.png}{Formulario del trabajo: datos, cliente con casilla de autorización, fotos y publicación.}
+\pantalla{3}{Presupuestos solicitados}{a06-presupuestos.png}{Presupuestos solicitados: recuento del mes, cómo nos han conocido, filtros y tabla con el estado de cada ticket.}
+\pantalla{3.1}{Responder al presupuesto}{a07-responder-presupuesto.png}{Conversación del presupuesto: datos del cliente con llamar, WhatsApp y correo, cesta, historial, notas internas y formulario para enviar el presupuesto.}
+\pantalla{4}{Seguimiento de pedidos}{a08-pedidos.png}{Pedidos pagados, filtrados por estado.}
+\pantalla{4.1}{Detalle y estado del pedido}{a09-detalle-pedido.png}{Detalle del pedido y cambio de estado (Pagado, En preparación, Entregado), con correo al cliente en cada cambio.}
+\pantalla{5}{Clientes registrados}{a10-clientes.png}{Cuentas de los clientes.}
+\pantalla{5.1}{Alta y edición de cliente}{a11-editar-cliente.png}{Formulario del cliente y activación de la cuenta.}
+\pantalla{6}{Alquileres de clientes}{a12-alquileres.png}{Alquileres registrados para cada cliente.}
+\pantalla{6.1}{Detalle del alquiler}{a13-editar-alquiler.png}{Formulario del alquiler, que el cliente ve después en su área.}
+
+\end{document}

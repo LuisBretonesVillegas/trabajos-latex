@@ -1,10 +1,10 @@
-% Wireframe — Cliente registrado (fase 2)
+% Wireframe — Cliente registrado
 % ---------------------------------------------------------------
 \clearpage
-\section{Cliente registrado (fase 2)}
+\section{Cliente registrado}
 \label{sec:wf-cliente}
 
-Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrado piden haber iniciado sesión, y el cliente sigue viendo toda la web pública y usando la misma cesta, con sus datos ya rellenados. El área tiene su propia barra superior y un menú lateral, como el panel del Administrador, pero con sus cuatro secciones. En móvil, el menú se abre con el icono de la barra superior.
+Todo el que pide un presupuesto tiene cuenta: la crea, o inicia sesión, en el acceso de clientes (4.1 del Visitante). Las páginas del Cliente registrado piden haber iniciado sesión, y el cliente sigue viendo toda la web pública y usando la misma cesta, con sus datos ya rellenados. El área tiene su propia barra superior y un menú lateral, como el panel del Administrador, pero con sus cuatro secciones. En móvil, el menú se abre con el icono de la barra superior.
 
 % Barra superior y menú lateral del área de cliente (mismas medidas que las del panel)
 \newcommand{\wfcabeceracliente}{%
@@ -27,25 +27,6 @@ Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrad
 
 % ===============================================================
 \pagina{\O}{Panel de cliente: presupuestos y pedidos en curso}
-
-\begin{figure}[H]
-\centering
-\begin{escritorio}{8.6}{/cliente}
-\fill[wfoscuro] (0,0.5) rectangle (15,1.1);
-\node[anchor=west, inner sep=0, text=white, font=\scriptsize\bfseries] at (0.4,0.8) {HERMAGAS · Mi área de cliente};
-\wfcaja{5.0}{1.7}{5.0}{6.2}
-\draw[wfborde] (6.4,2.0) rectangle ++(2.2,0.5);
-\node[font=\scriptsize\bfseries] at (7.5,2.25) {HERMAGAS};
-\wfcentro[font=\small\bfseries]{7.5}{2.8}{4.6}{Acceso de clientes}
-\wfcampo{5.4}{3.4}{4.2}{Correo electrónico*}
-\wfcampo{5.4}{4.3}{4.2}{Contraseña*}
-\wfaviso{5.4}{5.3}{4.2}{Correo o contraseña incorrectos.}
-\wfboton{5.4}{6.15}{4.2}{Entrar}
-\wfcentro{7.5}{6.95}{4.2}{\underline{Volver a la web}}
-\end{escritorio}
-\caption{Acceso al área de cliente, en escritorio. Sale al entrar en cualquier página del Cliente registrado sin haber iniciado sesión. El aviso solo aparece después de un intento fallido.}
-\label{fig:wf-cliente-acceso-escritorio}
-\end{figure}
 
 \begin{figure}[H]
 \centering
@@ -74,16 +55,7 @@ Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrad
 \centering
 \makebox[\textwidth][c]{%
 \begin{moviles}
-\begin{pantalla}{0}{1. Acceso}
-\draw[wfborde] (1.4,1.6) rectangle ++(2.2,0.5);
-\node[font=\scriptsize\bfseries] at (2.5,1.85) {HERMAGAS};
-\wfcentro[font=\small\bfseries]{2.5}{2.5}{4.5}{Acceso de clientes}
-\wfcampo{0.25}{3.1}{4.5}{Correo electrónico*}
-\wfcampo{0.25}{4.0}{4.5}{Contraseña*}
-\wfboton{0.25}{5.0}{4.5}{Entrar}
-\wfcentro{2.5}{5.75}{4.5}{\underline{Volver a la web}}
-\end{pantalla}
-\begin{pantalla}{5.45}{2. Panel}
+\begin{pantalla}{0}{1. Panel}
 \wfcabeceraadminmovil{Panel}
 \wftexto[font=\small\bfseries]{0.25}{1.3}{4.5}{Hola, Nombre}
 \foreach \x/\n/\t in {0.25/0/{Por responder}, 1.95/0/{Pedidos en curso}, 3.65/0/{Alquileres en curso}}{%
@@ -99,7 +71,7 @@ Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrad
   \wfraya{0.25}{\y+0.9}{4.5}}
 \wfenlace{0.25}{7.0}{Ver todos mis presupuestos}
 \end{pantalla}
-\begin{pantalla}{10.9}{3. Menú abierto}
+\begin{pantalla}{5.45}{2. Menú abierto}
 \wfcabeceraadminmovil{Panel}
 \fill[black!7] (0,1.05) rectangle (5,10.6);
 \foreach \t [count=\i] in {Panel,Mis presupuestos,Mis pedidos y alquileres,Mi cuenta}{%
@@ -109,7 +81,7 @@ Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrad
 \wfenlace{0.3}{4.6}{Cerrar sesión}
 \end{pantalla}
 \end{moviles}}
-\caption{Acceso y panel (\O) en móvil. Los contadores se ponen en una fila y los presupuestos pasan a ser una lista.}
+\caption{Panel (\O) en móvil. Los contadores se ponen en una fila y los presupuestos pasan a ser una lista.}
 \label{fig:wf-cliente-panel-movil}
 \end{figure}
 
@@ -198,7 +170,7 @@ Solo existe si Hermagas abre la zona privada. Las páginas del Cliente registrad
 \wfcampo[00.000 €]{10.4}{7.05}{3.8}{Importe que propone (opcional)}
 \wfboton{10.4}{8.05}{3.8}{Enviar petición}
 \end{escritorio}
-\caption{Conversación del presupuesto (1.1) en escritorio, con el bloque «Pedir otro presupuesto» desplegado. Funciona como 4.1 del Visitante, sin tener que buscar el correo. Si el presupuesto está aceptado y sin pagar, la etiqueta pasa a «Aceptado, pendiente de pago» y el único botón es «Pagar». Si la solicitud espera a Hermagas, o ya está pagada o cerrada, solo se ven el estado y el historial. «Rechazar» pide confirmación.}
+\caption{Conversación del presupuesto (1.1) en escritorio, con el bloque «Pedir otro presupuesto» desplegado. También se abre desde el enlace del correo con el que Hermagas envía cada presupuesto; sin sesión, se pasa antes por 4.1 del Visitante. Solo se puede aceptar un presupuesto que envía Hermagas. Si el presupuesto está aceptado y sin pagar, la etiqueta pasa a «Aceptado, pendiente de pago» y el único botón es «Pagar». Si la solicitud espera a Hermagas, o ya está pagada o cerrada, solo se ven el estado y el historial. «Rechazar» pide confirmación.}
 \label{fig:wf-cliente-conversacion-escritorio}
 \end{figure}
 

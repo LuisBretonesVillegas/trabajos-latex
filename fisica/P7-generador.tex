@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{article}
+% ============================================================
+%  P7 — Parámetros de un generador real de voltaje
+%  Estructura y límites: ver CRITERIOS.md
+%    Portada · Resumen (≤ 1 cara) · Tratamiento de datos (≤ 2 caras)
+%    · Análisis y conclusiones (≤ 2 caras) · Hoja de toma de datos
+%
+%  Flujo de trabajo:
+%    1. Rellena datos/p7-constantes.csv y datos/p7-medidas.csv
+%    2. python codigo/p7_calculos.py   (calcula y hace las gráficas en Excel;
+%       deja datos/p7-graficas.xlsx y figuras/p7-*.pdf)
+%    3. latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error
+%              -outdir=build P7-generador.tex
+% ============================================================
+\usepackage{informe-fisica}
+
+\titulo{PARÁMETROS DE UN GENERADOR\\REAL DE VOLTAJE}
+% Orden alfabético por primer apellido. Quitad a quien no asista a la sesión
+% de laboratorio: no puede figurar como autor (guía, «Plazo de entrega»).
+\autores{Luis Bretones Villegas \\ Santiago López Martínez \\ Alejandro Sánchez Manzanares}
+\fecharealizacion{12/11/2026}
+\fechaentrega{19/11/2026}
+\codigo{} % en blanco a petición: se rellena a mano (GTAXPY)
+
+\input{secciones/p7-generado.tex}
+
+\begin{document}
+
+\portada
+
+% ============================================================
+%  1. RESUMEN EXTENDIDO  (máx. 1 cara)
+% ============================================================
+\section{Resumen}
+\label{sec:resumen}
+
+\textbf{Objetivos.} Determinar la fuerza electromotriz $V_0$ y la resistencia
+interna $r$ de un generador real de voltaje por dos métodos distintos, y
+verificar experimentalmente el teorema de máxima transferencia de potencia.
+
+\textbf{Fundamento.} Un generador real equivale a una f.e.m.\ $V_0$ en serie
+con una resistencia interna $r$. Al conectarle una resistencia externa $R$,
+\begin{equation}
+  I = \frac{V_0}{R + r}
+  \quad\Longrightarrow\quad
+  V = V_0 - r\,I ,
+  \label{eq:caracteristica}
+\end{equation}
+donde $V = IR$ es la tensión en bornes. $V$ decrece linealmente con $I$.
+La potencia disipada en $R$ por efecto Joule es
+\begin{equation}
+  P = I^2 R = \frac{V_0^2\,R}{(R+r)^2},
+  \label{eq:potencia}
+\end{equation}
+que es máxima cuando $R = r$ (teorema de máxima transferencia de potencia).
+
+\textbf{Material.} Generador de corriente continua; resistencia variable
+(reóstato); dos polímetros digitales: un Promax FP-2 como
+amperímetro (escala de mA, sensibilidad $\Delta I = \DatDeltaI$) y un
+Venlas VM-600A como voltímetro (escala de V, sensibilidad
+$\Delta V = \DatDeltaV$); cables.
+
+\textbf{Método.} El generador se conecta en serie con el reóstato y el
+amperímetro; el voltímetro, en paralelo con los bornes del generador. Primero
+se abre el circuito y se lee $V_0$ ($I=0$ en \eqref{eq:caracteristica}).
+Después se cierra y se anotan $\NumMedidas$ parejas $(I, V)$ moviendo el
+cursor del reóstato por todo su recorrido.
+
+\textbf{Tratamiento de datos.}
+\emph{Método 1:} para cada pareja,
+$r_i = (V_0 - V_i)/I_i$ y $R_i = V_i/I_i$; se toma
+$\bar r = \frac{1}{N}\sum r_i$ con error la varianza
+$S_r^2 = \frac{1}{N-1}\sum (r_i - \bar r)^2$, como indica el guion.
+\emph{Método 2:} ajuste lineal por mínimos cuadrados $V = aI + b$; por
+\eqref{eq:caracteristica}, $V_0 = b$ y $r = -a$.
+\emph{Potencia:} $P_i = I_i V_i$ frente a $R_i/r_i$, buscando el máximo en
+$R/r = 1$. Las incertidumbres de las magnitudes indirectas se propagan con
+$\Delta F = \sum_k \left|\partial F/\partial x_k\right| \Delta x_k$.
+
+% ============================================================
+%  2. TRATAMIENTO DE DATOS Y RESULTADOS  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Tratamiento de datos y resultados}
+\label{sec:tratamiento}
+
+\subsection{Método 1: medida directa de \texorpdfstring{$V_0$}{V0}}
+
+En circuito abierto se midió $V_0 = \DatVzero$ (error = sensibilidad del
+voltímetro). Con ese valor se completa la \cref{tab:metodo1}.
+
+\noindent
+\begin{minipage}[c]{0.56\linewidth}
+  \centering\small
+  \captionsetup{hypcap=false}%
+  \captionof{table}{Medidas en circuito cerrado y valores derivados (Método 1).}
+  \label{tab:metodo1}
+  \TablaMetodoUno
+\end{minipage}\hfill
+\begin{minipage}[c]{0.40\linewidth}
+  Valor medio y varianza de los $r_i$:
+  \[
+    \bar r = \frac{1}{N}\sum_{i=1}^{N} r_i = \RUnoMedia
+  \]
+  \[
+    S_r^2 = \frac{\sum (r_i-\bar r)^2}{N-1} = \RUnoVarianza
+  \]
+  Tomando como error la varianza, como pide el guion\footnotemark:
+  \begin{center}
+    \textbf{Método 1:}\\[2pt]
+    $V_0 = \VzeroUno$ \ (\IRVzeroUno)\\
+    $r = \RUno$ \ (\IRRUno)
+  \end{center}
+\end{minipage}
+\footnotetext{La varianza tiene unidades de \si{\ohm\squared}; se usa su
+valor numérico como $\Delta r$ en \si{\ohm}, siguiendo el guion.}
+
+\subsection{Método 2: ajuste lineal de la curva característica}
+
+\begin{figure}[H]
+  \centering
+  % Gráfica hecha en Excel según el Tutorial_Excel (codigo/p7_excel.ps1,
+  % que se ejecuta solo desde codigo/p7_calculos.py).
+  \IfFileExists{figuras/p7-regresion.png}
+    {\includegraphics[width=0.92\linewidth]{p7-regresion.png}}
+    {\fbox{\parbox{0.8\linewidth}{\centering\vspace{2cm}\todo{FALTA: datos para la gráfica de regresión}\vspace{2cm}}}}
+  \caption{Gráfica de regresión $V$–$I$ hecha en Excel (dispersión y línea de
+    tendencia lineal con ecuación y $R^2$). Las barras de error ($\pm\Delta I$,
+    $\pm\Delta V$) son menores que el símbolo cuando no se ven.}
+  \label{fig:regresion}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Resultados de la regresión $V = a\,I + b$ ($I$ en \si{\milli\ampere}, $V$ en \si{\volt}).}
+  \label{tab:regresion}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+    Pendiente $a$ & Error pendiente $\Delta a$ & Ordenada $b$ & Error ordenada $\Delta b$ & $R^2$ \\
+    (\si{\volt\per\milli\ampere}) & (\si{\volt\per\milli\ampere}) & (\si{\volt}) & (\si{\volt}) & \\
+    \hline
+    \RegA & \RegDA & \RegB & \RegDB & \RegRdos \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Comparación analítica de la ecuación teórica \eqref{eq:caracteristica} con la
+experimental, y propagación de errores (con $a$ en
+\si{\volt\per\milli\ampere} $=$ \si{\kilo\ohm}):
+\[
+  \underbrace{V = V_0 - r\,I}_{\text{teórica}}
+  \;\longleftrightarrow\;
+  \underbrace{V = a\,I + b}_{\text{experimental}}
+  \;\Longrightarrow\;
+  \begin{cases}
+    V_0 = b, & \Delta V_0 = \left|\dfrac{\partial V_0}{\partial b}\right| \Delta b = \Delta b\\[8pt]
+    r = -a,  & \Delta r = \left|\dfrac{\partial r}{\partial a}\right| \Delta a = \Delta a
+  \end{cases}
+\]
+\[
+  \textbf{Método 2:}\qquad V_0 = \VzeroDos ;\qquad r = \RDos
+\]
+Incertidumbres relativas ($\Delta x/x$): Método 2, $V_0$: \IRVzeroDos{} y
+$r$: \IRRDos. Las del Método 1 aparecen entre paréntesis junto a sus
+resultados.
+
+\subsection{Verificación del teorema de máxima transferencia de potencia}
+
+Con $R_i = V_i/I_i$, la potencia \eqref{eq:potencia} es $P_i = I_i^2R_i = I_iV_i$.
+Sus incertidumbres, derivando:
+\[
+  \Delta P = \left|\frac{\partial P}{\partial I}\right|\Delta I
+           + \left|\frac{\partial P}{\partial V}\right|\Delta V
+           = V\,\Delta I + I\,\Delta V ,
+  \qquad
+  \frac{R_i}{r_i} = \frac{V}{V_0 - V}
+  \;\Rightarrow\;
+  \Delta\!\left(\frac{R}{r}\right) = \frac{V_0\,\Delta V + V\,\Delta V_0}{(V_0 - V)^2}.
+\]
+
+\noindent
+\begin{minipage}[c]{0.45\linewidth}
+  \centering\small
+  \captionsetup{hypcap=false}%
+  \captionof{table}{Potencia disipada en la resistencia externa.}
+  \label{tab:potencia}
+  \TablaPotencia
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\linewidth}
+  \centering
+  \IfFileExists{figuras/p7-potencia.png}
+    {\includegraphics[width=\linewidth]{p7-potencia.png}}
+    {\fbox{\parbox{0.9\linewidth}{\centering\vspace{2cm}\todo{FALTA: datos para la gráfica de potencia}\vspace{2cm}}}}
+  \captionsetup{hypcap=false}%
+  \captionof{figure}{Potencia frente a $R/r$. La línea discontinua marca $R/r = 1$.}
+  \label{fig:potencia}
+\end{minipage}
+
+% ============================================================
+%  3. ANÁLISIS Y CONCLUSIONES  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Análisis y conclusiones}
+\label{sec:analisis}
+
+\subsection{Cuestión 1. Comparación de los dos métodos}
+
+\begin{center}
+  \begin{tabular}{lll}
+    Método 1: & $V_0 = \VzeroUno$ ; & $r = \RUno$ \\
+    Método 2: & $V_0 = \VzeroDos$ ; & $r = \RDos$
+  \end{tabular}
+\end{center}
+
+Se toma como referencia el Método 2, porque usa las $\NumMedidas$ parejas de
+datos y no está afectado por la resistencia finita del voltímetro (cuestión 2).
+Para la f.e.m., $EA = |V_{0,1} - V_{0,2}| = \EAVzero$ y
+$ER = EA/V_{0,2}\cdot\SI{100}{\percent} = \ERVzero$ (\ClasVzero); \CompVzero.
+Para la resistencia interna, $EA = \EAR$ y $ER = \ERR$ (\ClasR); \CompR.
+
+El Método 2 es mucho más preciso: la incertidumbre relativa de $r$ baja del
+\IRRUno{} al \IRRDos. En el Método 1 el error es la varianza de los $r_i$,
+que además sale en \si{\ohm\squared}, y eso infla mucho la incertidumbre; en
+el Método 2 la recta usa las $\NumMedidas$ parejas a la vez y la pendiente
+apenas depende de un punto suelto. Por eso en $r$ los dos métodos son
+compatibles, pero solo gracias al error tan grande del Método 1.
+
+Hay algo más: en la \cref{tab:metodo1} los $r_i$ no se reparten al azar, sino
+que crecen poco a poco según baja la intensidad (de unos \qty{1260}{\ohm} a
+unos \qty{1310}{\ohm}). Es lo que pasa si el $V_0$ usado es algo mayor que el
+real: si está sobrestimado en $\delta$, entonces $r_i = r + \delta/I_i$, y el
+exceso pesa más cuanto menor es $I$. Con $\delta \approx \qty{0.66}{\volt}$
+(la diferencia entre los dos $V_0$) el exceso sería de unos \qty{18}{\ohm} a
+\qty{37}{\milli\ampere} y de unos \qty{80}{\ohm} a \qty{8}{\milli\ampere},
+del mismo orden que lo observado (unos \qty{13}{\ohm} y \qty{60}{\ohm}). Es
+decir, el Método 1 arrastra el error de una única lectura de $V_0$, mientras
+que el Método 2 no depende de ella. Por eso damos por buenos los valores del
+Método 2.
+
+\subsection{Cuestión 2. Resistencia del voltímetro}
+
+Al medir en circuito abierto, el único camino de la corriente es el propio
+voltímetro, de resistencia $R_V$. Por \eqref{eq:caracteristica} con $R = R_V$:
+\[
+  I = \frac{V_0}{r + R_V}
+  \;\Rightarrow\;
+  V_{ab} = I\,R_V = \frac{V_0\,R_V}{r + R_V} = \frac{V_0}{1 + r/R_V}
+  \;\Rightarrow\;
+  R_V = \frac{r\,V_{ab}}{V_0 - V_{ab}} ,
+\]
+con $V_{ab}$ la f.e.m.\ del Método 1 y $V_0$, $r$ las del Método 2. Su
+incertidumbre:
+\[
+  \Delta R_V = \left|\frac{V_{ab}}{V_0 - V_{ab}}\right|\Delta r
+             + \left|\frac{r\,V_0}{(V_0 - V_{ab})^2}\right|\Delta V_{ab}
+             + \left|\frac{r\,V_{ab}}{(V_0 - V_{ab})^2}\right|\Delta V_0 .
+\]
+\TextoRv
+
+\subsection{Cuestión 3. Corriente de cortocircuito}
+
+Extrapolando la recta de ajuste hasta $V = 0$:
+$I_{cc} = -b/a = V_0/r = \Isc$, con
+\[
+  \Delta I_{cc} = \left|\frac{\partial I_{cc}}{\partial b}\right|\Delta b
+                + \left|\frac{\partial I_{cc}}{\partial a}\right|\Delta a
+                = \frac{\Delta b}{|a|} + \frac{|b|\,\Delta a}{a^2} .
+\]
+Es la corriente que circularía si se unieran los bornes con un conductor de
+resistencia nula ($R = 0$): toda la f.e.m.\ cae en la resistencia interna, la
+tensión en bornes es nula y no se entrega potencia útil. Es la máxima
+corriente que puede dar el generador, y provocarla calienta el generador
+(puede dañarlo), por eso solo se obtiene por extrapolación.
+
+\subsection{Cuestión 4. Teorema de máxima transferencia de potencia}
+
+Derivando \eqref{eq:potencia} respecto de $R$:
+\[
+  \frac{dP}{dR} = V_0^2\,\frac{r - R}{(R + r)^3} = 0
+  \;\Longleftrightarrow\; R = r ,
+  \qquad
+  P_{\max} = \frac{V_0^2}{4r} = \PMaxTeo \ \text{(Método 2)} .
+\]
+En la \cref{fig:potencia} el máximo experimental es
+$P = \PMaxExp$ en $R/r = \XMaxExp$ (a un \ERXMax\ de $R/r = 1$), y difiere
+un \ERPMax\ de $P_{\max}$ teórica. Los puntos siguen la curva teórica:
+crecen hasta $R/r \approx 1$ y decrecen después.
+No hay ningún punto justo en $R/r = 1$, porque el reóstato se movió a
+saltos, pero los dos puntos vecinos del máximo ($R/r \approx 0{,}57$ y
+$R/r \approx 1{,}29$) dan menos potencia que él. Por tanto, el máximo real
+está entre ambos, en un intervalo que contiene $R/r = 1$. Además, la potencia
+máxima medida coincide con la teórica $V_0^2/4r$ en menos de un
+\qty{1}{\percent}. Se verifica el teorema, como pide el guion, al menos de
+forma visual.
+
+\subsection{Fuentes de incertidumbre}
+
+\begin{itemize}
+  \item \textbf{Sensibilidad de los polímetros} ($\Delta I$, $\Delta V$),
+        que fija la incertidumbre de las medidas directas.
+  \item \textbf{Resistencia finita del voltímetro} (\emph{sistemático}):
+        en circuito abierto circula una pequeña corriente, por lo que
+        $V_{ab} < V_0$ en el Método 1 (cuestión 2).
+  \item \textbf{Corriente del voltímetro con el circuito cerrado}
+        (\emph{sistemático}): atraviesa $r$ pero no el amperímetro, así
+        que el $I$ medido es algo menor que la corriente real.
+  \item \textbf{Calentamiento} de la resistencia interna y del reóstato a
+        intensidades altas (\emph{sistemático}): $r$ no es exactamente
+        constante.
+  \item \textbf{Fluctuación de las lecturas} y resistencias de contacto de
+        cables y bornes (\emph{accidentales}): causan la dispersión de los
+        $r_i$ y de los puntos respecto a la recta.
+\end{itemize}
+
+\subsection{Conclusiones}
+
+Nos hemos dado cuenta de que, al volver a realizar las mediciones, el error
+se hace notar. Con una sola lectura de $V_0$ parecía que ya teníamos la
+f.e.m., pero al tomar las diez parejas y ajustar la recta vimos que no
+cuadraba: el voltímetro marcaba \qty{47.1}{\volt} en abierto y la recta corta
+en \qty{46.4}{\volt}. Esa diferencia es justo la que hace que los $r_i$ del
+Método 1 vayan subiendo conforme baja la intensidad. O sea, fiarse de una
+medida suelta es arriesgado: cuantas más medidas tomas, más fácil es ver dónde
+está el error y quitárselo de encima con el ajuste. Por eso nos quedamos con
+los valores del Método 2, $V_0 = \VzeroDos$ y $r = \RDos$, que además cumplen
+el teorema de máxima transferencia de potencia: la potencia es máxima
+prácticamente donde $R = r$.
+
+% La hoja de toma de datos original firmada por el profesor se grapa al final
+% del informe impreso (apartado 4 de la guía).
+
+\end{document}

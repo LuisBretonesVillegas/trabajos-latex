@@ -285,7 +285,7 @@
 \section{Símbolos}
 \label{sec:simbolos}
 
-Hay un diagrama por página de cada rol (Visitante, Administrador y Cliente registrado), y cada diagrama lleva el mismo número que su página en los árboles de contenidos del subproblema 4 (\O{} es la página de inicio de cada rol). Cada rol tiene su propia numeración: cuando un diagrama salta a una página de otro rol, se indica (por ejemplo, «4.1 del Visitante»). Los elementos comunes a todas las páginas públicas (menú, teléfono, WhatsApp, cesta, aviso de cookies y enlace «Configurar cookies» del pie) solo se dibujan en Inicio. Las tres fichas de servicio funcionan igual y comparten diagrama.
+Hay un diagrama por página de cada rol (Visitante, Administrador y Cliente registrado), y cada diagrama lleva el mismo número que su página en los árboles de contenidos del subproblema 4 (\O{} es la página de inicio de cada rol). Cada rol tiene su propia numeración: cuando un diagrama salta a una página de otro rol, se indica (por ejemplo, «4.1 del Visitante»). Los elementos comunes a todas las páginas públicas (menú, teléfono, WhatsApp, cesta, enlace «Acceder», aviso de cookies y enlace «Configurar cookies» del pie) solo se dibujan en Inicio. Las tres fichas de servicio funcionan igual y comparten diagrama.
 
 Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son páginas de la web: se dibujan como operaciones y terminan en un nodo Fin. El doble rectángulo queda solo para los saltos a otra página de la web o a otra web.
 
@@ -341,11 +341,12 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \node[op] (b3) at (2.8,-7.3) {Llamar a Hermagas};
 \node[op, text width=2.3cm] (b4) at (5.6,-7.3) {Abrir WhatsApp con un mensaje ya escrito};
 \node[fin] (f) at (7.3,-8.1) {};
-\node[salto] (m1) at (-5.6,-9.9) {Ir a Venta y alquiler de maquinaria (1)};
-\node[salto] (m2) at (-2.8,-9.9) {Ir a Servicios para maquinaria (2)};
-\node[salto] (m3) at (0,-9.9) {Ir a Quiénes somos y contacto (3)};
-\node[salto] (m4) at (2.8,-9.9) {Ir a la cesta (4)};
-\node[salto] (m5) at (5.6,-9.9) {Ir a Aviso legal, privacidad y cookies (5)};
+\node[salto, text width=1.75cm] (m1) at (-6.0,-9.9) {Ir a Venta y alquiler de maquinaria (1)};
+\node[salto, text width=1.75cm] (m2) at (-3.6,-9.9) {Ir a Servicios para maquinaria (2)};
+\node[salto, text width=1.75cm] (m3) at (-1.2,-9.9) {Ir a Quiénes somos y contacto (3)};
+\node[salto, text width=1.75cm] (m4) at (1.2,-9.9) {Ir a la cesta (4)};
+\node[salto, text width=1.75cm] (m5) at (3.6,-9.9) {Ir a Aviso legal, privacidad y cookies (5)};
+\node[salto, text width=1.75cm] (m6) at (6.0,-9.9) {Ir a Acceso de clientes (4.1)};
 \draw[flecha] (s) -- (dk);
 \draw[flecha] (dk) -- node[etq, above]{no} (k1);
 \draw[flecha] (k1) -- (k2);
@@ -366,9 +367,10 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \rama[8mm]{m}{m3}{}
 \rama[8mm]{m}{m4}{}
 \rama[8mm]{m}{m5}{}
+\rama[8mm]{m}{m6}{}
 \volver{b1}{u}{rail}
 \end{tikzpicture}
-\caption{Inicio (\O). El aviso de cookies sale en la primera visita a cualquier página, no solo en Inicio, y el enlace «Configurar cookies» del pie lo vuelve a abrir desde cualquier página. Las máquinas destacadas no se añaden a la cesta desde aquí: para eso hay que elegir compra o alquiler y fechas, y eso se hace en su ficha.}
+\caption{Inicio (\O). El aviso de cookies sale en la primera visita a cualquier página, no solo en Inicio, y el enlace «Configurar cookies» del pie lo vuelve a abrir desde cualquier página. «Acceder», en la cabecera, lleva al acceso de clientes (4.1). Las máquinas destacadas no se añaden a la cesta desde aquí: para eso hay que elegir compra o alquiler y fechas, y eso se hace en su ficha.}
 \label{fig:v-inicio}
 \end{figure}
 
@@ -540,18 +542,20 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 % Comprar
 \node[dec] (va) at (4.0,-12.4) {¿Datos\\completos?};
 \node[salto, text width=2.4cm] (pas) at (4.0,-13.8) {Paso 4, Pago: pasarela del banco};
-\node[dec] (d4) at (4.0,-15.3) {¿El banco\\acepta el pago?};
-\node[op, text width=3.4cm] (ped) at (-0.4,-15.3) {Crear el pedido, vaciar la cesta y mostrar «Gracias por su compra»};
-\node[es, text width=2.6cm] (cf1) at (-0.4,-16.8) {Correo de confirmación del pedido};
-\node[salto] (fin1) at (-0.4,-18.0) {Volver a Inicio (\O)};
+\node[dec] (d4) at (4.0,-15.9) {¿El banco\\acepta el pago?};
+\node[op, text width=3.4cm] (ped) at (-0.4,-15.9) {Crear el pedido, vaciar la cesta y mostrar «Gracias por su compra»};
+\node[es, text width=3.2cm] (cf1) at (-0.4,-17.25) {Correo de confirmación del pedido};
+\node[salto] (fin1) at (-0.4,-18.4) {Volver a Inicio (\O)};
 % Paso 3 solo con Solicitar presupuesto
 \node[op, text width=3.6cm] (pb) at (-5,-11.0) {Paso 3, Datos: aviso de artículos a consultar y solo el botón Solicitar presupuesto};
 \node[es, text width=2.8cm] (eb) at (-5,-12.45) {Datos de contacto y casilla de privacidad};
 \node[union] (ub) at (-5,-13.25) {};
-\node[dec] (vb) at (-5,-14.1) {¿Datos\\completos?};
-\node[op, text width=3.6cm] (tk) at (-5,-15.4) {Registrar la solicitud, vaciar la cesta y mostrar «Solicitud enviada»};
-\node[es, text width=2.8cm] (cf2) at (-5,-16.8) {Correo de confirmación con el número de solicitud};
-\node[salto] (fin2) at (-5,-18.0) {Volver a Inicio (\O)};
+\node[dec] (ds) at (-5,-14.2) {¿Ha iniciado\\sesión?};
+\node[salto, text width=2.6cm] (acc) at (-1.8,-14.2) {Ir a Acceso de clientes (4.1) y volver aquí};
+\node[dec] (vb) at (-5,-15.65) {¿Datos\\completos?};
+\node[op, text width=4.2cm] (tk) at (-5,-16.9) {Registrar la solicitud y mostrar «Solicitud enviada»};
+\node[es, text width=3.4cm] (cf2) at (-5,-18.1) {Correo con el número de solicitud};
+\node[salto, text width=3.6cm] (fin2) at (-5,-19.2) {Ir a Mis presupuestos (1 del Cliente registrado)};
 \draw[flecha] (s) -- (d0);
 \draw[flecha] (d0) -- node[etq, above]{no} (v);
 \draw[flecha] (v) -- (v2);
@@ -581,71 +585,65 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \draw[flecha] (da.west) -- node[etq, above]{Solicitar\\presupuesto} ++(-1.1,0) |- (ub.east);
 \draw[flecha] (pb) -- (eb);
 \draw[flecha] (eb) -- (ub);
-\draw[flecha] (ub) -- (vb);
+\draw[flecha] (ub) -- (ds);
+\draw[flecha] (ds) -- node[etq, above]{no} (acc);
+\draw[flecha] (ds) -- node[etq, right]{sí} (vb);
 \draw[flecha] (vb.west) -- ++(-0.5,0) |- node[etq, pos=0.25, left]{no} (eb.west);
 \draw[flecha] (vb) -- node[etq, right]{sí} (tk);
 \draw[flecha] (tk) -- (cf2);
 \draw[flecha] (cf2) -- (fin2);
 \end{tikzpicture}
-\caption{Cesta (4). Una barra de pasos (Cesta, Entrega, Datos y Pago) indica al visitante en qué punto del proceso está; el paso de pago solo aparece si compra, y cada paso tiene su botón «Atrás» (solo se dibuja el del paso 2). El paso 2 solo pregunta cómo se entregan las máquinas: el transporte va incluido en su precio, por eso no cambia el total, y la dirección de entrega no se vuelve a pedir en el paso 3. El transporte contratado como servicio (2.2) ya trae su origen y destino, así que la cesta no los pide; si en la cesta solo hay servicios, el paso 2 no aparece. Si algún artículo tiene «Precio: consultar», solo se muestra el botón «Solicitar presupuesto».}
+\caption{Cesta (4). La barra de pasos (Cesta, Entrega, Datos y Pago) indica en qué punto está el visitante, y cada paso tiene su botón «Atrás» (solo se dibuja el del paso 2). El transporte va incluido en el precio de las máquinas, así que el total no cambia; el contratado como servicio (2.2) ya trae origen y destino, y si solo hay servicios el paso 2 no aparece. Con algún artículo a consultar solo sale «Solicitar presupuesto», y para pedirlo hay que tener cuenta (4.1).}
 \label{fig:v-cesta}
 \end{figure}
 
-\pagina{4.1}{Presupuesto recibido: aceptarlo, pedir otro o rechazarlo}
+\pagina{4.1}{Acceso de clientes: iniciar sesión o crear cuenta}
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[df, y=1cm]
-\inicio{s}{(0,0)}{4.1 Presupuesto recibido}
-\node[etq, left=2mm of s] {Se abre desde el\\enlace del correo};
-\node[op, text width=3.2cm] (a) at (0,-1.3) {Mostrar el presupuesto, su validez, su estado y el historial};
-\node[dec] (d) at (0,-3.1) {¿Qué hace el\\visitante?};
-\coordinate (rail) at (-4.4,0);
-% Aceptar y pagar
-\node[dec] (dv) at (-1.9,-5.4) {¿Sigue\\vigente?};
-\node[op, text width=3.0cm] (ac) at (-1.9,-7.1) {Marcar el presupuesto como aceptado y pendiente de pago};
-\node[union] (up) at (-1.9,-8.3) {};
-\node[salto, text width=2.4cm] (pas) at (-1.9,-9.2) {Pagar en la pasarela del banco};
-\node[dec] (d4) at (-1.9,-10.8) {¿El banco\\acepta el pago?};
-\node[op, text width=3.0cm] (ped) at (-1.9,-12.5) {Crear el pedido y mostrar «Gracias por su compra»};
-\node[es, text width=2.8cm] (cf1) at (-1.9,-14.0) {Correo de confirmación del pedido};
-\node[salto] (vi) at (-1.9,-15.3) {Volver a Inicio (\O)};
-\node[op, text width=2.6cm] (cad) at (1.4,-5.4) {Avisar: ha caducado y hay que pedir otro};
-% Pedir otro
-\node[es] (n1) at (4.4,-5.4) {Motivo y, si quiere, importe que propone};
-\node[union] (un) at (4.4,-6.8) {};
-\node[op, text width=2.6cm] (n2) at (4.4,-7.6) {Enviar la petición a Hermagas};
-\node[es, text width=2.6cm] (n3) at (4.4,-9.0) {Correo de confirmación de la petición};
-\node[op, text width=2.8cm] (n4) at (4.4,-10.6) {Mostrar «Presupuesto solicitado: le llegará por correo»};
-\node[fin] (f2) at (4.4,-11.9) {};
-% Rechazar
-\node[op, text width=2.8cm] (r1) at (7.6,-5.4) {Marcar el presupuesto como rechazado y avisar a Hermagas};
-\node[fin] (f3) at (7.6,-6.8) {};
+\inicio{s}{(0,0)}{4.1 Acceso de clientes}
+\node[etq, left=2mm of s] {Desde «Acceder» o desde\\la cesta, al pedir presupuesto};
+\node[op, text width=3.4cm] (a) at (0,-1.3) {Mostrar «Iniciar sesión» y «Crear cuenta»};
+\node[dec] (d) at (0,-3.0) {¿Qué hace el\\visitante?};
+% Iniciar sesión
+\node[es] (l1) at (-3.8,-5.6) {Correo y contraseña};
+\node[dec] (l2) at (-3.8,-7.2) {¿Son\\correctos?};
+% Crear cuenta
+\node[es, text width=2.8cm] (c1) at (0.4,-5.8) {Datos de la empresa y de contacto, contraseña y casilla de privacidad};
+\node[dec] (c2) at (0.4,-7.6) {¿Datos completos\\y correo nuevo?};
+\node[op, text width=2.6cm] (c3) at (0.4,-9.2) {Crear la cuenta e iniciar la sesión};
+\node[es, text width=2.4cm] (c4) at (0.4,-10.5) {Correo de bienvenida};
+% Recuperar la contraseña
+\node[es, text width=2.2cm] (o1) at (4.6,-5.6) {Correo de la cuenta};
+\node[es, text width=2.4cm] (o2) at (4.6,-7.1) {Correo con un enlace para crear una contraseña nueva};
+\node[fin] (f) at (4.6,-8.4) {};
+% Salida común
+\node[union] (u) at (-1.7,-11.6) {};
+\node[dec] (dv) at (-1.7,-12.8) {¿Venía de\\la cesta?};
+\node[salto, text width=2.4cm] (r1) at (-4.4,-14.5) {Volver a la cesta (4), paso 3, con los datos de la cuenta};
+\node[salto, text width=2.4cm] (r2) at (1.0,-14.5) {Ir al Panel de cliente (\O{} del Cliente registrado)};
 \draw[flecha] (s) -- (a);
 \draw[flecha] (a) -- (d);
-\rama{d}{dv}{Acepta}
-\rama{d}{n1}{Pide otro}
-\rama{d}{r1}{Rechaza}
-\draw[flecha] (d.west) -- node[etq, above]{Paga uno ya\\aceptado} (d.west -| rail) |- (up.west);
-\draw[flecha] (dv) -- node[etq, above]{no} (cad);
-\draw[flecha] (dv) -- node[etq, right]{sí} (ac);
-\draw[flecha] (ac) -- (up);
-\draw[flecha] (up) -- (pas);
-\draw[flecha] (pas) -- (d4);
-\draw[flecha] (d4.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se muestra\\por qué falló} (pas.east);
-\draw[flecha] (d4) -- node[etq, right]{sí} (ped);
-\draw[flecha] (ped) -- (cf1);
-\draw[flecha] (cf1) -- (vi);
-\draw[flecha] (cad.south) |- node[etq, pos=0.25, left]{Pulsa Pedir\\uno nuevo} (un.west);
-\draw[flecha] (n1) -- (un);
-\draw[flecha] (un) -- (n2);
-\draw[flecha] (n2) -- (n3);
-\draw[flecha] (n3) -- (n4);
-\draw[flecha] (n4) -- (f2);
-\draw[flecha] (r1) -- (f3);
+\rama{d}{l1}{Inicia\\sesión}
+\rama{d}{c1}{Crea una\\cuenta}
+\rama{d}{o1}{Olvidó la\\contraseña}
+\draw[flecha] (l1) -- (l2);
+\draw[flecha] (l2.east) -- ++(0.4,0) |- node[etq, pos=0.25, right]{no} (l1.east);
+\draw[flecha] (l2.south) |- node[etq, pos=0.25, right]{sí} (u.west);
+\draw[flecha] (c1) -- (c2);
+\draw[flecha] (c2.east) -- ++(0.4,0) |- node[etq, pos=0.25, right]{no} (c1.east);
+\draw[flecha] (c2) -- node[etq, right]{sí} (c3);
+\draw[flecha] (c3) -- (c4);
+\draw[flecha] (c4.south) |- (u.east);
+\draw[flecha] (o1) -- (o2);
+\draw[flecha] (o2) -- (f);
+\draw[flecha] (u) -- (dv);
+\draw[flecha] (dv.west) -| node[etq, pos=0.25, above]{sí} (r1);
+\draw[flecha] (dv.east) -| node[etq, pos=0.25, above]{no} (r2);
 \end{tikzpicture}
-\caption{Presupuesto recibido (4.1). El visitante solo puede aceptar presupuestos que le envía Hermagas. Aceptar y pagar son pasos distintos: si acepta pero no llega a pagar, el presupuesto queda aceptado y pendiente de pago, y puede pagarlo más tarde desde el mismo enlace. Si al aceptar el presupuesto ha caducado, se pide otro sin tener que dar ningún motivo. La espera del presupuesto nuevo no forma parte del flujo: cuando Hermagas lo envía, llega otro correo y el diagrama empieza de nuevo.}
-\label{fig:v-presupuesto}
+\caption{Acceso de clientes (4.1). Para pedir un presupuesto hace falta una cuenta: si se llega desde la cesta, la página avisa de ello y, al entrar, devuelve al paso 3 con los datos de la cuenta ya puestos. Si el correo ya tiene cuenta, se marca el error y se ofrece iniciar sesión. Los presupuestos se siguen después en el área del Cliente registrado (\cref{sec:cliente}).}
+\label{fig:v-acceso}
 \end{figure}
 
 \pagina{5}{Aviso legal, privacidad y cookies: textos legales}
@@ -697,8 +695,8 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \node[salto] (m2) at (-3.84,-11.2) {Ir a Trabajos destacados (2)};
 \node[salto] (m3) at (-1.28,-11.2) {Ir a Presupuestos solicitados (3)};
 \node[salto] (m4) at (1.28,-11.2) {Ir a Seguimiento de pedidos (4)};
-\node[salto] (m5) at (3.84,-11.2) {Ir a Clientes registrados (5, fase 2)};
-\node[salto] (m6) at (6.4,-11.2) {Ir a Alquileres de clientes (6, fase 2)};
+\node[salto] (m5) at (3.84,-11.2) {Ir a Clientes registrados (5)};
+\node[salto] (m6) at (6.4,-11.2) {Ir a Alquileres de clientes (6)};
 \draw[flecha] (s) -- (dl);
 \draw[flecha] (dl) -- node[etq, above]{no} (l1);
 \draw[flecha] (l1) -- (l2);
@@ -719,7 +717,7 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \rama[8mm]{m}{m5}{}
 \rama[8mm]{m}{m6}{}
 \end{tikzpicture}
-\caption{Panel de administración (\O). Todas las páginas del Administrador piden haber iniciado sesión; si no, se muestra este mismo acceso. El menú está en todas sus páginas y solo se dibuja aquí. Clientes registrados y Alquileres de clientes solo aparecen en fase 2.}
+\caption{Panel de administración (\O). Todas las páginas del Administrador piden haber iniciado sesión; si no, se muestra este mismo acceso. El menú está en todas sus páginas y solo se dibuja aquí.}
 \label{fig:a-panel}
 \end{figure}
 
@@ -915,7 +913,7 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \node[es, text width=2.6cm] (p1) at (1.0,-6.6) {Importe por artículo, total con el transporte incluido, validez y mensaje};
 \node[dec] (p2) at (1.0,-8.9) {¿Datos\\completos?};
 \node[op, text width=2.8cm] (p3) at (1.0,-10.6) {Enviar el presupuesto y pasar a «Pendiente del cliente»};
-\node[es, text width=2.6cm] (p4) at (1.0,-12.2) {Correo al cliente con el enlace a 4.1 del Visitante};
+\node[es, text width=3.2cm] (p4) at (1.0,-12.2) {Correo al cliente con el enlace a su conversación (1.1 del Cliente)};
 \node[salto] (p5) at (1.0,-13.7) {Volver a Presupuestos solicitados (3)};
 % Cerrar sin acuerdo
 \node[dec] (x1) at (5.0,-6.6) {¿Confirma el\\cierre?};
@@ -940,7 +938,7 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \draw[flecha] (x2) -- (x3);
 \draw[flecha] (x1.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no} (u.east);
 \end{tikzpicture}
-\caption{Responder al presupuesto (3.1). El administrador no puede dar un presupuesto por aceptado: solo lo acepta el cliente desde 4.1 del Visitante. La respuesta del cliente no se espera en esta página: si pide otro presupuesto, la solicitud vuelve a «Pendiente de Hermagas» y aparece en el panel (\O).}
+\caption{Responder al presupuesto (3.1). El administrador no puede dar un presupuesto por aceptado: solo lo acepta el cliente desde su conversación (1.1 del Cliente registrado). La respuesta del cliente no se espera en esta página: si pide otro presupuesto, la solicitud vuelve a «Pendiente de Hermagas» y aparece en el panel (\O).}
 \label{fig:a-responder}
 \end{figure}
 
@@ -999,7 +997,7 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \label{fig:a-pedido}
 \end{figure}
 
-\pagina{5}{Clientes registrados (fase 2)}
+\pagina{5}{Clientes registrados}
 
 \begin{figure}[H]
 \centering
@@ -1014,11 +1012,11 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \rama{d}{b1}{Pulsa un\\cliente}
 \rama{d}{b2}{Pulsa Nuevo\\cliente}
 \end{tikzpicture}
-\caption{Clientes registrados (5), solo en fase 2.}
+\caption{Clientes registrados (5). Aparecen tanto los clientes que crean su cuenta al pedir un presupuesto (4.1 del Visitante) como los que da de alta Hermagas.}
 \label{fig:a-clientes}
 \end{figure}
 
-\pagina{5.1}{Alta y edición de cliente (fase 2)}
+\pagina{5.1}{Alta y edición de cliente}
 
 \begin{figure}[H]
 \centering
@@ -1056,11 +1054,11 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \draw[flecha] (uf) -- (g);
 \draw[flecha] (g) -- (g2);
 \end{tikzpicture}
-\caption{Alta y edición de cliente (5.1), solo en fase 2. Para desactivar una cuenta se quita la marca «cuenta activa»: el cliente ya no puede entrar, pero sus datos se conservan.}
+\caption{Alta y edición de cliente (5.1). Para desactivar una cuenta se quita la marca «cuenta activa»: el cliente ya no puede entrar, pero sus datos se conservan.}
 \label{fig:a-cliente}
 \end{figure}
 
-\pagina{6}{Alquileres de clientes (fase 2)}
+\pagina{6}{Alquileres de clientes}
 
 \begin{figure}[H]
 \centering
@@ -1075,11 +1073,11 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \rama{d}{b1}{Pulsa un\\alquiler}
 \rama{d}{b2}{Pulsa Nuevo\\alquiler}
 \end{tikzpicture}
-\caption{Alquileres de clientes (6), solo en fase 2.}
+\caption{Alquileres de clientes (6).}
 \label{fig:a-alquileres}
 \end{figure}
 
-\pagina{6.1}{Detalle del alquiler (fase 2)}
+\pagina{6.1}{Detalle del alquiler}
 
 \begin{figure}[H]
 \centering
@@ -1108,16 +1106,16 @@ Las acciones que abren otra aplicación (llamar, WhatsApp o correo) no son pági
 \draw[flecha] (c1) -- node[etq, right]{sí} (g);
 \draw[flecha] (g) -- (g2);
 \end{tikzpicture}
-\caption{Detalle del alquiler (6.1), solo en fase 2. El alquiler guardado aparece en el área del cliente (2 del Cliente registrado).}
+\caption{Detalle del alquiler (6.1). El alquiler guardado aparece en el área del cliente (2 del Cliente registrado).}
 \label{fig:a-alquiler}
 \end{figure}
 
 % ---------------------------------------------------------------
 \clearpage
-\section{Cliente registrado (fase 2)}
+\section{Cliente registrado}
 \label{sec:cliente}
 
-Solo existe si Hermagas abre la zona privada. El cliente registrado ve además todas las páginas del Visitante y usa la misma cesta, con sus datos ya rellenados.
+Todo el que pide un presupuesto tiene cuenta: la crea en el acceso de clientes (4.1 del Visitante). El cliente registrado ve además todas las páginas del Visitante y usa la misma cesta, con sus datos ya rellenados.
 
 \pagina{\O}{Panel de cliente: presupuestos y pedidos en curso}
 
@@ -1126,10 +1124,8 @@ Solo existe si Hermagas abre la zona privada. El cliente registrado ve además t
 \begin{tikzpicture}[df, y=1cm]
 \inicio{s}{(0,0)}{\O{} Panel de cliente}
 \node[dec] (dl) at (0,-1.3) {¿Ha iniciado\\sesión?};
-\node[es] (l1) at (3.6,-1.3) {Correo y contraseña};
-\node[dec] (l2) at (3.6,-2.9) {¿Son\\correctos?};
-\node[union] (u) at (0,-2.9) {};
-\node[op, text width=3.4cm] (a) at (0,-4) {Mostrar el saludo, los contadores y los últimos presupuestos};
+\node[salto, text width=2.4cm] (l1) at (3.8,-1.3) {Ir a Acceso de clientes (4.1 del Visitante)};
+\node[op, text width=3.4cm] (a) at (0,-3.0) {Mostrar el saludo, los contadores y los últimos presupuestos};
 \node[dec] (d) at (0,-5.8) {¿Qué hace el\\cliente?};
 \node[salto] (b1) at (-3.8,-8.6) {Ir a la conversación del presupuesto (1.1)};
 \node[dec] (m) at (0,-8.6) {¿Qué sección\\elige?};
@@ -1141,11 +1137,7 @@ Solo existe si Hermagas abre la zona privada. El cliente registrado ve además t
 \node[salto] (m4) at (3.9,-11.2) {Ir a la web pública (\O{} del Visitante)};
 \draw[flecha] (s) -- (dl);
 \draw[flecha] (dl) -- node[etq, above]{no} (l1);
-\draw[flecha] (l1) -- (l2);
-\draw[flecha] (l2.east) -- ++(0.5,0) |- node[etq, pos=0.25, right]{no: se avisa\\del error} (l1.east);
-\draw[flecha] (l2) -- node[etq, above]{sí} (u);
-\draw[flecha] (dl) -- node[etq, right]{sí} (u);
-\draw[flecha] (u) -- (a);
+\draw[flecha] (dl) -- node[etq, right]{sí} (a);
 \draw[flecha] (a) -- (d);
 \rama{d}{b1}{Pulsa un\\presupuesto}
 \rama{d}{m}{Usa el\\menú}
@@ -1156,7 +1148,7 @@ Solo existe si Hermagas abre la zona privada. El cliente registrado ve además t
 \rama[8mm]{m}{m3}{}
 \rama[8mm]{m}{m4}{}
 \end{tikzpicture}
-\caption{Panel de cliente (\O). Las páginas del Cliente registrado piden haber iniciado sesión. El menú está en todas ellas y solo se dibuja aquí.}
+\caption{Panel de cliente (\O). Las páginas del Cliente registrado piden haber iniciado sesión; si no, se va al acceso de clientes (4.1 del Visitante) y, al entrar, se vuelve aquí. El menú está en todas ellas y solo se dibuja aquí.}
 \label{fig:c-panel}
 \end{figure}
 
@@ -1187,7 +1179,7 @@ Solo existe si Hermagas abre la zona privada. El cliente registrado ve además t
 \centering
 \begin{tikzpicture}[df, y=1cm]
 \inicio{s}{(0,0)}{1.1 Conversación del presupuesto}
-\node[etq, left=2mm of s] {Se abre desde Mis\\presupuestos o el panel};
+\node[etq, left=2mm of s] {Desde Mis presupuestos,\\el panel o el correo};
 \node[op, text width=3.2cm] (a) at (0,-1.3) {Mostrar la solicitud, el presupuesto, su validez, su estado y el historial};
 \node[dec] (dh) at (0,-3.1) {¿Hay un presupuesto\\por responder o pagar?};
 \node[salto, text width=2.4cm] (w) at (4.6,-3.1) {Volver a Mis presupuestos (1)};
@@ -1238,7 +1230,7 @@ Solo existe si Hermagas abre la zona privada. El cliente registrado ve además t
 \draw[flecha] (n4) -- (n5);
 \draw[flecha] (r1) -- (r2);
 \end{tikzpicture}
-\caption{Conversación del presupuesto (1.1). Funciona como 4.1 del Visitante, sin tener que buscar el correo. Si la solicitud está esperando a Hermagas, o ya está pagada o cerrada, solo se ve su estado y el historial.}
+\caption{Conversación del presupuesto (1.1). También se abre desde el enlace del correo con el que Hermagas envía cada presupuesto; sin sesión iniciada, se pasa antes por 4.1 del Visitante. Solo se pueden aceptar los presupuestos que envía Hermagas. Aceptar y pagar son pasos distintos: si acepta pero no llega a pagar, el presupuesto queda aceptado y pendiente de pago, y puede pagarlo más tarde desde aquí. Si al aceptar el presupuesto ha caducado, se pide otro sin dar ningún motivo. Si la solicitud está esperando a Hermagas, o ya está pagada o cerrada, solo se ve su estado y el historial.}
 \label{fig:c-conversacion}
 \end{figure}
 

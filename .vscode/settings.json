@@ -46,6 +46,20 @@
   // ---- Ruido ----
   "latex-workshop.message.badbox.show": false,
   "latex-workshop.latex.autoClean.run": "never",
+  // chktex: se desactivan avisos de estilo inglés que no aplican aquí.
+  //  1 «Command terminated with space», 2 «~ antes de \cref»,
+  //  3 «paréntesis entre {}», 13 «\@ entre frases» (babel-spanish usa
+  //  frenchspacing), 24 «espacio antes de \label», 25 «poner entre {}»,
+  //  26 «espacio antes de ;» (copiado del guion), 44 «reglas verticales»
+  //  (las exige la plantilla del profesor).
+  "latex-workshop.linting.chktex.exec.args": [
+    "-wall", "-n22", "-n30", "-e16", "-q",
+    "-n1", "-n2", "-n3", "-n13", "-n24", "-n25", "-n21", "-n26", "-n44", "-n46"
+  ],
+
+  // Code Spell Checker solo trae diccionario inglés: marcaba todo el
+  // español como «Unknown word». Desactivado en .tex.
+  "cSpell.enabledFileTypes": { "latex": false },
 
   // ---- Idioma para LTeX, si lo instalas ----
   "ltex.language": "es",
@@ -56,5 +70,21 @@
     "editor.wordWrap": "on",
     "editor.formatOnSave": false,
     "editor.rulers": [100]
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.jj": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\Wireframe-TW.aux": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\Wireframe-TW.log": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\Wireframe-TW.gz": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\Wireframe-TW.out": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\DiagramasDeFlujo-TW.aux": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\DiagramasDeFlujo-TW.log": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\DiagramasDeFlujo-TW.gz": true,
+    "**/c:\\Users\\lbv\\Syncthing\\LATEX\\trabajos-latex\\Tecnologías web\\DiagramasDeFlujo-TW.out": true
   }
 }

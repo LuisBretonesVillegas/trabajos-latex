@@ -1,0 +1,158 @@
+% ============================================================
+%  informe-fisica.sty — Informes de Prácticas de Laboratorio de Física (UAL)
+%
+%  Replica la plantilla Word del profesor (Aula Virtual → Plantilla_Informe):
+%    - cabecera: logo UAL a la izquierda; «Prácticas de Laboratorio de
+%      Física / Grado en Ingeniería Informática» a la derecha
+%    - marco gris alrededor de la página y «pág. N» en el pie
+%    - portada: título en rojo, cursiva y subrayado; tablas con autores,
+%      fechas y código de seguimiento
+%    - secciones sin numerar, cada una en página nueva
+%  Ver CRITERIOS.md (orden y extensión de cada sección).
+%
+%  Uso en el documento:
+%    \usepackage{informe-fisica}
+%    \titulo{TÍTULO EN MAYÚSCULAS}
+%    \autores{Nombre 1 \\ Nombre 2}
+%    \fecharealizacion{dd/mm/aaaa}  \fechaentrega{dd/mm/aaaa}
+%    \codigo{GTAXPY}
+%    \begin{document} \portada ...
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{informe-fisica}[2026/11/11 Informe de practicas de Fisica UAL]
+
+% ---- Idioma y codificación ----
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[spanish,es-noquoting,es-nosectiondot,es-tabla]{babel}
+
+% ---- Fuente tipo Times (la de la plantilla Word) ----
+\RequirePackage{amsmath}
+\RequirePackage{newtxtext,newtxmath}
+\RequirePackage{microtype}
+
+% ---- Colores de la plantilla ----
+\RequirePackage{xcolor}
+\definecolor{fisrojo}{RGB}{192,0,0}      % título de la portada
+\definecolor{fistitulo}{RGB}{24,76,104}  % títulos de sección
+\definecolor{fispie}{RGB}{46,116,181}    % «pág. N»
+\definecolor{fismarco}{RGB}{128,128,128} % marco de la página
+
+% ---- Unidades (coma decimal, incertidumbre como (x ± dx) u) ----
+\RequirePackage{siunitx}
+\sisetup{
+  locale           = DE,
+  per-mode         = symbol,
+  uncertainty-mode = separate,
+  exponent-product = \cdot,
+  group-digits     = integer,
+}
+
+% ---- Tablas, figuras y gráficas ----
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{graphicx}
+\graphicspath{{figuras/}}
+\RequirePackage{float}
+\RequirePackage[font=small,labelfont=bf]{caption}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={}}
+\usetikzlibrary{calc}
+
+% ---- Página ----
+\RequirePackage[a4paper,top=3.4cm,bottom=3.6cm,left=3cm,right=2.6cm,
+                headheight=1.6cm,headsep=0.5cm,footskip=2.1cm]{geometry}
+\RequirePackage{parskip}
+\RequirePackage[normalem]{ulem}
+
+% ---- Listas compactas ----
+\RequirePackage{enumitem}
+\setlist{noitemsep,topsep=2pt}
+
+% ---- Secciones: sin número, color de la plantilla ----
+\RequirePackage{titlesec}
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\fontsize{20}{24}\selectfont\color{fistitulo}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+\titleformat{\subsection}{\large\bfseries\color{fistitulo}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+% ---- Cabecera, pie y marco ----
+\newcommand{\fis@logo}{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=1.25cm]{LOGO-COMPLETO.png}}%
+    {\textcolor{fismarco}{\small [logo UAL]}}}
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\fis@logo}
+\fancyhead[R]{\small
+  \begin{tabular}[b]{@{}r@{}}
+    Prácticas de Laboratorio de Física\\
+    Grado en Ingeniería Informática
+  \end{tabular}\vspace{0.25cm}}
+\fancyfoot[L]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[fismarco,line width=0.8pt]
+      ($(current page.north west)+(0.5cm,-0.5cm)$) rectangle
+      ($(current page.south east)+(-0.5cm,2.9cm)$);
+  \end{tikzpicture}%
+  \textcolor{fispie}{\sffamily\footnotesize pág.~\thepage}}
+\fancypagestyle{plain}{}  % que \section y \maketitle no quiten la cabecera
+
+% ---- Marcador de huecos que solo puede rellenar el autor ----
+\providecommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ---- Metadatos de la portada ----
+\newcommand{\fis@titulo}{\todo{FALTA: título}}
+\newcommand{\fis@autores}{\todo{FALTA: autores}}
+\newcommand{\fis@frealiz}{\todo{FALTA: fecha de realización}}
+\newcommand{\fis@fentrega}{\todo{FALTA: fecha de entrega}}
+\newcommand{\fis@codigo}{\todo{FALTA: código GTAXPY}}
+\newcommand{\titulo}[1]{\renewcommand{\fis@titulo}{#1}}
+\newcommand{\autores}[1]{\renewcommand{\fis@autores}{#1}}
+\newcommand{\fecharealizacion}[1]{\renewcommand{\fis@frealiz}{#1}}
+\newcommand{\fechaentrega}[1]{\renewcommand{\fis@fentrega}{#1}}
+\newcommand{\codigo}[1]{\renewcommand{\fis@codigo}{#1}}
+
+% ---- Portada ----
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\fis@fila}[2]{%
+  \begin{tabular}{|C{6.6cm}|C{6.6cm}|}
+    \hline
+    #1 & \begin{tabular}[t]{@{}c@{}}#2\end{tabular} \\
+    \hline
+  \end{tabular}}
+\newcommand{\portada}{%
+  \thispagestyle{fancy}%
+  \vspace*{7.2cm}
+  \begin{center}
+    {\fontsize{20}{30}\selectfont\itshape\color{fisrojo}%
+     \expandafter\uline\expandafter{\fis@titulo}\par}
+    \vspace{1.3cm}
+    {\large
+     \fis@fila{AUTORES}{\fis@autores}\par\vspace{0.6cm}
+     \begin{tabular}{|C{6.6cm}|C{6.6cm}|}
+       \hline
+       FECHA DE REALIZACIÓN & \fis@frealiz \\ \hline
+       FECHA DE ENTREGA     & \fis@fentrega \\ \hline
+     \end{tabular}\par\vspace{0.6cm}
+     \fis@fila{CÓDIGO DE SEGUIMIENTO}{\fis@codigo}\par}
+  \end{center}
+  \clearpage}
+
+% ---- Secciones del informe (cada una en página nueva, como la plantilla) ----
+\newcommand{\seccioninforme}[1]{\clearpage\section{#1}}
+
+% ---- Enlaces y referencias cruzadas ----
+\RequirePackage[colorlinks=true,linkcolor=fistitulo,citecolor=fistitulo,
+                urlcolor=fistitulo]{hyperref}
+\RequirePackage[spanish,capitalise]{cleveref}
+\crefname{table}{Tabla}{Tablas}   % cleveref en español dice «Cuadro»
+\Crefname{table}{Tabla}{Tablas}
+\crefname{equation}{Ecuación}{Ecuaciones}
+\Crefname{equation}{Ecuación}{Ecuaciones}
+
+\endinput

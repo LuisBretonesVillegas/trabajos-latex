@@ -1,0 +1,50 @@
+% ARCHIVO GENERADO por codigo/p7_calculos.py — NO EDITAR A MANO.
+% Cambia los datos en datos/*.csv y vuelve a ejecutar el script.
+\newif\ifPsieteDatos
+\PsieteDatostrue
+\newcommand{\NumMedidas}{10}
+\newcommand{\DatVzero}{\qty{47.1 \pm 0.1}{\volt}}
+\newcommand{\DatDeltaI}{\qty{0.1}{\milli\ampere}}
+\newcommand{\DatDeltaV}{\qty{0.01}{\volt}}
+\newcommand{\TablaMetodoUno}{\begin{tabular}{c S[table-format=2.2] S[table-format=2.3] S[table-format=2.3] S[table-format=4] S[table-format=4.2]}\toprule $i$ & {$I$ (\si{\milli\ampere})} & {$V$ (\si{\volt})} & {$V_0-V$ (\si{\volt})} & {$r_i$ (\si{\ohm})} & {$R_i$ (\si{\ohm})} \\ \midrule 1 & 37.3 & 0.112 & 46.988 & 1260 & 3.00 \\ 2 & 30.9 & 8.17 & 38.930 & 1260 & 264.40 \\ 3 & 26.2 & 13.31 & 33.790 & 1290 & 508.02 \\ 4 & 23.5 & 17.14 & 29.960 & 1275 & 729.36 \\ 5 & 19.7 & 21.76 & 25.340 & 1286 & 1104.57 \\ 6 & 15.86 & 26.6 & 20.500 & 1293 & 1677.18 \\ 7 & 13.43 & 29.7 & 17.400 & 1296 & 2211.47 \\ 8 & 11.75 & 31.82 & 15.280 & 1300 & 2708.09 \\ 9 & 10.2 & 33.82 & 13.280 & 1302 & 3315.69 \\ 10 & 7.98 & 36.65 & 10.450 & 1310 & 4592.73 \\ \bottomrule\end{tabular}}
+\newcommand{\TablaPotencia}{\begin{tabular}{S[table-format=2.2] S[table-format=2.3] S[table-format=4.2] S[table-format=1.4] S[table-format=3.2]}\toprule {$I$ (\si{\milli\ampere})} & {$V$ (\si{\volt})} & {$R_i$ (\si{\ohm})} & {$R_i/r_i$} & {$P_i$ (\si{\milli\watt})} \\ \midrule 37.3 & 0.112 & 3.00 & 0.0024 & 4.18 \\ 30.9 & 8.17 & 264.40 & 0.2099 & 252.45 \\ 26.2 & 13.31 & 508.02 & 0.3939 & 348.72 \\ 23.5 & 17.14 & 729.36 & 0.5721 & 402.79 \\ 19.7 & 21.76 & 1104.57 & 0.8587 & 428.67 \\ 15.86 & 26.6 & 1677.18 & 1.2976 & 421.88 \\ 13.43 & 29.7 & 2211.47 & 1.7069 & 398.87 \\ 11.75 & 31.82 & 2708.09 & 2.0825 & 373.89 \\ 10.2 & 33.82 & 3315.69 & 2.5467 & 344.96 \\ 7.98 & 36.65 & 4592.73 & 3.5072 & 292.47 \\ \bottomrule\end{tabular}}
+\newcommand{\RUnoMedia}{\qty{1287}{\ohm}}
+\newcommand{\RUnoVarianza}{\qty{294}{\ohm\squared}}
+\newcommand{\VzeroUno}{\qty{47.1 \pm 0.1}{\volt}}
+\newcommand{\RUno}{\qty{1300 \pm 300}{\ohm}}
+\newcommand{\IRVzeroUno}{\qty{0.21}{\percent}}
+\newcommand{\IRRUno}{\qty{23}{\percent}}
+\newcommand{\RegA}{\num{-1.247}}
+\newcommand{\RegDA}{\num{0.007}}
+\newcommand{\RegB}{\num{46.4}}
+\newcommand{\RegDB}{\num{0.2}}
+\newcommand{\RegRdos}{\num{0.9997}}
+\newcommand{\RegEcuacion}{\num{-1.247}\,I + \num{46.4}}
+\newcommand{\RegAraw}{-1.2465929429189981}
+\newcommand{\RegBraw}{46.44364230253172}
+\newcommand{\IMin}{7.98}
+\newcommand{\IMax}{37.3}
+\newcommand{\VzeroDos}{\qty{46.4 \pm 0.2}{\volt}}
+\newcommand{\RDos}{\qty{1247 \pm 7}{\ohm}}
+\newcommand{\IRVzeroDos}{\qty{0.43}{\percent}}
+\newcommand{\IRRDos}{\qty{0.56}{\percent}}
+\newcommand{\EAVzero}{\qty{0.66}{\volt}}
+\newcommand{\ERVzero}{\qty{1.4}{\percent}}
+\newcommand{\ClasVzero}{medida aceptable}
+\newcommand{\CompVzero}{los dos valores no son compatibles: su diferencia (\qty{0.66}{\volt}) supera la suma de sus incertidumbres (\qty{0.26}{\volt})}
+\newcommand{\EAR}{\qty{40}{\ohm}}
+\newcommand{\ERR}{\qty{3.2}{\percent}}
+\newcommand{\ClasR}{medida no aceptable}
+\newcommand{\CompR}{los dos valores son compatibles: su diferencia (\qty{40}{\ohm}) no supera la suma de sus incertidumbres (\qty{300}{\ohm})}
+\newcommand{\TextoRv}{Aquí, sin embargo, $V_0 - V_{ab} = \qty{-0.66}{\volt}$: la tensión medida en circuito abierto es \emph{mayor} que la f.e.m. del ajuste, y la diferencia supera su incertidumbre (\qty{0.26}{\volt}). Según la expresión anterior debería ser $V_{ab} \le V_0$, así que sustituir daría una $R_V$ negativa, sin sentido físico: con estos datos no se puede determinar $R_V$. La discrepancia no se debe al voltímetro, sino a algún efecto sistemático que el modelo lineal no recoge (por ejemplo, que la f.e.m.\ del generador varíe entre la medida en abierto y la serie en carga, o que la característica no sea exactamente lineal a corrientes bajas). Lo único que se puede afirmar es que $R_V \gg r$: su efecto sobre $V_{ab}$ queda por debajo de esa discrepancia.}
+\newcommand{\Isc}{\qty{37.3 \pm 0.3}{\milli\ampere}}
+\newcommand{\PMaxExp}{\qty{429 \pm 2}{\milli\watt}}
+\newcommand{\XMaxExp}{\num{0.8587}}
+\newcommand{\ERXMax}{\qty{14}{\percent}}
+\newcommand{\PMaxTeo}{\qty{433}{\milli\watt}}
+\newcommand{\ERPMax}{\qty{0.9}{\percent}}
+\newcommand{\CurvaVzero}{46.44364230253172}
+\newcommand{\CurvaR}{1246.5929429189982}
+\newcommand{\XMin}{0.0016685111092193752}
+\newcommand{\XMax}{4.910047846889951}
+\newcommand{\EscalaX}{log}

@@ -4,7 +4,7 @@
 \section{Visitante}
 \label{sec:wf-visitante}
 
-El visitante es quien entra en la web sin iniciar sesión: ve la web pública, llena la cesta y compra o pide presupuesto. Sus páginas son Inicio (\O), Venta y alquiler de maquinaria (1 y 1.1), Servicios para maquinaria (2 y 2.1 a 2.3), Quiénes somos y contacto (3), la cesta (4), el presupuesto recibido (4.1) y los textos legales (5).
+El visitante es quien entra en la web sin iniciar sesión: ve la web pública, llena la cesta y compra o pide presupuesto. Sus páginas son Inicio (\O), Venta y alquiler de maquinaria (1 y 1.1), Servicios para maquinaria (2 y 2.1 a 2.3), Quiénes somos y contacto (3), la cesta (4), el acceso de clientes (4.1) y los textos legales (5). Para pedir un presupuesto hace falta una cuenta, que se crea en 4.1.
 
 % ===============================================================
 \pagina{\O}{Inicio: máquinas destacadas, trabajos destacados y accesos a cada sección}
@@ -598,10 +598,11 @@ La cesta va por pasos: Cesta, Entrega, Datos y Pago. La barra de pasos de arriba
 \wfresumen{9.8}{3.15}{4.6}
 \wfboton{9.8}{5.95}{4.6}{Comprar}
 \wfbotonsec{9.8}{6.55}{4.6}{Solicitar presupuesto}
-\wfenlace{9.8}{7.25}{Atrás}
+\wfgris{9.8}{7.15}{4.6}{Para pedir presupuesto necesita una cuenta: si no ha iniciado sesión, se le pedirá.}
+\wfenlace{9.8}{7.85}{Atrás}
 \wfpie{10.7}
 \end{escritorio}
-\caption{Cesta, paso 3, en escritorio, cuando todos los artículos tienen precio: salen los botones «Comprar» y «Solicitar presupuesto». Los datos se rellenan una sola vez y valen para los dos botones \p{14}. «Comprar» pide además NIF, facturación y las condiciones de compra, y lleva a la pasarela del banco (paso 4). Los campos que falten se marcan al pulsar el botón.}
+\caption{Cesta, paso 3, en escritorio, cuando todos los artículos tienen precio: salen los botones «Comprar» y «Solicitar presupuesto». Los datos se rellenan una sola vez y valen para los dos botones \p{14}. «Comprar» pide además NIF, facturación y las condiciones de compra, y lleva a la pasarela del banco (paso 4). Los campos que falten se marcan al pulsar el botón. «Solicitar presupuesto» pide haber iniciado sesión: si no, lleva al acceso de clientes (4.1) y vuelve aquí.}
 \label{fig:wf-cesta3-escritorio}
 \end{figure}
 
@@ -632,11 +633,12 @@ La cesta va por pasos: Cesta, Entrega, Datos y Pago. La barra de pasos de arriba
 \wftexto[font=\scriptsize\bfseries]{0.25}{5.2}{4.5}{Total: 000 €}
 \wfboton{0.25}{5.65}{4.5}{Comprar}
 \wfbotonsec{0.25}{6.25}{4.5}{Solicitar presupuesto}
-\wfenlace{0.25}{6.95}{Atrás}
+\wfgris{0.25}{6.85}{4.5}{Para pedir presupuesto necesita una cuenta.}
+\wfenlace{0.25}{7.45}{Atrás}
 \end{pantalla}
 \begin{pantalla}{10.9}{3. Con artículos a consultar}
 \wftexto[font=\scriptsize\bfseries]{0.25}{0.6}{4.5}{Total: 000 € + 1 a consultar}
-\wfaviso{0.25}{1.05}{4.5}{La grúa autopropulsada tiene precio a consultar. Le enviaremos un presupuesto por correo.}
+\wfaviso{0.25}{1.05}{4.5}{La grúa autopropulsada tiene precio a consultar. Para pedir el presupuesto necesita una cuenta.}
 \wfcasilla{0.25}{2.6}{4.1}{He leído y acepto la \underline{política de privacidad}*}
 \wfgris[font=\tiny]{0.25}{3.3}{4.5}{Información básica de protección de datos: responsable, Hermagas SL; finalidad, gestionar su solicitud.}
 \wfboton{0.25}{4.1}{4.5}{Solicitar presupuesto}
@@ -683,9 +685,9 @@ La cesta va por pasos: Cesta, Entrega, Datos y Pago. La barra de pasos de arriba
 \wfcabeceramovil{0}
 \node[circle, fill=wfoscuro, text=white, minimum size=0.8cm, font=\large] at (2.5,2.3) {$\checkmark$};
 \wfcentro[font=\normalsize\bfseries]{2.5}{3.0}{4.5}{Solicitud enviada}
-\wfcentro{2.5}{3.55}{4.4}{Le hemos enviado un correo con el número de su solicitud. El presupuesto le llegará también por correo.}
+\wfcentro{2.5}{3.55}{4.4}{Le hemos enviado un correo con el número de su solicitud. Verá el presupuesto en Mis presupuestos y le avisaremos por correo.}
 \wfcentro[font=\scriptsize\bfseries]{2.5}{4.95}{4.5}{Número de solicitud: 0000}
-\wfboton{0.25}{5.9}{4.5}{Volver a Inicio}
+\wfboton{0.25}{5.9}{4.5}{Ir a Mis presupuestos}
 \end{pantalla}
 \end{moviles}
 \caption{Confirmaciones en móvil: compra pagada y solicitud de presupuesto enviada. En la solicitud la barra de pasos ya no aparece, porque el proceso no llega al pago.}
@@ -693,92 +695,70 @@ La cesta va por pasos: Cesta, Entrega, Datos y Pago. La barra de pasos de arriba
 \end{figure}
 
 % ===============================================================
-\pagina{4.1}{Presupuesto recibido: aceptarlo, pedir otro o rechazarlo}
+\pagina{4.1}{Acceso de clientes: iniciar sesión o crear cuenta}
 
 \begin{figure}[H]
 \centering
-\begin{escritorio}{13.1}{/presupuesto/0000}
-\wfcabecera{0}
-\wfgris{0.6}{2.05}{8}{Se abre desde el enlace del correo}
-\wftitulo{0.6}{2.4}{8.6}{Presupuesto de la solicitud nº 0000}
-\wfetiqueta{0.6}{3.05}{PENDIENTE DE SU RESPUESTA}
-\wfgris{4.5}{3.08}{4.6}{Válido hasta el 00/00/2026}
-\wftabla{0.6}{3.55}{P{4.6cm}P{2.2cm}r}{%
-  \toprule \textbf{Artículo} & \textbf{Detalle} & \textbf{Importe} \\ \midrule
-  Plataforma de tijera 12 m & Alquiler, 0 días & 000 € \\
-  Elevación con operador & Con operador, 0 días & 000 € \\
-  Grúa autopropulsada & Compra & 00.000 € \\
-  Transporte & Incluido & 0 € \\ \midrule
-  \textbf{Total} & & \textbf{00.000 €} \\ \bottomrule}
-\wfcaja{0.6}{6.55}{8.6}{1.15}
-\wftexto[font=\scriptsize\bfseries]{0.8}{6.7}{8}{Mensaje de Hermagas}
-\wflineas{0.8}{7.05}{8.2}{2}
-\wftexto[font=\small\bfseries]{0.6}{8.0}{8}{Historial}
-\draw[black!35] (0.72,8.6) -- (0.72,10.4);
-\foreach \y/\t in {8.5/{Usted pidió presupuesto · 00/00/2026},
-                   9.1/{Hermagas le envió un presupuesto de 00.000 € · 00/00/2026},
-                   9.7/{Usted pidió otro: «...». Importe que propone: 00.000 € · 00/00/2026},
-                   10.3/{Hermagas le envió este presupuesto · 00/00/2026}}{%
-  \fill[wfoscuro] (0.72,{\y+0.1}) circle (0.07);
-  \wftexto{1.0}{\y}{8.2}{\t}}
-\wfboton{9.8}{3.55}{4.6}{Aceptar y pagar}
-\wfgris{9.8}{4.15}{4.6}{Se abre la pasarela del banco. Si no paga ahora, el presupuesto queda aceptado y puede pagarlo después desde este mismo enlace.}
-\wfbotonsec{9.8}{5.25}{4.6}{Pedir otro presupuesto}
-\wfenlace{9.8}{5.9}{Rechazar el presupuesto}
-\wfcaja{9.8}{6.45}{4.6}{3.55}
-\wftexto[font=\scriptsize\bfseries]{10.0}{6.6}{4.2}{Pedir otro presupuesto}
-\wfarea{10.0}{7.0}{4.2}{0.9}{Qué quiere cambiar*}
-\wfcampo[00.000 €]{10.0}{8.3}{4.2}{Importe que propone (opcional)}
-\wfboton{10.0}{9.3}{4.2}{Enviar petición}
-\wfpie{11.4}
+\begin{escritorio}{12.4}{/acceso}
+\wfcabecera{3}
+\wfgris{0.6}{2.05}{10}{Desde «Acceder» o desde la cesta, al pedir presupuesto}
+\wftitulo{0.6}{2.4}{13}{Acceso de clientes}
+\wfaviso{0.6}{3.05}{13.8}{Para pedir un presupuesto necesita una cuenta. Así podrá seguirlo, aceptarlo y pagarlo desde Mis presupuestos.}
+\wfcaja{0.6}{4.2}{5.6}{4.0}
+\wftexto[font=\small\bfseries]{0.9}{4.4}{5}{Ya tengo cuenta}
+\wfcampo{0.9}{4.85}{5.0}{Correo electrónico*}
+\wfcampo{0.9}{5.75}{5.0}{Contraseña*}
+\wfboton{0.9}{6.8}{5.0}{Entrar}
+\wfenlace{0.9}{7.5}{¿Ha olvidado la contraseña?}
+\wfcaja{6.6}{4.2}{7.8}{6.0}
+\wftexto[font=\small\bfseries]{6.9}{4.4}{7}{Crear una cuenta}
+\wfcampo{6.9}{4.85}{3.55}{Razón social o nombre*}
+\wfcampo{10.6}{4.85}{3.55}{CIF o NIF*}
+\wfcampo{6.9}{5.75}{3.55}{Persona de contacto*}
+\wfcampo{10.6}{5.75}{3.55}{Teléfono*}
+\wfcampo{6.9}{6.65}{7.25}{Correo electrónico*}
+\wfcampo{6.9}{7.55}{3.55}{Contraseña*}
+\wfcampo{10.6}{7.55}{3.55}{Repetir la contraseña*}
+\wfcasilla{6.9}{8.55}{7}{He leído y acepto la \underline{política de privacidad}*}
+\wfboton{6.9}{9.25}{7.25}{Crear cuenta}
+\wfpie{10.7}
 \end{escritorio}
-\caption{Presupuesto recibido (4.1) en escritorio, con el bloque «Pedir otro presupuesto» desplegado. Solo se puede aceptar un presupuesto que envía Hermagas. Si el presupuesto está aceptado y sin pagar, la etiqueta pasa a «Aceptado, pendiente de pago» y el único botón es «Pagar». Al enviar una petición o rechazar el presupuesto, la página muestra un mensaje de confirmación.}
-\label{fig:wf-presupuesto-escritorio}
+\caption{Acceso de clientes (4.1) en escritorio, al llegar desde la cesta: el aviso solo sale en ese caso. Al entrar o crear la cuenta se vuelve al paso 3 de la cesta con los datos de la cuenta; desde «Acceder», en la cabecera, se va al panel de cliente. Si faltan datos o el correo ya tiene cuenta, se marca en el formulario. «¿Ha olvidado la contraseña?» envía por correo un enlace para crear una nueva.}
+\label{fig:wf-acceso-cliente-escritorio}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\makebox[\textwidth][c]{%
 \begin{moviles}
-\begin{pantalla}{0}{1. Al entrar}
-\wfcabeceramovil{0}
-\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Presupuesto de la solicitud nº 0000}
-\wfetiqueta{0.25}{2.4}{PENDIENTE DE SU RESPUESTA}
-\wfgris{0.25}{2.8}{4.5}{Válido hasta el 00/00/2026}
-\wftabla{0.25}{3.15}{P{2.6cm}r}{%
-  \toprule Plataforma de tijera 12 m & 000 € \\ Elevación con operador & 000 € \\
-  Grúa autopropulsada & 00.000 € \\ Transporte & Incluido \\ \midrule
-  \textbf{Total} & \textbf{00.000 €} \\ \bottomrule}
-\wfboton{0.25}{5.6}{4.5}{Aceptar y pagar}
-\wfbotonsec{0.25}{6.2}{4.5}{Pedir otro presupuesto}
-\wfenlace{0.25}{6.9}{Rechazar el presupuesto}
-\wftexto[font=\scriptsize\bfseries]{0.25}{7.5}{4.5}{Mensaje de Hermagas}
-\wflineas{0.25}{7.85}{4.5}{3}
+\begin{pantalla}{0}{1. Iniciar sesión}
+\wfcabeceramovil{3}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Acceso de clientes}
+\wfaviso{0.25}{2.0}{4.5}{Para pedir un presupuesto necesita una cuenta.}
+\wftexto[font=\scriptsize\bfseries]{0.25}{3.15}{4.5}{Ya tengo cuenta}
+\wfcampo{0.25}{3.5}{4.5}{Correo electrónico*}
+\wfcampo{0.25}{4.35}{4.5}{Contraseña*}
+\wfboton{0.25}{5.35}{4.5}{Entrar}
+\wfenlace{0.25}{6.05}{¿Ha olvidado la contraseña?}
+\wfraya{0.25}{6.65}{4.5}
+\wftexto[font=\scriptsize\bfseries]{0.25}{6.85}{4.5}{¿No tiene cuenta?}
+\wfbotonsec{0.25}{7.25}{4.5}{Crear una cuenta}
 \end{pantalla}
-\begin{pantalla}{5.45}{2. Pedir otro}
-\wftexto[font=\small\bfseries]{0.25}{0.6}{4.5}{Pedir otro presupuesto}
-\wfarea{0.25}{1.05}{4.5}{1.0}{Qué quiere cambiar*}
-\wfcampo[00.000 €]{0.25}{2.45}{4.5}{Importe que propone (opcional)}
-\wfboton{0.25}{3.45}{4.5}{Enviar petición}
-\wftexto[font=\small\bfseries]{0.25}{4.35}{4.5}{Historial}
-\draw[black!35] (0.37,4.95) -- (0.37,6.9);
-\foreach \y/\t in {4.85/Usted pidió presupuesto,5.5/Hermagas envió 00.000 €,6.15/Usted pidió otro,6.8/Hermagas envió este}{%
-  \fill[wfoscuro] (0.37,{\y+0.1}) circle (0.07);
-  \wftexto{0.65}{\y}{4}{\t}
-  \wfgris{0.65}{\y+0.27}{4}{00/00/2026}}
+\begin{pantalla}{5.45}{2. Crear una cuenta}
+\wfcabeceramovil{3}
+\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Crear una cuenta}
+\wfcampo{0.25}{2.0}{4.5}{Razón social o nombre*}
+\wfcampo{0.25}{2.85}{4.5}{CIF o NIF*}
+\wfcampo{0.25}{3.7}{4.5}{Persona de contacto*}
+\wfcampo{0.25}{4.55}{4.5}{Teléfono*}
+\wfcampo{0.25}{5.4}{4.5}{Correo electrónico*}
+\wfcampo{0.25}{6.25}{4.5}{Contraseña*}
+\wfcampo{0.25}{7.1}{4.5}{Repetir la contraseña*}
+\wfcasilla{0.25}{8.05}{4.1}{He leído y acepto la \underline{política de privacidad}*}
+\wfboton{0.25}{8.85}{4.5}{Crear cuenta}
 \end{pantalla}
-\begin{pantalla}{10.9}{3. Presupuesto caducado}
-\wfcabeceramovil{0}
-\wftitulo[font=\normalsize\bfseries]{0.25}{1.45}{4.5}{Presupuesto de la solicitud nº 0000}
-\wfetiqueta{0.25}{2.4}{CADUCADO}
-\wfaviso{0.25}{2.85}{4.5}{Este presupuesto caducó el 00/00/2026. Pida uno nuevo: no hace falta que explique nada.}
-\wfboton{0.25}{4.3}{4.5}{Pedir uno nuevo}
-\wftexto[font=\small\bfseries]{0.25}{5.2}{4.5}{Historial}
-\wflineas{0.25}{5.6}{4.5}{4}
-\end{pantalla}
-\end{moviles}}
-\caption{Presupuesto recibido (4.1) en móvil. La pantalla 3 sale si el visitante pulsa «Aceptar y pagar» con el presupuesto ya caducado: puede pedir uno nuevo sin escribir el motivo.}
-\label{fig:wf-presupuesto-movil}
+\end{moviles}
+\caption{Acceso de clientes (4.1) en móvil. «Acceder» está en el menú. Las dos pantallas son la misma página: «Crear una cuenta» baja hasta el formulario.}
+\label{fig:wf-acceso-cliente-movil}
 \end{figure}
 
 % ===============================================================

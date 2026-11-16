@@ -1,0 +1,8 @@
+# P7 — Medidas sueltas y sensibilidades de los polímetros.
+#   V0_V  : lectura del voltímetro en circuito abierto (Método 1), en V
+#   dV0_V : su error (sensibilidad del voltímetro en esa escala), en V
+#   dI_mA : sensibilidad del amperímetro en la escala usada, en mA
+#   dV_V  : sensibilidad del voltímetro en la escala usada, en V
+# Ejemplo:  4.52,0.01,0.1,0.01
+V0_V,dV0_V,dI_mA,dV_V
+47.1,0.1,0.1,0.01

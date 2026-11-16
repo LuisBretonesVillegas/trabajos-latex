@@ -1,0 +1,128 @@
+# Criterios del profesor — Prácticas de Laboratorio de Física
+
+Fuentes: «Teoría de la medida. Guía para la realización de prácticas»
+(J. A. Romero Ramos), `Plantilla_Informe` (Word del Aula Virtual) y el guion
+de cada práctica. Valen para **todas** las prácticas de física; al final hay
+un apartado específico por práctica.
+
+## Estructura del informe (orden obligatorio)
+
+- [ ] **Portada** con: título de la práctica, autores, fecha de realización,
+      fecha de entrega y código de seguimiento `GTAXPY`
+      (X = n.º de grupo de trabajo, Y = n.º de pareja).
+- [ ] **1. Resumen extendido**: objetivos, fundamentos teóricos y ecuaciones,
+      materiales e instrumentos **con sus características y sensibilidades**,
+      metodología experimental, procedimientos de medida y expresiones
+      matemáticas para el tratamiento de datos. **Máximo 1 cara.**
+- [ ] **2. Tratamiento de datos y resultados**: cálculos, estimación de
+      incertidumbres, gráficas y ajustes **pedidos en el guion**. **Máximo 2 caras.**
+  - [ ] La gráfica va en esta sección junto con sus datos.
+  - [ ] Tabla de la regresión `y = a·x + b` con: pendiente (a), error de la
+        pendiente (Δa), ordenada (b), error de la ordenada (Δb) y R².
+  - [ ] Donde se requiera: comparación analítica de la ecuación teórica
+        `F = F(x, y, z)` con la experimental `y = a x + b`.
+  - [ ] Derivadas parciales desarrolladas (expresión analítica) allí donde
+        haya propagación de errores, y luego evaluadas.
+  - [ ] Valor final expresado como `x ± Δx` con unidades.
+- [ ] **3. Análisis y conclusiones**: respuesta razonada a las cuestiones del
+      guion, interpretación, comparación con valores teóricos o de referencia
+      (**error absoluto y relativo**), fuentes de incertidumbre. **Máximo 2 caras.**
+- [ ] **4. Hoja de toma de datos**: la hoja original, tomada a mano,
+      **firmada/sellada por el profesor**.
+- [ ] Extensión total: unas 3 hojas + la hoja de datos (como mucho 1 hoja extra).
+- [ ] Bien redactado y estructurado según la plantilla del Aula Virtual
+      (se replica su aspecto: cabecera con logo, portada con tablas, pie «pág. N»).
+- [ ] Entrega **impresa**, en la sesión de grupo de trabajo, **1 semana** después
+      de la toma de datos.
+- [ ] Solo figuran como autores quienes asistieron a la sesión de laboratorio.
+
+## Expresión de resultados
+
+- [ ] Toda medida como `X ± ΔX unidades`.
+- [ ] El error con **una sola cifra significativa**, bien redondeado
+      (≥ 5 redondea hacia arriba).
+- [ ] La magnitud redondeada **en la misma posición decimal** que el error.
+- [ ] Siempre con unidades.
+
+## Incertidumbres
+
+- [ ] Medida directa única: Δ = sensibilidad del instrumento.
+- [ ] N medidas: valor medio y error estándar `ΔX = S/√N`
+      (salvo que el guion pida otra cosa; ver decisiones abajo).
+- [ ] Medida indirecta: `ΔF = Σ |∂F/∂xi| · Δxi`.
+- [ ] Incertidumbre relativa `ΔX/X` (en %) de los resultados finales (guía,
+      «Tipos de incertidumbre» y paso 7 del ejemplo de medida indirecta).
+- [ ] Error absoluto `EA = |x_exp − x_real|` y relativo `ER = EA/x_real · 100 %`.
+- [ ] Fuentes de incertidumbre clasificadas como **sistemáticas** o
+      **accidentales** (guía, «Tipos de error»).
+- [ ] Clasificación: |ER| < 1 % muy exacta; 1 % ≤ |ER| < 3 % aceptable;
+      |ER| ≥ 3 % no aceptable.
+
+## Gráficas
+
+- [ ] Título claro y representativo.
+- [ ] Variable independiente en X, dependiente en Y.
+- [ ] Cada eje con magnitud y unidades.
+- [ ] Escalas uniformes y adecuadas al rango de datos.
+- [ ] Puntos experimentales con símbolos visibles, **sin unir**.
+- [ ] Barras de error horizontales y verticales cuando corresponda.
+- [ ] Recta/curva de ajuste (regresión), con su ecuación y R²; nunca unir los
+      puntos con una poligonal.
+
+---
+
+## P7 — Parámetros de un generador real de voltaje
+
+Documento: `P7-generador.tex`. Datos en `datos/`, cálculos con
+`codigo/p7_calculos.py`.
+
+- [ ] Medir V0 en circuito abierto, con su error (Método 1).
+- [ ] 10 parejas (I en mA, V en V) recorriendo el mayor rango posible, con ΔI y ΔV.
+- [ ] Método 1: tabla ampliada `i | I | V | V0 − V | ri | Ri`, con unidades;
+      `ri = (V0 − V)/I`, `Ri = V/I`.
+- [ ] Método 1: r = media de los ri; error de r = **varianza** de los datos.
+- [ ] Método 1: resultado `V0 = … ; r = …` con errores y unidades.
+- [ ] Método 2: gráfica V frente a I (curva característica).
+- [ ] Método 2: ajuste por mínimos cuadrados con pendiente, ordenada y sus errores.
+- [ ] Método 2: resultado `V0 = … ; r = …` con errores y unidades.
+- [ ] Potencia: tabla `I | V | Ri | Ri/ri | Pi`, con `P = I²R`.
+- [ ] Potencia: gráfica P frente a R/r y comprobación del máximo en R/r = 1.
+- [ ] Cuestión 1: comparar V0 y r de los dos métodos y comentar.
+- [ ] Cuestión 2: demostrar `Vab = V0/(1 + r/Rv)` y calcular Rv del voltímetro.
+- [ ] Cuestión 3: corriente de cortocircuito (corte con el eje I), valor y significado.
+- [ ] Cuestión 4: justificar que se verifica el teorema de máxima transferencia
+      de potencia.
+
+### Decisiones tomadas (consultadas con Luis, 11/11/2026)
+
+- **Error de r (Método 1)**: se usa la **varianza muestral literal**
+  `S² = Σ(ri − r̄)²/(N − 1)`, como pide el guion, aunque la guía general dice
+  `S/√N` (y la varianza sale en Ω²). En el informe se indica en una nota.
+- **Aspecto**: se replica la plantilla Word del profesor (prevalece sobre la
+  plantilla LaTeX propia y sobre la convención de tablas sin líneas verticales
+  en la portada y en la tabla de regresión).
+- **Gráficas y regresión (cambiado el 11/11/2026 a petición de Luis)**: en
+  **Microsoft Excel siguiendo el Tutorial_Excel** del Aula Virtual. Las
+  automatiza `codigo/p7_excel.ps1` (lo llama `p7_calculos.py`): dispersión
+  solo con marcadores, línea de tendencia lineal con ecuación y R², título y
+  ejes con unidades, barras de error y `ESTIMACION.LINEAL` para Δa y Δb. El
+  script comprueba que ESTIMACION.LINEAL coincide con su propio cálculo. Las
+  gráficas se exportan a PNG al triple de tamaño (no pasan por la impresora).
+- **Eje R/r de la gráfica de potencia lineal**, no logarítmico: la guía pide
+  «escalas uniformes».
+
+## Tutorial_Excel (gráficas y regresión)
+
+- [ ] Datos en dos columnas contiguas (x, y) con cabecera con magnitud y unidades.
+- [ ] Gráfico de **Dispersión (X, Y) solo con marcadores**, sin líneas que unan los puntos.
+- [ ] x en el eje horizontal, y en el vertical.
+- [ ] Título, título de cada eje.
+- [ ] **Línea de tendencia Lineal** con «Presentar ecuación» y «Presentar R cuadrado».
+- [ ] Ajuste sin imponer b = 0.
+- [ ] Δa y Δb con `ESTIMACION.LINEAL(valores_y; valores_x; VERDADERO; VERDADERO)`.
+- [ ] Magnitud física por comparación ecuación teórica ↔ experimental, con
+      ΔF = |∂F/∂a|·Δa y resultado bien redondeado con unidades.
+- [ ] Analizar el significado físico de a y b y la compatibilidad con el modelo.
+- **Hoja de toma de datos**: va al final (apartado 4 de la guía). La plantilla
+  dice «en esta posición (página 3)», pero esa página es la 7 de la propia
+  plantilla, así que se toma como errata.

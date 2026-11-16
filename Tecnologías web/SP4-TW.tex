@@ -307,7 +307,7 @@
 % ---------------------------------------------------------------
 \section{Preguntas al cliente y respuestas}
 
-Las respuestas del cliente al listado final de 30 preguntas, resumidas, cambian tres cosas: no habrá zona privada de clientes por ahora (18), habrá un único formulario de presupuesto (14) y el precio nunca se publica (9, 22), aunque esto último no se aplica porque la asignatura exige mostrarlo, salvo en las máquinas que necesiten un precio a medida. Estos y otros cambios respecto a las respuestas se justifican en el \cref{sec:cambios}. La columna «Alimenta» indica qué entregable sale de cada respuesta: Árbol (Á), Funcionalidades (F) o Contenidos (C).
+Las respuestas del cliente al listado final de 30 preguntas, resumidas, cambian tres cosas: no quería zona privada de clientes (18), habrá un único formulario de presupuesto (14) y el precio nunca se publica (9, 22). La primera y la última se aplican de otra forma: para pedir un presupuesto hace falta una cuenta, con su área de cliente, y la asignatura exige mostrar el precio, salvo en las máquinas que necesiten un precio a medida. Estos y otros cambios respecto a las respuestas se justifican en el \cref{sec:cambios}. La columna «Alimenta» indica qué entregable sale de cada respuesta: Árbol (Á), Funcionalidades (F) o Contenidos (C).
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -378,7 +378,7 @@ Las respuestas del cliente al listado final de 30 preguntas, resumidas, cambian 
 % ---------------------------------------------------------------
 \section{Árboles de contenidos}
 
-Los tres árboles tienen como máximo dos niveles por debajo de la página de inicio de cada rol. La numeración es la misma que en las secciones 3 y 4; lo dibujado con líneas discontinuas es fase 2.
+Los tres árboles tienen como máximo dos niveles por debajo de la página de inicio de cada rol. La numeración es la misma que en las secciones 3 y 4.
 
 \subsection{Visitante}
 
@@ -404,7 +404,7 @@ where={level()>=2}{text width=2.3cm}{},
   [4 Cesta: comprar o pedir presupuesto
     [Comprar: pago con tarjeta, apartado]
     [Solicitar presupuesto, apartado]
-    [4.1 Presupuesto recibido: aceptar o pedir otro]]
+    [4.1 Acceso de clientes: iniciar sesión o crear cuenta]]
   [{5 Aviso legal, privacidad y cookies}
     [Aviso legal, apartado]
     [Política de privacidad, apartado]
@@ -412,10 +412,10 @@ where={level()>=2}{text width=2.3cm}{},
     [Condiciones de compra, apartado]]
 ]
 \end{forest}
-\caption{Árbol del Visitante: 5 secciones y 5 subpáginas numeradas. Sin número y en cursiva, los apartados de la misma página, que se ven sin hacer clic. Teléfono, WhatsApp y la cesta aparecen en todas las páginas; a 4.1 se llega desde el enlace del correo.}
+\caption{Árbol del Visitante: 5 secciones y 5 subpáginas numeradas. Sin número y en cursiva, los apartados de la misma página, que se ven sin hacer clic. Teléfono, WhatsApp, la cesta y el enlace «Acceder» aparecen en todas las páginas; a 4.1 se llega desde «Acceder» o desde la cesta, al pedir un presupuesto.}
 \end{figure}
 
-El menú ordena el contenido por la jerarquía de la pregunta 3: primero la venta y el alquiler de maquinaria, que es el negocio base, y después los servicios para maquinaria \p{2, P3, P11}. Compraventa y alquiler comparten sección, con un filtro, porque son el mismo listado de máquinas. Para ahorrar clics se juntan páginas: el transporte es un servicio más, Quiénes somos y Contacto comparten página, los trabajos realizados se muestran como destacados en Inicio \p{13} y el presupuesto se pide desde la cesta, junto al botón de compra \p{14, P27}. Los textos legales van en una sola página, con un apartado cada uno \p{26}. Los cambios que se apartan de las respuestas del cliente se justifican en el \cref{sec:cambios}.
+El menú ordena el contenido por la jerarquía de la pregunta 3: primero la venta y el alquiler de maquinaria, que es el negocio base, y después los servicios para maquinaria \p{2, P3, P11}. Compraventa y alquiler comparten sección, con un filtro, porque son el mismo listado de máquinas. Para ahorrar clics se juntan páginas: el transporte es un servicio más, Quiénes somos y Contacto comparten página, los trabajos realizados se muestran como destacados en Inicio \p{13} y el presupuesto se pide desde la cesta, junto al botón de compra \p{14, P27}. Para pedirlo hace falta una cuenta: 4.1 sirve para iniciar sesión o crearla, y el presupuesto se sigue después en el área del Cliente registrado. Los textos legales van en una sola página, con un apartado cada uno \p{26}. Los cambios que se apartan de las respuestas del cliente se justifican en el \cref{sec:cambios}.
 
 \subsection{Administrador}
 
@@ -436,18 +436,18 @@ arbol
   [4 Seguimiento de pedidos
     [Filtro por estado, apartado]
     [4.1 Detalle y estado del pedido]]
-  [5 Clientes registrados, fase2
+  [5 Clientes registrados
     [5.1 Alta y edición de cliente]]
-  [6 Alquileres de clientes, fase2
+  [6 Alquileres de clientes
     [6.1 Detalle del alquiler]]
 ]
 \end{forest}
-\caption{Árbol del Administrador. Sin número y en cursiva, los apartados de la misma página; en línea discontinua, lo que solo existe en fase 2.}
+\caption{Árbol del Administrador. Sin número y en cursiva, los apartados de la misma página.}
 \end{figure}
 
-En la versión 1 el panel cubre lo que la persona de administración actualiza una o dos veces al mes \p{10} (máquinas, servicios con su tarifa y trabajos destacados), las solicitudes de presupuesto, que se responden como tickets, y los pedidos online. El alta y la edición de cada elemento usan el mismo formulario, así que son una sola página. Clientes y Alquileres solo existen para alimentar la zona privada de fase 2.
+En la versión 1 el panel cubre lo que la persona de administración actualiza una o dos veces al mes \p{10} (máquinas, servicios con su tarifa y trabajos destacados), las solicitudes de presupuesto, que se responden como tickets, y los pedidos online. El alta y la edición de cada elemento usan el mismo formulario, así que son una sola página. Clientes y Alquileres alimentan el área del Cliente registrado: el administrador revisa o desactiva las cuentas y registra los alquileres para que cada cliente los vea.
 
-\subsection{Cliente registrado (fase 2)}
+\subsection{Cliente registrado}
 
 \begin{figure}[H]
 \centering
@@ -456,7 +456,7 @@ arbol,
 % Solo 3 columnas: hay sitio para nodos más anchos
 where level=1{text width=3.0cm}{},
 where={level()>=2}{text width=2.8cm}{},
-[{\O{} Panel de cliente: presupuestos\\y pedidos en curso}, fase2
+[{\O{} Panel de cliente: presupuestos\\y pedidos en curso}
   [1 Mis presupuestos
     [Estado de cada solicitud, apartado]
     [1.1 Conversación del presupuesto: aceptar o pedir otro]]
@@ -468,10 +468,10 @@ where={level()>=2}{text width=2.8cm}{},
     [Cambio de contraseña, apartado]]
 ]
 \end{forest}
-\caption{Árbol del Cliente registrado, solo si Hermagas abre la zona privada (pregunta 18). Sin número y en cursiva, los apartados de la misma página.}
+\caption{Árbol del Cliente registrado: todo el que pide un presupuesto tiene cuenta y entra a este panel. Sin número y en cursiva, los apartados de la misma página.}
 \end{figure}
 
-El cliente no quiere zona privada por ahora \p{18}. Este árbol queda diseñado como ampliación para cuando tenga más clientes. No lleva página de presupuesto propia: el cliente registrado usa la misma cesta que el Visitante, con sus datos ya rellenados. Los datos de la cuenta y el cambio de contraseña comparten página.
+El cliente no pedía zona privada \p{18}, pero hace falta desde la versión 1: para pedir un presupuesto hay que tener cuenta, y el presupuesto, la conversación con Hermagas y los pedidos se siguen en este panel (\cref{sec:cambios}). La cuenta se crea en 4.1 del Visitante. No lleva página para pedir presupuesto: el cliente registrado usa la misma cesta que el Visitante, con sus datos ya rellenados. Los datos de la cuenta y el cambio de contraseña comparten página.
 
 % ---------------------------------------------------------------
 \section{Listas de funcionalidades}
@@ -486,6 +486,7 @@ Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con 
     \item Llamar con un toque al teléfono de la cabecera \p{15, P30}
     \item Abrir WhatsApp desde el botón fijo, con un mensaje inicial ya escrito \p{15}
     \item Abrir la cesta desde el icono de la cabecera, que muestra cuántos artículos lleva \p{14}
+    \item Entrar en su cuenta o crear una desde «Acceder», en la cabecera
     \item Navegar con un menú adaptado al móvil \p{30}
   \end{itemize}
   \item \textbf{\O{} Inicio: máquinas y trabajos destacados}
@@ -533,14 +534,14 @@ Cada página del árbol lleva debajo lo que el usuario puede hacer en ella, con 
     \item Añadir el transporte, que es opcional. Si el cliente lo quita, el importe no baja
     \item Rellenar una sola vez los datos de contacto, que valen para los dos botones \p{14}
     \item \textbf{Comprar}: pagar online con tarjeta en la pasarela del banco y recibir el correo de confirmación del pedido (requisito de la asignatura). Si en la cesta hay algún artículo con «Precio: consultar», el botón queda desactivado con un aviso y solo se puede solicitar presupuesto
-    \item \textbf{Solicitar presupuesto}, con uno o varios artículos (por ejemplo, para pedir un descuento sobre una sola máquina): enviar la cesta sin registrarse, con la casilla de privacidad \p{18, P26}. La solicitud abre un ticket y el cliente recibe un correo de confirmación con su número \p{23, P27}
+    \item \textbf{Solicitar presupuesto}, con uno o varios artículos (por ejemplo, para pedir un descuento sobre una sola máquina): enviar la cesta con la casilla de privacidad y la sesión iniciada; sin sesión, pasa antes por 4.1 \p{26}. La solicitud abre un ticket, el cliente recibe un correo de confirmación con su número y la sigue en Mis presupuestos \p{23, P27}
   \end{itemize}
-  \item \textbf{4.1 Presupuesto recibido: aceptar o pedir otro} (se abre desde el enlace del correo con el que Hermagas envía cada presupuesto)
+  \item \textbf{4.1 Acceso de clientes: iniciar sesión o crear cuenta} (desde «Acceder» o desde la cesta, al pedir un presupuesto)
   \begin{itemize}
-    \item Ver el presupuesto recibido y el historial de la conversación
-    \item \textbf{Aceptar} el presupuesto: el ticket se cierra como aceptado y el cliente puede pagarlo online, igual que en una compra
-    \item \textbf{Pedir otro}: explicar qué quiere cambiar y, si quiere, proponer un importe. Hermagas responde con un presupuesto nuevo y vuelve a 4.1
-    \item Solo se pueden aceptar los presupuestos recibidos de Hermagas, nunca una propuesta enviada por el propio cliente
+    \item Iniciar sesión con el correo y la contraseña
+    \item Crear una cuenta con sus datos y la casilla de privacidad, y recibir un correo de bienvenida \p{26}
+    \item Recuperar la contraseña con un enlace que llega por correo
+    \item Al entrar, volver a la cesta si venía de ella, para enviar la solicitud; si no, ir a su panel (\O{} del Cliente registrado)
   \end{itemize}
   \item \textbf{5 Aviso legal, privacidad y cookies} (enlace en el pie)
   \begin{itemize}
@@ -589,7 +590,7 @@ Toda la gestión se hace con formularios guiados, sin tocar código, porque la a
   \item \textbf{3.1 Responder al presupuesto: conversación}
   \begin{itemize}
     \item Ver la cesta solicitada y todo el historial: presupuestos enviados y peticiones del cliente
-    \item Enviar un presupuesto, que le llega al cliente por correo con el enlace a 4.1 del Visitante
+    \item Enviar un presupuesto, que le llega al cliente por correo con el enlace a su conversación (1.1 del Cliente registrado)
     \item Seguir el estado, que cambia solo: Pendiente de Hermagas $\rightarrow$ Pendiente del cliente $\rightarrow$ Aceptado. El administrador no puede marcar un presupuesto como aceptado: solo lo acepta el cliente \p{27}
     \item Llamar, escribir por WhatsApp o responder por correo con un toque \p{15}
     \item Añadir notas internas o cerrar el ticket sin acuerdo
@@ -603,16 +604,16 @@ Toda la gestión se hace con formularios guiados, sin tocar código, porque la a
     \item Ver los artículos, el transporte, los datos del cliente y el pago
     \item Cambiar el estado: Pagado $\rightarrow$ En preparación $\rightarrow$ Entregado; el cliente recibe un correo en cada cambio
   \end{itemize}
-  \item \textbf{Fase 2: 5 Clientes registrados y 6 Alquileres de clientes}
+  \item \textbf{5 Clientes registrados y 6 Alquileres de clientes}
   \begin{itemize}
-    \item Dar de alta clientes y enviarles el acceso; editar o desactivar la cuenta \p{18}
-    \item Registrar los alquileres de cada cliente para que los vea en su área \p{18}
+    \item Ver los clientes que han creado su cuenta; dar de alta un cliente y enviarle el acceso; editar o desactivar una cuenta
+    \item Registrar los alquileres de cada cliente para que los vea en su área
   \end{itemize}
 \end{itemize}
 
-\subsection{Cliente registrado (fase 2)}
+\subsection{Cliente registrado}
 
-Solo se activa si Hermagas decide abrir la zona privada \p{18}. Ve además todas las páginas del Visitante y usa la misma cesta, con sus datos ya rellenados.
+Todo el que pide un presupuesto tiene cuenta: la crea en 4.1 del Visitante. Ve además todas las páginas del Visitante y usa la misma cesta, con sus datos ya rellenados.
 
 \begin{itemize}
   \item \textbf{\O{} Panel de cliente: presupuestos y pedidos en curso}
@@ -626,7 +627,10 @@ Solo se activa si Hermagas decide abrir la zona privada \p{18}. Ve además todas
   \end{itemize}
   \item \textbf{1.1 Conversación del presupuesto: aceptar o pedir otro}
   \begin{itemize}
-    \item Las mismas acciones que 4.1 del Visitante, sin tener que buscar el correo
+    \item Ver el presupuesto recibido, su validez y el historial de la conversación; también se abre desde el enlace del correo con el que Hermagas envía cada presupuesto
+    \item \textbf{Aceptar} el presupuesto y pagarlo online, igual que en una compra
+    \item \textbf{Pedir otro}: explicar qué quiere cambiar y, si quiere, proponer un importe. Hermagas responde con un presupuesto nuevo
+    \item \textbf{Rechazarlo}. Solo se pueden aceptar los presupuestos que envía Hermagas, nunca una propuesta del propio cliente
   \end{itemize}
   \item \textbf{2 Mis pedidos y alquileres}
   \begin{itemize}
@@ -683,7 +687,7 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \addlinespace
 4 & Cesta: comprar o pedir presupuesto & Nota junto al transporte: «El transporte es opcional y va incluido en el precio; si lo quita, el importe no cambia»; información básica de protección de datos \p{26}; mensajes de confirmación de compra y de solicitud; aviso «Hay artículos con precio a consultar: solicite presupuesto» cuando corresponda & Miniatura de cada artículo & Artículos (máquina o servicio, modalidad, fechas, precio o «Precio: consultar»), casilla «Incluir transporte» con origen y destino, total. Datos comunes: nombre*, empresa, teléfono*, correo*, municipio de la obra, mensaje, «¿Cómo nos ha conocido?» (Google, recomendación, otro) \p{27}, casilla de privacidad* \p{14}. Solo para comprar: NIF/CIF*, dirección de facturación* y de entrega*. Botones «Comprar» (desactivado si algún artículo es a consultar) y «Solicitar presupuesto» \\
 \addlinespace
-4.1 & Presupuesto recibido: aceptar o pedir otro & Correos: confirmación de solicitud (con número de ticket), presupuesto recibido (con enlace a esta página), confirmación de aceptación & -- & Número de ticket, artículos, importe total con el transporte incluido, validez del presupuesto, historial de la conversación; botones «Aceptar presupuesto» y «Pedir otro» (motivo* e importe propuesto opcional) \\
+4.1 & Acceso de clientes: iniciar sesión o crear cuenta & Aviso «Para pedir un presupuesto necesita una cuenta» si llega desde la cesta; correo de bienvenida; información básica de protección de datos \p{26} & -- & Iniciar sesión: correo*, contraseña*, enlace «¿Ha olvidado la contraseña?». Crear cuenta: razón social o nombre*, CIF o NIF*, contacto*, teléfono*, correo*, contraseña* y repetirla*, casilla de privacidad* \\
 \addlinespace
 5 & Aviso legal, privacidad y cookies & Aviso legal, política de privacidad, política de cookies y condiciones de compra, cada uno en su apartado; aviso de cookies de 2 líneas \p{26} & -- & Índice con enlaces a los apartados; botones Aceptar, Rechazar y Configurar \\
 \end{longtable}
@@ -727,12 +731,12 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \addlinespace
 4.1 & Detalle y estado del pedido & Correo al cliente en cada cambio de estado & Miniaturas de los artículos & Artículos, fechas, transporte (origen y destino), datos de facturación y entrega, referencia del pago; selector de estado \\
 \addlinespace
-5--6 & Clientes registrados y Alquileres de clientes (fase 2) & Correo de bienvenida con el acceso & -- & Cliente: razón social*, CIF*, contacto*, teléfono*, correo* (usuario), cuenta activa. Alquiler: cliente*, máquina*, fechas*, municipio de la obra*, estado \p{18} \\
+5--6 & Clientes registrados y Alquileres de clientes & Correo de bienvenida con el acceso, si da de alta Hermagas & -- & Cliente: razón social*, CIF*, contacto*, teléfono*, correo* (usuario), cuenta activa. Alquiler: cliente*, máquina*, fechas*, municipio de la obra*, estado \\
 \end{longtable}
 \finfilasazules
 }
 
-\subsection{Cliente registrado (fase 2)}
+\subsection{Cliente registrado}
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -750,7 +754,7 @@ Cada página lista sus textos (con límite de extensión), imágenes y campos de
 \endlastfoot
 \O{} & Panel de cliente: presupuestos y pedidos en curso & Saludo con la razón social & -- & Contadores de presupuestos pendientes de su respuesta, pedidos y alquileres en curso; últimos 5 presupuestos \\
 \addlinespace
-1 / 1.1 & Mis presupuestos / Conversación & Como 4.1 del Visitante & -- & Número de ticket, fecha, artículos, estado; en la conversación, los mismos datos y botones que 4.1 \\
+1 / 1.1 & Mis presupuestos / Conversación & Correos: confirmación de solicitud (con número de ticket), presupuesto recibido (con enlace a la conversación), confirmación de aceptación & -- & Número de ticket, fecha, artículos, estado; en la conversación: importe total con el transporte incluido, validez, historial y botones «Aceptar y pagar», «Pedir otro» (motivo* e importe propuesto opcional) y «Rechazar» \\
 \addlinespace
 2 / 2.1 & Mis pedidos y alquileres / Detalle & -- & Foto principal de la máquina & Máquina, fecha de inicio y de fin, municipio de la obra, importe, estado; botón «Pedir ampliación» \\
 \addlinespace
@@ -772,7 +776,7 @@ Las respuestas dejaban dos discrepancias con el Plan de trabajo: hay un único f
   \item Google Business Profile: nada activo; el alta ya está en la fase 7 del plan \p{24}
   \item Trabajos destacados: reunir fotos y pedir permiso a los clientes que se vayan a nombrar \p{13}
   \item Ficha de máquina: qué 3--5 datos técnicos lleva cada tipo de máquina \p{9}
-  \item Fase 2: cuándo se activaría el área de clientes \p{18}
+  \item Área de cliente: explicarle por qué hace falta una cuenta para pedir presupuesto \p{18}
 \end{checklist}
 
 % ---------------------------------------------------------------
@@ -803,6 +807,8 @@ El diseño se aparta de algunas respuestas de Hermagas por dos motivos: porque l
 9, 22 & Precio «Consultar» en todas las máquinas & Cada máquina y servicio muestra su precio; solo los que necesitan un precio a medida llevan «Precio: consultar», y con ellos en la cesta no se puede comprar, solo pedir presupuesto & El profesor exige que el precio se vea, como en las webs de maquinaria pesada de referencia. La excepción es criterio del grupo: hay máquinas cuyo precio depende de cada caso. Un precio publicado no cambia sin avisar, que era lo que preocupaba al cliente \p{22} \\
 \addlinespace
 \bloque{Criterio profesional}
+18 & Sin zona privada de clientes por ahora; quizá más adelante & Área de cliente desde la versión 1: para pedir un presupuesto hay que crear una cuenta, y el presupuesto se acepta, se negocia o se paga desde Mis presupuestos & Un presupuesto es una conversación que dura días: con cuenta, el cliente la sigue en un solo sitio y no depende de buscar el enlace en el correo. La cuenta la crea el propio cliente, así que Hermagas no tiene que darlas de alta a mano \\
+\addlinespace
 3, 11 & Una página por servicio importante (también compraventa y alquiler), y Transporte como sección aparte & Compraventa y alquiler comparten la sección «Venta y alquiler de maquinaria», con un filtro. El transporte es una ficha dentro de «Servicios para maquinaria», junto a elevación con operador y reparación y montaje & Las páginas de compraventa y alquiler serían el mismo listado de máquinas con distinto filtro, y el transporte se contrata igual que cualquier otro servicio: tarifa, opciones y «Añadir a la cesta». Se ahorran páginas y clics, y cada servicio conserva su ficha con título propio para Google \p{25} \\
 11 & Quiénes somos y Contacto como secciones separadas & Una sola página «Quiénes somos y contacto» & Las dos son información de la empresa y se consultan juntas: quien lee quiénes somos suele querer llamar o ir a ver una máquina \p{17}. Un clic menos \\
 13 & Una sección de trabajos o fotos de obra & Bloque de trabajos destacados en Inicio, sin página propia & Los trabajos sirven para dar confianza; en Inicio los ve todo el que entra, sin tener que buscarlos \\

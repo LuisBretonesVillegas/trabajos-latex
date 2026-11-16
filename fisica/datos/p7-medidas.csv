@@ -1,0 +1,17 @@
+# P7 — Lecturas en circuito cerrado (10 posiciones de la resistencia variable).
+# I en mA (amperímetro), V en V (voltímetro). Copia los valores TAL CUAL los
+# anotaste en la hoja firmada, con todas sus cifras.
+# Vale "," con punto decimal o ";" con coma decimal. Una fila por medida:
+#   I_mA,V_V
+#   12.3,4.48
+I_mA,V_V
+37.3,0.112
+30.9,8.17
+26.2,13.31
+23.5,17.14
+19.7,21.76
+15.86,26.6
+13.43,29.7
+11.75,31.82
+10.2,33.82
+7.98,36.65
