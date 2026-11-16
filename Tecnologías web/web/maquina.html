@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- Página montada con herramientas/montar.js. No editar aquí: editar plantillas/paginas/maquina.html -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha de la máquina · Hermagas SL</title>
+  <meta name="description" content="Ficha de la máquina: fotos, precio de venta y de alquiler con IVA incluido, características y descripción.">
+  <link rel="icon" href="img/marca.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/iconos.css">
+  <link rel="stylesheet" href="css/sitio.css">
+  <link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-pagina="maquinaria">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <!-- Velo: capa que tapa la página cuando hay un panel lateral abierto.
+         Va dentro de la cabecera para quedar por debajo del menú y por encima del resto. -->
+    <div class="velo" id="velo" hidden></div>
+
+    <div class="contenedor cabecera__fila">
+      <button class="boton-icono cabecera__abrir-menu" id="abrir-menu" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="icono icono-menu" aria-hidden="true"></span>
+      </button>
+
+      <a class="logo" href="index.html" aria-label="Hermagas: ir a Inicio">
+        <img src="img/marca.svg" alt="" width="45" height="44">
+        <span>Hermagas</span>
+      </a>
+
+      <!-- Menú principal: en móvil es una capa lateral; en escritorio, una barra de dos niveles -->
+      <nav class="menu" id="menu-principal" aria-label="Menú principal">
+        <div class="menu__cabecera">
+          <span class="antetitulo">Menú</span>
+          <button class="boton-icono" id="cerrar-menu" type="button" aria-label="Cerrar el menú">
+            <span class="icono icono-cerrar" aria-hidden="true"></span>
+          </button>
+        </div>
+        <ul class="menu__lista">
+          <li class="menu__elemento">
+            <a class="menu__enlace" href="maquinaria.html" data-pagina="maquinaria">Venta y alquiler de maquinaria</a>
+          </li>
+          <li class="menu__elemento">
+            <div class="menu__fila">
+              <a class="menu__enlace" href="servicios.html" data-pagina="servicios">Servicios</a>
+              <button class="menu__desplegar" type="button" aria-controls="submenu-servicios" aria-expanded="false" aria-label="Ver los servicios">
+                <span class="icono icono-abajo" aria-hidden="true"></span>
+              </button>
+            </div>
+            <ul class="submenu" id="submenu-servicios" hidden>
+              <li><a href="servicio-elevacion.html">Elevación con operador</a></li>
+              <li><a href="servicio-transporte.html">Transporte de maquinaria</a></li>
+              <li><a href="servicio-reparacion.html">Reparación y montaje</a></li>
+            </ul>
+          </li>
+          <li class="menu__elemento">
+            <a class="menu__enlace" href="contacto.html" data-pagina="contacto">Quiénes somos y contacto</a>
+          </li>
+        </ul>
+        <div class="menu__extra">
+          <a class="boton boton--gris" href="acceso.html"><span class="icono icono-usuario" aria-hidden="true"></span> Acceder</a>
+          <a class="boton boton--verde" href="https://wa.me/34600000000"><span class="icono icono-mensaje" aria-hidden="true"></span> WhatsApp: 600 00 00 00</a>
+        </div>
+      </nav>
+
+      <div class="cabecera__acciones">
+        <button class="boton-icono" id="abrir-busqueda" type="button" aria-controls="capa-busqueda" aria-expanded="false" aria-label="Buscar en la web">
+          <span class="icono icono-buscar" aria-hidden="true"></span>
+        </button>
+        <a class="boton boton--verde" href="https://wa.me/34600000000" aria-label="Escribir por WhatsApp al 600 00 00 00">
+          <span class="icono icono-mensaje" aria-hidden="true"></span>
+          <span class="boton__texto">600 00 00 00</span>
+        </a>
+        <a class="boton boton--gris boton--acceder" href="acceso.html">
+          <span class="icono icono-usuario" aria-hidden="true"></span> Acceder
+        </a>
+        <a class="boton" href="cesta.html" aria-label="Cesta: 0 artículos">
+          <span class="icono icono-cesta" aria-hidden="true"></span>
+          <span class="boton__texto">Cesta (0)</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Capa de búsqueda: se despliega bajo la cabecera -->
+    <div class="capa-busqueda" id="capa-busqueda" hidden>
+      <div class="contenedor">
+        <form action="maquinaria.html" method="get" role="search">
+          <label class="solo-lectores" for="buscar">Buscar maquinaria</label>
+          <input class="campo__control" id="buscar" name="q" type="search" maxlength="60" placeholder="Buscar maquinaria: plataforma, grúa, manipulador…" required>
+          <button class="boton" type="submit">Buscar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="interior" id="contenido">
+    <div class="contenedor">
+
+      <nav aria-label="Ruta de navegación">
+        <ol class="migas migas--claras">
+          <li><a href="index.html">Inicio</a></li>
+          <li aria-hidden="true"><span class="icono icono-siguiente"></span></li>
+          <li><a href="maquinaria.html">Venta y alquiler de maquinaria</a></li>
+          <li aria-hidden="true"><span class="icono icono-siguiente"></span></li>
+          <li aria-current="page" id="miga-maquina">Ficha de la máquina</li>
+        </ol>
+      </nav>
+
+      <!-- Si la dirección no corresponde a ninguna máquina publicada -->
+      <section class="caja-blanca provisional" id="maquina-no-encontrada" hidden>
+        <h1>No encontramos esa máquina</h1>
+        <p>Puede que ya se haya vendido o que la dirección no esté bien escrita.</p>
+        <a class="boton boton--naranja" href="maquinaria.html">Ver toda la maquinaria</a>
+      </section>
+
+      <!-- Los huecos de esta ficha los rellena js/ficha.js con los datos de la máquina -->
+      <div id="ficha-maquina">
+        <div class="ficha">
+          <div class="galeria" id="maquina-galeria" data-galeria>
+            <div class="galeria__principal">
+              <img src="img/tijera-12m.jpg" alt="" width="960" height="640">
+              <span class="galeria__cuenta"></span>
+            </div>
+            <div class="galeria__miniaturas"></div>
+          </div>
+
+          <form class="caja-blanca compra" action="#" method="post" data-validar data-calculo data-destino="cesta.html">
+            <div class="compra__etiquetas" id="maquina-etiquetas"></div>
+            <h1 id="maquina-nombre">Ficha de la máquina</h1>
+            <p class="texto-suave" id="maquina-dato"></p>
+            <div class="compra__precios" id="maquina-precios"></div>
+
+            <fieldset class="opciones-tarjeta" id="maquina-opciones">
+              <legend>¿Compra o alquiler?</legend>
+            </fieldset>
+
+            <div class="formulario__fila" data-fechas>
+              <div class="campo">
+                <label class="campo__etiqueta" for="maquina-desde">Desde*</label>
+                <input class="campo__control" id="maquina-desde" name="fecha_inicio" type="date"
+                       data-filtro="fecha" aria-describedby="maquina-desde-error">
+                <p class="campo__error" id="maquina-desde-error"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__etiqueta" for="maquina-hasta">Hasta*</label>
+                <input class="campo__control" id="maquina-hasta" name="fecha_fin" type="date"
+                       data-filtro="fecha" data-desde="maquina-desde" aria-describedby="maquina-hasta-error">
+                <p class="campo__error" id="maquina-hasta-error"></p>
+              </div>
+            </div>
+
+            <p class="compra__total" id="maquina-total" aria-live="polite">
+              <span data-total-texto></span> <strong data-total-importe></strong>
+            </p>
+            <p class="aviso" role="alert" hidden></p>
+
+            <button class="boton boton--naranja boton--ancho" id="maquina-anadir" type="submit">Añadir a la cesta</button>
+            <a class="boton boton--verde boton--ancho" id="maquina-whatsapp" href="https://wa.me/34600000000">Preguntar por WhatsApp</a>
+            <p class="compra__pie"><span class="icono icono-camion" aria-hidden="true"></span> Transporte a la obra incluido en el precio</p>
+          </form>
+        </div>
+
+        <div class="ficha">
+          <section class="ficha__datos" aria-labelledby="titulo-caracteristicas">
+            <h2 id="titulo-caracteristicas">Características</h2>
+            <table class="caracteristicas"><tbody id="maquina-caracteristicas"></tbody></table>
+          </section>
+          <section class="ficha__texto" aria-labelledby="titulo-descripcion">
+            <h2 id="titulo-descripcion">Descripción</h2>
+            <p id="maquina-descripcion"></p>
+            <p class="nota"><span class="icono icono-escudo" aria-hidden="true"></span> Revisión completa en taller: hidráulica, frenos, baterías y seguridad.</p>
+            <a class="enlace-flecha enlace-flecha--oscuro" href="maquinaria.html"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Volver al listado</a>
+          </section>
+        </div>
+        <noscript><p>Para ver la ficha active JavaScript o llámenos al <a href="tel:+34950000000">950 00 00 00</a>.</p></noscript>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie__columnas">
+        <div>
+          <a class="logo logo--oscuro" href="index.html" aria-label="Hermagas: ir a Inicio">
+            <img src="img/marca.svg" alt="" width="45" height="44">
+            <span>Hermagas</span>
+          </a>
+          <p class="pie__lema">Venta, alquiler, transporte y reparación de maquinaria. Todo en una sola empresa.</p>
+          <p class="pie__garantia"><span class="icono icono-escudo" aria-hidden="true"></span> Segunda mano revisada en nuestro taller</p>
+        </div>
+        <div>
+          <h2 class="pie__titulo">Contacto</h2>
+          <ul class="pie__lista">
+            <li><span class="icono icono-telefono" aria-hidden="true"></span> <a href="tel:+34950000000">950 00 00 00</a></li>
+            <li><span class="icono icono-mensaje" aria-hidden="true"></span> <a href="https://wa.me/34600000000">WhatsApp: 600 00 00 00</a></li>
+            <li><span class="icono icono-correo" aria-hidden="true"></span> <a href="mailto:info@hermagas.es">info@hermagas.es</a></li>
+            <li><span class="icono icono-ubicacion" aria-hidden="true"></span> Pol. Ind. La Juaida, Almería</li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="pie__titulo">Taller y horario</h2>
+          <ul class="pie__lista">
+            <li>Lunes a viernes</li>
+            <li>8:00 a 14:00 y 16:00 a 18:00</li>
+          </ul>
+          <a class="pie__mapa" href="contacto.html"><span class="icono icono-ubicacion" aria-hidden="true"></span> Cómo llegar al taller</a>
+        </div>
+        <nav aria-label="En esta web">
+          <h2 class="pie__titulo">En esta web</h2>
+          <ul class="pie__lista">
+            <li><a href="maquinaria.html">Venta y alquiler de maquinaria</a></li>
+            <li><a href="servicios.html">Servicios para maquinaria</a></li>
+            <li><a href="contacto.html">Quiénes somos y contacto</a></li>
+            <li><a href="mapa-del-sitio.html">Mapa del sitio</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Información legal">
+          <h2 class="pie__titulo">Información legal</h2>
+          <ul class="pie__lista pie__legal">
+            <li><a href="legal.html#aviso-legal">Aviso legal</a></li>
+            <li><a href="legal.html#privacidad">Política de privacidad</a></li>
+            <li><a href="legal.html#cookies">Política de cookies</a></li>
+            <li><a href="legal.html#condiciones">Condiciones de compra</a></li>
+            <li><a href="#cookies" data-abrir-cookies>Configurar cookies</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="pie__final">
+        <p>© 2026 Hermagas SL · Almería</p>
+        <a class="pie__arriba" href="#contenido">Ir arriba <span class="icono icono-arriba" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Capa flotante: botón «Ir arriba» (aparece al bajar) -->
+  <button class="boton-icono ir-arriba" id="ir-arriba" type="button" aria-label="Ir arriba" hidden>
+    <span class="icono icono-arriba" aria-hidden="true"></span>
+  </button>
+
+  <!-- Capa del aviso de cookies: primera visita -->
+  <div class="cookies" id="cookies" role="dialog" aria-modal="true" aria-labelledby="cookies-titulo" hidden>
+    <div class="contenedor cookies__fila">
+      <div>
+        <h2 id="cookies-titulo">Uso de cookies</h2>
+        <p class="texto-suave">Usamos cookies necesarias para que la web y la cesta funcionen y, si lo acepta, cookies de medición para saber qué páginas se visitan más. <a href="legal.html#cookies">Política de cookies</a></p>
+      </div>
+      <div class="cookies__botones">
+        <button class="boton boton--borde" type="button" data-cookies="necesarias">Solo las necesarias</button>
+        <button class="boton" type="button" data-cookies="todas">Aceptar todas</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/datos.js"></script>
+  <script src="js/sitio.js"></script>
+  <script src="js/ficha.js"></script>
+  <script src="js/validacion.js"></script>
+</body>
+</html>

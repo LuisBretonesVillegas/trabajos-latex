@@ -1,0 +1,588 @@
+/* =====================================================================
+   Hermagas SL · Estilos del sitio público (Visitante)
+   Cabecera con menú de dos niveles, capas (búsqueda, menú móvil, cookies,
+   «Ir arriba»), pie, Inicio, catálogo con filtros y acceso de clientes.
+   Se diseña primero para móvil y se amplía con @media (min-width).
+   ===================================================================== */
+
+/* ---------- 1. Logotipo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--marino);
+}
+.logo img { width: 40px; height: 39px; }
+.logo:hover { color: var(--marino); }
+
+/* Sobre fondo oscuro la marca va en una pastilla blanca */
+.logo--oscuro { color: #fff; }
+.logo--oscuro:hover { color: #fff; }
+.logo--oscuro img { padding: 5px; border-radius: 8px; background: #fff; width: 46px; height: 46px; }
+
+/* ---------- 2. Cabecera (capa fija arriba al desplazarse) ---------- */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: var(--capa-cabecera);
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+.cabecera__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+}
+.cabecera__acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+/* En móvil los botones de la cabecera solo enseñan el icono */
+.cabecera__acciones .boton { padding-inline: 12px; }
+.cabecera__acciones .boton__texto { display: none; }
+.cabecera__acciones .boton--acceder { display: none; }
+
+/* Móviles estrechos: todo un poco más junto para que quepa en 360 px */
+@media (max-width: 479px) {
+  :root { --margen-lateral: 16px; }
+  .cabecera__fila { gap: 8px; }
+  .cabecera .logo { gap: 6px; font-size: 1.2rem; }
+  .cabecera .logo img { width: 32px; height: 31px; }
+  .cabecera__acciones { gap: 6px; }
+  .cabecera__acciones .boton, .cabecera__acciones .boton-icono { width: 42px; padding-inline: 0; }
+}
+
+/* ---------- 3. Menú principal ---------- */
+/* Móvil: el menú es una capa lateral que entra desde la izquierda */
+.menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--capa-panel);
+  width: min(320px, 86vw);
+  padding: 16px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: var(--sombra-capa);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 0.25s, visibility 0.25s;
+}
+.menu--abierto { transform: none; visibility: visible; }
+
+.menu__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.menu__elemento { border-bottom: 1px solid var(--borde); }
+.menu__fila { display: flex; align-items: center; }
+.menu__enlace {
+  flex: 1;
+  display: block;
+  padding: 14px 4px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--marino);
+}
+.menu__enlace[aria-current="page"] { color: var(--naranja-texto); }
+
+/* Botón que despliega y recoge el submenú */
+.menu__desplegar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--marino);
+}
+.menu__desplegar .icono { transition: transform 0.2s; }
+.menu__desplegar[aria-expanded="true"] .icono { transform: rotate(180deg); }
+
+.submenu { padding: 0 0 10px 14px; }
+.submenu a {
+  display: block;
+  padding: 9px 4px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.submenu a:hover { color: var(--naranja-texto); }
+
+.menu__extra { margin-top: 16px; display: grid; gap: 8px; }
+
+/* Velo: capa semitransparente que tapa la página bajo un panel abierto */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+  background: rgba(11, 37, 69, 0.55);
+}
+
+/* Escritorio: menú horizontal de dos niveles */
+@media (min-width: 1000px) {
+  .cabecera__fila { min-height: 72px; gap: 20px; }
+  .cabecera__abrir-menu, .menu__cabecera, .menu__extra { display: none; }
+
+  .menu {
+    position: static;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+  }
+  .menu__lista { display: flex; align-items: center; gap: 4px; }
+  .menu__elemento { position: relative; border: 0; }
+  .menu__enlace {
+    padding: 8px 6px;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+  }
+  .menu__enlace:hover,
+  .menu__enlace[aria-current="page"] { color: var(--marino); border-bottom-color: var(--naranja); }
+  .menu__desplegar { width: 24px; height: 32px; margin-left: -4px; }
+
+  /* Segundo nivel: capa flotante bajo «Servicios» */
+  .submenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 250px;
+    padding: 8px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: #fff;
+    box-shadow: var(--sombra-capa);
+  }
+  .submenu a { padding: 9px 12px; border-radius: 6px; }
+  .submenu a:hover { background: var(--fondo-suave); }
+
+  .cabecera__acciones .boton { padding-inline: 16px; }
+  .cabecera__acciones .boton__texto { display: inline; }
+  .cabecera__acciones .boton--acceder { display: inline-flex; }
+}
+
+/* ---------- 4. Capa de búsqueda ---------- */
+.capa-busqueda {
+  position: absolute;
+  inset: 100% 0 auto 0;
+  padding-block: 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+  box-shadow: var(--sombra-capa);
+}
+.capa-busqueda form { display: flex; gap: 8px; }
+.capa-busqueda .campo__control { flex: 1; }
+
+/* ---------- 5. Pie ---------- */
+.pie {
+  padding-block: 48px 24px;
+  background: var(--marino);
+  color: #d5dceb;
+  font-size: 0.9rem;
+}
+.pie a { color: #fff; text-decoration: none; }
+.pie a:hover { text-decoration: underline; }
+.pie__columnas { display: grid; gap: 32px; }
+.pie__titulo {
+  margin-bottom: 12px;
+  font-family: var(--fuente-texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--naranja);
+}
+.pie__lista { display: grid; gap: 10px; }
+.pie__lista li { display: flex; align-items: center; gap: 10px; }
+.pie__legal a { text-decoration: underline; }
+.pie__lema { margin-block: 16px 12px; max-width: 26ch; }
+.pie__garantia { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; }
+.pie__garantia .icono { color: var(--naranja); }
+.pie__mapa {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 18px;
+  border-radius: var(--radio);
+  background: var(--marino-claro);
+  font-weight: 600;
+}
+.pie__mapa .icono { color: var(--naranja); font-size: 1.3rem; }
+.pie__final {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.8125rem;
+}
+.pie__arriba { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pie__arriba .icono { color: var(--naranja); }
+
+@media (min-width: 700px) {
+  .pie__columnas { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .pie__columnas { grid-template-columns: 1.4fr repeat(4, 1fr); }
+}
+
+/* ---------- 6. Capas flotantes: «Ir arriba» y aviso de cookies ---------- */
+.ir-arriba {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--capa-cabecera);
+  box-shadow: var(--sombra-capa);
+  background: var(--marino);
+  color: #fff;
+  border-color: var(--marino);
+}
+.ir-arriba:hover { background: var(--marino-claro); }
+
+.cookies {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--capa-aviso);
+  padding: 20px 0;
+  background: #fff;
+  box-shadow: 0 -8px 32px rgba(11, 37, 69, 0.25);
+}
+.cookies h2 { margin-bottom: 4px; font-size: 1.25rem; }
+/* El aviso lleva su propio velo: una capa que tapa toda la página por detrás */
+.cookies::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(11, 37, 69, 0.55);
+}
+.cookies::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; }
+.cookies__fila { display: grid; gap: 16px; }
+.cookies__botones { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 800px) {
+  .cookies__fila { grid-template-columns: 1fr auto; align-items: center; }
+}
+
+/* Mientras hay un panel abierto, la página de debajo no se desplaza */
+.sin-desplazamiento { overflow: hidden; }
+
+/* ---------- 7. Inicio: foto de cabecera ---------- */
+.portada {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 440px;
+  padding-block: 56px;
+  color: #fff;
+  /* Dos capas de fondo: un degradado marino encima de la fotografía */
+  background:
+    linear-gradient(90deg, rgba(11, 37, 69, 0.92) 0%, rgba(11, 37, 69, 0.7) 45%, rgba(11, 37, 69, 0.1) 100%),
+    url("../img/hero-obra.jpg") center / cover no-repeat;
+}
+.portada h1 { max-width: 15em; color: #fff; }
+.portada__antetitulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--naranja);
+}
+.portada__antetitulo::before { content: ""; width: 28px; height: 2px; background: var(--naranja); }
+.portada__texto { max-width: 32em; margin-block: 16px 24px; font-size: 1.0625rem; }
+.portada__botones { display: flex; flex-wrap: wrap; gap: 12px; }
+.portada__botones .boton { min-width: 160px; min-height: 48px; }
+.portada__ventajas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 28px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.portada__ventajas li { display: flex; align-items: center; gap: 8px; }
+.portada__ventajas .icono { color: var(--naranja); }
+
+.franja {
+  padding-block: 12px;
+  background: var(--naranja);
+  color: var(--marino);
+  font-weight: 600;
+  text-align: center;
+}
+.franja p { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+/* ---------- 8. Tarjetas ---------- */
+.rejilla { display: grid; gap: 24px; }
+@media (min-width: 600px) { .rejilla { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) {
+  .rejilla--3 { grid-template-columns: repeat(3, 1fr); }
+  .rejilla--4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+.tarjeta__foto { position: relative; }
+.tarjeta__foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+/* Las etiquetas van en una capa encima de la foto */
+.tarjeta__etiquetas {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+.tarjeta__cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+}
+.tarjeta__cuerpo .enlace-flecha { margin-top: auto; padding-top: 8px; }
+.tarjeta__dato { font-size: 0.875rem; color: var(--texto-suave); }
+.tarjeta__precio {
+  margin-top: 6px;
+  font-family: var(--fuente-titulos);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.tarjeta__precio small {
+  font-family: var(--fuente-texto);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+/* Toda la tarjeta se puede pulsar: el enlace se estira con una capa invisible */
+.tarjeta--enlace { position: relative; }
+.tarjeta--enlace .enlace-flecha::after { content: ""; position: absolute; inset: 0; }
+.tarjeta--enlace:hover { border-color: var(--naranja); }
+
+/* Carrusel de máquinas destacadas: fila con desplazamiento horizontal */
+.carrusel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 282px);
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+.carrusel > * { scroll-snap-align: start; }
+.carrusel__controles { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+.carrusel__controles .boton-icono { border-radius: 50%; background: #fff; }
+@media (min-width: 1000px) {
+  .carrusel { grid-auto-columns: calc((100% - 72px) / 4); }
+}
+
+/* ---------- 9. Cabecera de página interior ---------- */
+.titular {
+  padding-block: 28px 32px;
+  background: var(--marino);
+  color: #d5dceb;
+}
+.titular h1 { margin-block: 10px 12px; color: #fff; font-size: clamp(1.9rem, 4vw, 2.75rem); }
+.titular p { display: flex; align-items: center; gap: 8px; }
+.titular p .icono { color: var(--naranja); }
+.migas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; }
+.migas a { color: #d5dceb; text-decoration: none; }
+.migas a:hover { color: #fff; text-decoration: underline; }
+.migas [aria-current] { color: #fff; }
+
+/* ---------- 10. Catálogo con filtros ---------- */
+.catalogo { display: grid; gap: 24px; padding-block: 32px 56px; background: var(--fondo-suave); }
+.catalogo__columnas { display: grid; gap: 24px; align-items: start; }
+
+/* Móvil: los filtros son una capa lateral que se abre con un botón */
+.filtros {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: var(--capa-panel);
+  width: min(340px, 90vw);
+  padding: 20px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: var(--sombra-capa);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition: transform 0.25s, visibility 0.25s;
+}
+.filtros--abierto { transform: none; visibility: visible; }
+.filtros__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--borde);
+}
+.filtros__cabecera h2 { display: flex; align-items: center; gap: 8px; font-size: 1.375rem; }
+.filtros__grupo { margin: 0; padding: 16px 0 12px; border: 0; border-bottom: 1px solid var(--borde); }
+.filtros__grupo legend {
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.filtros__grupo .opcion:first-of-type { margin-top: 8px; }
+.filtros__botones { display: grid; gap: 8px; margin-top: 16px; }
+
+.catalogo__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 20px;
+}
+.catalogo__cuenta { font-weight: 600; }
+.catalogo__ordenar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.catalogo__ordenar select {
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  color: var(--marino);
+}
+
+/* Pastillas de los filtros activos: se quitan con un clic */
+.pastillas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #dfe6f3;
+  color: var(--marino);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pastilla:hover { background: #cdd8ec; }
+.pastilla .icono { font-size: 0.8rem; }
+
+.catalogo__vacio {
+  padding: 40px 20px;
+  border: 1px dashed #c9d1dd;
+  border-radius: var(--radio);
+  background: #fff;
+  text-align: center;
+}
+.catalogo__vacio p { margin-bottom: 16px; }
+
+.paginacion { display: flex; justify-content: center; gap: 8px; margin-top: 32px; }
+.paginacion button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--marino);
+}
+.paginacion button:hover:not(:disabled) { border-color: var(--marino); }
+.paginacion button[aria-current="page"] { background: var(--marino); border-color: var(--marino); color: #fff; }
+.paginacion button:disabled { opacity: 0.4; cursor: default; }
+
+@media (min-width: 600px) and (max-width: 999px) {
+  .catalogo .rejilla { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .catalogo__columnas { grid-template-columns: 260px 1fr; gap: 32px; }
+  .catalogo__abrir-filtros, .filtros__cerrar, .filtros__ver { display: none; }
+  /* Escritorio: los filtros vuelven a ser una columna fija de la página */
+  .filtros {
+    position: sticky;
+    top: 96px;
+    width: auto;
+    max-height: calc(100vh - 120px);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+  }
+}
+
+/* ---------- 11. Acceso de clientes ---------- */
+.acceso {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px var(--margen-lateral);
+  background:
+    linear-gradient(rgba(11, 37, 69, 0.88), rgba(11, 37, 69, 0.88)),
+    url("../img/taller.jpg") center / cover no-repeat fixed;
+}
+.acceso__columnas { display: grid; gap: 24px; width: 100%; max-width: 1040px; align-items: center; }
+.acceso__caja {
+  padding: 32px 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--sombra-capa);
+}
+.acceso__caja > header { margin-bottom: 20px; text-align: center; }
+.acceso__caja h1, .acceso__caja h2 { font-size: 1.875rem; }
+.acceso__caja .logo { margin-bottom: 20px; }
+.acceso__enlaces { display: grid; justify-items: center; gap: 12px; margin-top: 20px; }
+
+.formulario { display: grid; gap: 16px; }
+.formulario__fila { display: grid; gap: 16px; }
+.formulario .opcion { align-items: flex-start; }
+.formulario .opcion input { margin-top: 2px; }
+
+/* Medidor de fuerza de la contraseña */
+.fuerza { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 4px; }
+.fuerza span { border-radius: 2px; background: var(--borde); }
+.fuerza[data-nivel="1"] span:nth-child(-n+1) { background: var(--rojo); }
+.fuerza[data-nivel="2"] span:nth-child(-n+2) { background: var(--naranja); }
+.fuerza[data-nivel="3"] span:nth-child(-n+3) { background: #c9a400; }
+.fuerza[data-nivel="4"] span { background: var(--verde); }
+
+@media (min-width: 600px) {
+  .acceso__caja { padding: 40px; }
+  .formulario__fila { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1000px) {
+  .acceso__columnas { grid-template-columns: 0.8fr 1fr; }
+}
+
+/* ---------- 12. Página provisional ---------- */
+.provisional { padding-block: 80px; text-align: center; }
+.provisional p { max-width: 36em; margin: 16px auto 24px; color: var(--texto-suave); }

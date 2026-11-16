@@ -1,0 +1,1033 @@
+% Hermagas SL — Frontend de la web: análisis de stacks y cuaderno de la programación
+% Tecnologías Web · Subproblema 5 · Grupo 12
+% El código de la web está en web/. Las capturas, en figuras/sp5/.
+% Compilar con pdflatex (dos pasadas para el índice y las tablas largas).
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+\DeclareSIUnit\px{px}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+% Separación entre columnas de las tablas, como en el SP4
+\setlength{\tabcolsep}{4pt}
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b,
+  % Los ficheros de la web están en UTF-8: listings necesita esta tabla
+  % para las letras con tilde y los signos que no son ASCII.
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+                     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+                     {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+                     {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {·}{{\textperiodcentered}}1
+                     {€}{{\texteuro}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1 {…}{{\ldots}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+% listings no trae JavaScript ni CSS: definición mínima de cada uno
+\lstdefinelanguage{JavaScript}{
+  keywords    = {const,let,var,function,return,if,else,for,of,in,new,true,false,null,typeof},
+  sensitive   = true,
+  comment     = [l]{//},
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]',
+  morestring  = [b]"
+}
+\lstdefinelanguage{CSS}{
+  sensitive   = true,
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]"
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+% ---- Mockups ----
+% Capturas exportadas de Figma (1280 px de ancho) en figuras/mockups/.
+% \pantalla{número}{título}{fichero}{pie}: una pantalla por página, con el
+% número de la página en el árbol en el título (como en el wireframe).
+% OJO: \Needspace y no \clearpage: así el título de la sección comparte página
+% con la primera pantalla en lugar de quedarse solo.
+\newcommand{\pantalla}[4]{%
+  \Needspace{0.85\textheight}%
+  \subsection*{#1\quad #2}%
+  \phantomsection\addcontentsline{toc}{subsection}{#1\texorpdfstring{\quad}{ }#2}%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.70\textheight,keepaspectratio]{mockups/#3}}
+    \caption{#4}
+  \end{figure}}
+
+% ---- Capturas de la web programada ----
+% \captura{fichero}{pie}{etiqueta}: captura del navegador, de figuras/sp5/.
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{sp5/#1}}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+% ---- Huecos pendientes ----
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ---- Página ----
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+% Los nombres de código en \texttt no se parten: se deja estirar un poco la
+% línea para que no se salgan del margen.
+\emergencystretch=3em
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{SP5: Frontend de Hermagas SL}
+\newcommand{\subtitulo}{Entregable 5: análisis de los stacks tecnológicos, formularios y filtros, seguridad, menús y capas}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Noviembre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+\crefname{lstlisting}{Listado}{Listados}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Qué resuelve este documento}
+\label{sec:sp5-presentacion}
+
+El subproblema 5 pide pasar el diseño de la web de Hermagas SL (árboles, diagramas de flujo, wireframes y mockups del subproblema 4) a código de \emph{frontend}, y responder antes a cuatro preguntas:
+
+\begin{itemize}
+  \item ¿Qué tecnologías pueden utilizarse para codificar el diseño de una web? (\cref{sec:sp5-nativas})
+  \item ¿Cuál es el mejor \emph{stack} tecnológico? (\cref{sec:sp5-stacks})
+  \item ¿Cómo diseñar formularios y filtrar la información de entrada, y qué medidas de seguridad aplicar? (\cref{sec:sp5-formularios,sec:sp5-cliente-servidor,sec:sp5-seguridad})
+  \item ¿Cómo ayudan los menús y las capas a acceder a los contenidos? (\cref{sec:sp5-menus,sec:sp5-capas})
+\end{itemize}
+
+El documento es a la vez el \textbf{Entregable 5} (análisis de los \emph{stacks} tecnológicos) y el \textbf{cuaderno de trabajo} de la programación: cada tanda de páginas que se programa se anota en el registro de la \cref{sec:sp5-registro}, y la \cref{sec:sp5-implementacion} dice en todo momento qué páginas están hechas y cuáles faltan. El código está en la carpeta \nolinkurl{web/}, junto a este documento.
+
+\textbf{Estado a 16 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas. Lo que depende del servidor todavía no funciona: la cesta enseña artículos de ejemplo, no se inicia sesión de verdad y los formularios validan los datos pero no los guardan. Eso corresponde al \emph{backend}, que se hará con Node.js (\cref{sec:sp5-stack-hermagas}).
+
+% ---------------------------------------------------------------
+\section{Tecnologías nativas del frontend}
+\label{sec:sp5-nativas}
+
+El \emph{frontend} es la parte de la web que se ejecuta en el navegador del usuario. Los navegadores solo entienden tres lenguajes, y cada uno tiene un trabajo distinto (\cref{tab:sp5-nativas}). Cualquier otra tecnología de \emph{frontend} (React, Angular, Vue, Sass, TypeScript, Bootstrap\ldots) acaba convertida en estos tres antes de llegar al navegador.
+
+\filasazules
+\begin{longtable}{L{2.2cm}L{4.2cm}L{8.6cm}}
+  \caption{Las tres tecnologías nativas del frontend y su uso en la web de Hermagas.\label{tab:sp5-nativas}}\\
+  \toprule
+  \rowcolor{white}\textbf{Tecnología} & \textbf{Qué hace} & \textbf{Cómo se usa en Hermagas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Tecnología} & \textbf{Qué hace} & \textbf{Cómo se usa en Hermagas} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  HTML5 & Estructura y significado del contenido. & Etiquetas semánticas (\texttt{header}, \texttt{nav}, \texttt{main}, \texttt{section}, \texttt{article}, \texttt{footer}), formularios con sus tipos de campo, y atributos ARIA donde HTML no llega (menús desplegables, avisos). \\
+  CSS3 & Aspecto: colores, tipografía, distribución y adaptación a cada pantalla. & Variables con los colores y medidas del mockup, \emph{flexbox} y \emph{grid} para distribuir, \emph{media queries} para móvil y escritorio, y \texttt{position} y \texttt{z-index} para las capas. \\
+  JavaScript & Comportamiento: lo que cambia sin recargar la página. & Abrir y cerrar menús y capas, filtrar el catálogo, validar formularios y pintar las tarjetas de las máquinas a partir de los datos. Sin librerías. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Por qué programar de manera nativa}
+\label{sec:sp5-por-que-nativo}
+
+La web de Hermagas se programa con HTML, CSS y JavaScript sin \emph{frameworks} ni librerías. Las razones:
+
+\begin{itemize}
+  \item \textbf{Es lo que pide el subproblema} («implementar el frontend de manera nativa») y es la base que hay que dominar antes de usar un \emph{framework}: MDN, la documentación de referencia de la web, organiza así su itinerario de aprendizaje.
+  \item \textbf{La web es pequeña y de contenido}: unas cuarenta páginas entre los tres perfiles, con catálogo, formularios y un panel. No hay una interfaz tan cambiante como para necesitar React o Angular.
+  \item \textbf{Carga rápida}: no se descarga ninguna librería. Los criterios de usabilidad del profesor piden que la página cargue en \qty{2}{\second} como mucho.
+  \item \textbf{Mantenimiento}: no hay dependencias que caduquen ni proceso de compilación. Cada fichero se abre y se edita tal cual.
+  \item Los navegadores actuales ya traen de serie lo que antes obligaba a usar jQuery o Bootstrap: \texttt{querySelector}, \texttt{fetch}, \emph{grid}, variables CSS, validación de formularios y formato de fechas y monedas (\texttt{Intl}).
+\end{itemize}
+
+\subsection{Decisiones técnicas}
+\label{sec:sp5-decisiones}
+
+\filasazules
+\begin{longtable}{L{3.6cm}L{11.4cm}}
+  \caption{Decisiones técnicas del frontend.\label{tab:sp5-decisiones}}\\
+  \toprule
+  \rowcolor{white}\textbf{Decisión} & \textbf{Motivo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Decisión} & \textbf{Motivo} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Primero el móvil & Los estilos base son los del móvil y se amplían con \texttt{@media (min-width)}. Dos saltos: \qty{600}{\px} (dos columnas) y \qty{1000}{\px} (escritorio). \\
+  Variables CSS & Colores, tipografías, radios y orden de las capas se definen una vez en \nolinkurl{css/base.css}, con los valores del mockup de Figma. Cambiar el naranja de la marca es cambiar una línea. \\
+  Nombres de clase con BEM & \texttt{bloque\_\_elemento-{}-variante} (\texttt{tarjeta\_\_foto}, \texttt{boton-{}-naranja}). Se sabe a qué componente pertenece cada clase y no hay estilos que se pisen. \\
+  Nombres en español & Clases, identificadores, variables y comentarios en español, como el resto del proyecto y la base de datos. \\
+  Tipografías & Oswald para títulos y Barlow para texto, las del mockup, servidas por Google Fonts con \texttt{display=swap} para que el texto se vea mientras cargan. \\
+  Iconos & SVG de trazo guardados en \nolinkurl{css/iconos.css} y pintados con \texttt{mask}: toman el color y el tamaño del texto. No se descarga ninguna fuente de iconos. \\
+  Fotografías & Las del mockup (Unsplash y Pexels, licencia gratuita), reducidas a \qty{960}{\px} de ancho y con \texttt{loading="lazy"}: solo se descargan al acercarse a ellas. \\
+  Datos del catálogo & Mientras no haya servidor, salen de \nolinkurl{js/datos.js}, con los mismos nombres de campo que las columnas de la base de datos (\nolinkurl{HermagasSLTW.sql}). \\
+  Accesibilidad & Enlace «Saltar al contenido», foco del teclado siempre visible, texto alternativo en las fotos, etiquetas en todos los campos, contraste comprobado y \texttt{aria-expanded} en todo lo que se despliega. \\
+\end{longtable}
+\finfilasazules
+
+% ---------------------------------------------------------------
+\section{Stacks tecnológicos}
+\label{sec:sp5-stacks}
+
+\subsection{Qué es un stack}
+\label{sec:sp5-que-es-stack}
+
+Un \emph{stack} («pila») tecnológico es el conjunto de tecnologías que, una encima de otra, hacen funcionar una aplicación web. Se suele dividir en capas:
+
+\begin{itemize}
+  \item \textbf{Frontend}: lo que se ejecuta en el navegador (HTML, CSS, JavaScript y, si se usan, sus \emph{frameworks}).
+  \item \textbf{Backend}: el programa que se ejecuta en el servidor, recibe las peticiones, aplica las reglas del negocio y genera las respuestas (PHP, Node.js, Python, Java, C\#\ldots).
+  \item \textbf{Base de datos}: donde se guarda la información (MySQL, PostgreSQL, MongoDB\ldots).
+  \item \textbf{Servidor e infraestructura}: el sistema operativo y el servidor web que atienden las peticiones (Linux, Apache, Nginx) y dónde se alojan.
+\end{itemize}
+
+Muchos \emph{stacks} tienen nombre propio, formado con las iniciales de sus piezas.
+
+\subsection{Los stacks más extendidos}
+\label{sec:sp5-stacks-extendidos}
+
+\filasazules
+\begin{longtable}{L{2.3cm}L{4.1cm}L{4.1cm}L{4.1cm}}
+  \caption{Stacks más extendidos, con sus puntos fuertes y débiles.\label{tab:sp5-stacks}}\\
+  \toprule
+  \rowcolor{white}\textbf{Stack} & \textbf{Piezas} & \textbf{Puntos fuertes} & \textbf{Puntos débiles} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Stack} & \textbf{Piezas} & \textbf{Puntos fuertes} & \textbf{Puntos débiles} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  LAMP (y LEMP) & Linux, Apache (o Nginx), MySQL o MariaDB, PHP & El más veterano y extendido. Alojamiento barato en cualquier proveedor. Mucha documentación. Es la base de WordPress. & PHP mezcla con facilidad HTML y lógica si no se ordena el código. Menos adecuado para tiempo real. \\
+  MERN, MEAN, MEVN & MongoDB, Express, React (o Angular o Vue), Node.js & Un solo lenguaje (JavaScript) en cliente y servidor. Bueno para interfaces muy interactivas y tiempo real. & Más piezas y más complejidad. Muchas dependencias que actualizar. MongoDB encaja mal con datos muy relacionados. \\
+  Python: Django o Flask & Python, Django o Flask, PostgreSQL & Django trae de serie panel de administración, formularios y seguridad. Python es fácil de leer. & Alojamiento algo más caro y menos habitual que PHP. \\
+  Java: Spring & Java, Spring Boot, base de datos relacional & Robusto y habitual en banca y gran empresa. & Pesado y lento de montar para una web pequeña. \\
+  .NET & C\#, ASP.NET Core, SQL Server & Muy completo, buen rendimiento, respaldo de Microsoft. & Ligado al entorno de Microsoft; licencias de SQL Server. \\
+  Ruby on Rails & Ruby, Rails, PostgreSQL & Muy productivo: mucha funcionalidad con poco código. & Comunidad en retroceso; menos oferta de alojamiento. \\
+  Jamstack & JavaScript, API y páginas generadas de antemano (Astro, Next.js\ldots) & Páginas estáticas muy rápidas y seguras, servidas desde una CDN. & Lo dinámico (cesta, área privada) depende de servicios externos o funciones aparte. \\
+  CMS: WordPress & WordPress sobre LAMP, con WooCommerce para vender & Web y tienda en marcha en poco tiempo y sin programar. El cliente edita los contenidos. & Menos control sobre el código; depende de \emph{plugins} que hay que mantener actualizados por seguridad. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Cuál es el más extendido}
+\label{sec:sp5-mas-extendido}
+
+Depende de qué se mida, y las dos medidas habituales dan respuestas distintas:
+
+\begin{itemize}
+  \item \textbf{Por número de webs publicadas}, el más extendido es LAMP. Según W3Techs, que analiza los sitios web más visitados, PHP está en torno al \qty{70}{\percent} de las webs cuyo lenguaje de servidor se conoce (entre el \qty{70}{\percent} y el \qty{75}{\percent} según la fecha de la muestra de 2026), muy por delante de Ruby y de JavaScript en el servidor, que rondan el \qty{6}{\percent} cada uno. Buena parte de ese dominio se debe a WordPress.
+  \item \textbf{Por uso entre programadores}, manda JavaScript. En la encuesta anual de Stack Overflow de 2025, Node.js y React son las dos tecnologías web más usadas (cada una por cerca de la mitad de los encuestados), y PostgreSQL es la base de datos más usada, por delante de MySQL.
+\end{itemize}
+
+Las dos cosas son ciertas a la vez: la mayoría de las webs que ya existen funcionan con PHP y MySQL, y la mayoría de los proyectos nuevos de empresas tecnológicas se hacen con JavaScript en cliente y servidor. Los porcentajes son aproximados: cambian con la fecha y con el grupo de encuestados.
+
+\subsection{Qué recomiendan los expertos}
+\label{sec:sp5-expertos}
+
+No hay un \emph{stack} «mejor» en general; las recomendaciones coinciden en elegir según el proyecto:
+
+\begin{itemize}
+  \item \textbf{Elegir por el problema y por el equipo}, no por la moda: qué tipo de web es, qué sabe el equipo, cuánto cuesta alojarla y quién la va a mantener.
+  \item \textbf{Preferir tecnología madura} para lo que no es el centro del negocio. Dan McKinley lo resume en \emph{Choose Boring Technology}: cada tecnología nueva tiene un coste de aprendizaje y de fallos desconocidos, y conviene gastarlo solo donde aporta.
+  \item \textbf{Dominar primero la base} (HTML, CSS y JavaScript) antes de usar \emph{frameworks}, como plantea el itinerario de MDN.
+  \item \textbf{Para una web de contenido o un comercio pequeño}, un \emph{stack} sencillo con páginas generadas en el servidor (LAMP, o un CMS) suele bastar; los \emph{frameworks} de JavaScript compensan en aplicaciones muy interactivas.
+  \item \textbf{La seguridad no depende del stack}, sino de cómo se programa: OWASP publica las mismas reglas (validar la entrada, sentencias preparadas, escapar la salida) para todos.
+\end{itemize}
+
+\subsection{Stack elegido para Hermagas}
+\label{sec:sp5-stack-hermagas}
+
+\filasazules
+\begin{longtable}{L{3cm}L{4cm}L{8cm}}
+  \caption{Stack de la web de Hermagas.\label{tab:sp5-stack-hermagas}}\\
+  \toprule
+  \rowcolor{white}\textbf{Capa} & \textbf{Tecnología} & \textbf{Motivo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Capa} & \textbf{Tecnología} & \textbf{Motivo} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Frontend & HTML5, CSS3 y JavaScript nativos & Lo pide el subproblema y basta para esta web (\cref{sec:sp5-por-que-nativo}). \\
+  Backend & Node.js con Express & Un solo lenguaje, JavaScript, en el navegador y en el servidor: los filtros de los formularios y las funciones de formato se escriben una vez y sirven en los dos lados. Es la tecnología web más usada entre programadores (\cref{sec:sp5-mas-extendido}). Express genera las páginas en el servidor con plantillas, lo que favorece el posicionamiento en buscadores. \\
+  Base de datos & MySQL (InnoDB, \texttt{utf8mb4}) & El modelo de datos ya está hecho en MySQL (\nolinkurl{HermagasSLTW.sql}): datos muy relacionados (clientes, presupuestos, pedidos, alquileres), con claves ajenas y restricciones \texttt{CHECK}. Por eso no se usa MongoDB, la base de datos habitual de los \emph{stacks} MERN y MEAN. \\
+  Servidor & Linux con Node.js & Un alojamiento con Node.js o un servidor virtual pequeño. \\
+\end{longtable}
+\finfilasazules
+
+Es decir, \textbf{Node.js, Express y MySQL con frontend nativo}: la parte de servidor de un \emph{stack} MERN, pero con una base de datos relacional y sin \emph{framework} en el navegador. El grupo valoró también PHP (LAMP), que es la opción más extendida y la más barata de alojar; se eligió Node.js por trabajar con un solo lenguaje en toda la web.
+
+El \emph{backend} se programará en los subproblemas siguientes; en este solo se deja preparado el \emph{frontend} para conectarlo (\cref{sec:sp5-conexion}). El montaje de las páginas ya se hace con Node.js (\cref{sec:sp5-montaje}).
+
+\subsection{Puntos fuertes y débiles de nuestra solución}
+\label{sec:sp5-fuertes-debiles}
+
+\textbf{Puntos fuertes.} Un solo lenguaje en el navegador y en el servidor. Carga rápida y sin dependencias en el navegador. Código que cualquiera del equipo puede leer. Las páginas las generará el servidor, así que los buscadores las leen completas. Un único modelo de datos relacional con las reglas del negocio dentro. La cabecera, el menú y el pie se escriben una sola vez.
+
+\textbf{Puntos débiles.} El alojamiento con Node.js es algo menos habitual y menos barato que el de PHP. El servidor traerá dependencias (Express y sus módulos) que hay que mantener actualizadas. El catálogo y la ficha de máquina se pintan con JavaScript y hoy no se ven con JavaScript desactivado (se avisa con \texttt{noscript}); con el servidor saldrán ya escritos en el HTML. No hay pruebas automáticas: se prueba a mano en el navegador. Los datos de las páginas son de ejemplo hasta que exista el servidor.
+
+% ---------------------------------------------------------------
+\section{Implementación del diseño}
+\label{sec:sp5-implementacion}
+
+\subsection{Organización del código}
+\label{sec:sp5-carpetas}
+
+\filasazules
+\begin{longtable}{L{4.6cm}L{10.4cm}}
+  \caption{Contenido de la carpeta \texttt{web/}.\label{tab:sp5-ficheros}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fichero o carpeta} & \textbf{Contenido} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fichero o carpeta} & \textbf{Contenido} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \nolinkurl{*.html} & Las 20 páginas del Visitante, ya montadas. Se abren sin servidor. \\
+  \nolinkurl{cliente/} & Las 6 páginas del Cliente registrado. \\
+  \nolinkurl{admin/} & Las 20 páginas del Administrador. \\
+  \nolinkurl{plantillas/marcos/} & Lo común a un grupo de páginas: \nolinkurl{sitio.html} (cabecera, menú y pie), \nolinkurl{suelta.html} (accesos), \nolinkurl{panel-admin.html} y \nolinkurl{panel-cliente.html} (barra superior y menú lateral). \\
+  \nolinkurl{plantillas/paginas/} & El contenido propio de cada página. \textbf{Es lo que se edita.} \\
+  \nolinkurl{herramientas/montar.js} & Programa de Node.js que mete cada página en su marco (\cref{sec:sp5-montaje}). \\
+  \nolinkurl{css/base.css} & Variables de diseño, tipografía y componentes comunes: botones, etiquetas y campos. \\
+  \nolinkurl{css/iconos.css} & Los iconos. \\
+  \nolinkurl{css/sitio.css} & Cabecera, menú, capas, pie, Inicio, catálogo y acceso. \\
+  \nolinkurl{css/paginas.css} & Fichas, servicios, contacto, cesta, textos legales y página 404. \\
+  \nolinkurl{css/panel.css} & Paneles: barra superior, menú lateral, contadores, tablas y formularios. \\
+  \nolinkurl{js/datos.js} & Máquinas de ejemplo, con los campos de la base de datos. \\
+  \nolinkurl{js/datos-panel.js} & Presupuestos, pedidos, clientes, alquileres, trabajos y servicios de ejemplo. \\
+  \nolinkurl{js/sitio.js} & Comportamiento común del sitio: menús, capas, \emph{cookies} y tarjeta de máquina. \\
+  \nolinkurl{js/inicio.js} & Carrusel de máquinas destacadas. \\
+  \nolinkurl{js/catalogo.js} & Filtros, orden y paginación del catálogo. \\
+  \nolinkurl{js/ficha.js} & Galería de fotos, cálculo del importe y ficha de máquina. \\
+  \nolinkurl{js/cesta.js} & Quitar artículos y botones de la cesta según su contenido. \\
+  \nolinkurl{js/validacion.js} & Filtros de todos los formularios. \\
+  \nolinkurl{js/panel.js} & Menú lateral, filtros de los listados y formularios de «Editar». \\
+  \nolinkurl{img/} & Logotipo en SVG y fotografías. \\
+\end{longtable}
+\finfilasazules
+
+Para ver la web basta abrir \nolinkurl{web/index.html} en el navegador; no necesita servidor ni instalación. Los paneles se abren desde \nolinkurl{web/cliente/index.html} y \nolinkurl{web/admin/index.html}.
+
+\subsection{Montaje de las páginas con Node.js}
+\label{sec:sp5-montaje}
+
+HTML no tiene una forma de incluir un fichero dentro de otro, así que la cabecera, el menú y el pie habría que copiarlos en las \num{46} páginas, y cambiar una opción del menú obligaría a tocarlas todas. Para evitarlo, cada página se escribe una sola vez con su contenido propio y una ficha con su título, su descripción y sus guiones; el programa \nolinkurl{herramientas/montar.js} la mete en su marco y escribe el \texttt{.html} final:
+
+\begin{lstlisting}[language=bash,numbers=none]
+cd web
+node herramientas/montar.js
+\end{lstlisting}
+
+No usa ninguna librería: solo Node.js. El resultado son páginas HTML normales, sin nada que el navegador tenga que montar. Cuando exista el servidor, este mismo reparto en marcos y páginas pasará a ser sus plantillas.
+
+\subsection{Páginas programadas}
+\label{sec:sp5-estado}
+
+La numeración es la de los árboles de contenidos del subproblema 4.
+
+\filasazules
+\begin{longtable}{L{2.5cm}L{1.2cm}L{5.3cm}L{6cm}}
+  \caption{Páginas programadas a 16 de noviembre de 2026.\label{tab:sp5-estado}}\\
+  \toprule
+  \rowcolor{white}\textbf{Perfil} & \textbf{N.º} & \textbf{Página} & \textbf{Fichero} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Perfil} & \textbf{N.º} & \textbf{Página} & \textbf{Fichero} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Visitante & \O & Inicio & \nolinkurl{index.html} \\
+  Visitante & 1 & Venta y alquiler de maquinaria & \nolinkurl{maquinaria.html} \\
+  Visitante & 1.1 & Ficha de la máquina & \nolinkurl{maquina.html} \\
+  Visitante & 2 & Servicios para maquinaria & \nolinkurl{servicios.html} \\
+  Visitante & 2.1 a 2.3 & Elevación, transporte y reparación & \nolinkurl{servicio-elevacion.html}, \nolinkurl{servicio-transporte.html}, \nolinkurl{servicio-reparacion.html} \\
+  Visitante & 3 & Quiénes somos y contacto & \nolinkurl{contacto.html} \\
+  Visitante & 4 & Cesta: artículos, entrega, datos y confirmaciones & \nolinkurl{cesta.html}, \nolinkurl{cesta-entrega.html}, \nolinkurl{cesta-datos.html}, \nolinkurl{cesta-gracias.html}, \nolinkurl{cesta-presupuesto.html}, \nolinkurl{cesta-solicitud.html} \\
+  Visitante & 4.1 & Acceso de clientes & \nolinkurl{acceso.html}, \nolinkurl{acceso-cesta.html} \\
+  Visitante & 5 & Aviso legal, privacidad y cookies & \nolinkurl{legal.html} \\
+  Visitante & --- & Mapa del sitio, error 404 y página provisional & \nolinkurl{mapa-del-sitio.html}, \nolinkurl{404.html}, \nolinkurl{proximamente.html} \\
+  Cliente & \O & Panel de cliente & \nolinkurl{cliente/index.html} \\
+  Cliente & 1 y 1.1 & Mis presupuestos y conversación & \nolinkurl{cliente/presupuestos.html}, \nolinkurl{cliente/presupuesto.html} \\
+  Cliente & 2 y 2.1 & Mis pedidos y alquileres y detalle & \nolinkurl{cliente/pedidos.html}, \nolinkurl{cliente/pedido.html} \\
+  Cliente & 3 & Mi cuenta & \nolinkurl{cliente/cuenta.html} \\
+  Administrador & --- & Acceso a la administración & \nolinkurl{admin/acceso.html} \\
+  Administrador & \O & Panel & \nolinkurl{admin/index.html} \\
+  Administrador & 1 y 1.1 & Catálogo; alta y edición de máquinas y servicios & \nolinkurl{admin/catalogo.html}, \nolinkurl{admin/maquina-nueva.html}, \nolinkurl{admin/maquinas-editar.html}, \nolinkurl{admin/servicio-nuevo.html}, \nolinkurl{admin/servicios-editar.html} \\
+  Administrador & 2 y 2.1 & Trabajos destacados; alta y edición & \nolinkurl{admin/trabajos.html}, \nolinkurl{admin/trabajo-nuevo.html}, \nolinkurl{admin/trabajos-editar.html} \\
+  Administrador & 3 y 3.1 & Presupuestos solicitados; responder & \nolinkurl{admin/presupuestos.html}, \nolinkurl{admin/presupuestos-responder.html} \\
+  Administrador & 4 y 4.1 & Seguimiento de pedidos; cambiar estado & \nolinkurl{admin/pedidos.html}, \nolinkurl{admin/pedidos-estado.html} \\
+  Administrador & 5 y 5.1 & Clientes registrados; alta y edición & \nolinkurl{admin/clientes.html}, \nolinkurl{admin/cliente-nuevo.html}, \nolinkurl{admin/clientes-editar.html} \\
+  Administrador & 6 y 6.1 & Alquileres de clientes; alta y edición & \nolinkurl{admin/alquileres.html}, \nolinkurl{admin/alquiler-nuevo.html}, \nolinkurl{admin/alquileres-editar.html} \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Qué funciona y qué no sin servidor.} Funciona todo lo que ocurre en el navegador: la navegación completa sin enlaces rotos, los menús y las capas, los filtros del catálogo y de los listados, la galería y el cálculo del importe de las fichas, la validación de todos los formularios y el relleno de los formularios de «Editar» con datos de ejemplo. No funciona lo que necesita guardar o leer datos: la cesta enseña siempre los mismos artículos de ejemplo, «Entrar» pasa al panel sin comprobar la contraseña y ningún formulario guarda nada. Cuando un formulario es correcto, pasa a la página siguiente del flujo o avisa de que los datos se guardarán cuando esté el servidor.
+
+\subsection{Del mockup al código}
+\label{sec:sp5-mockup-codigo}
+
+Cada página se ha programado con su mockup de Figma delante, con los mismos colores, tipografías, textos, fotografías y logotipo (descargados del propio archivo de Figma). Las \cref{fig:sp5-inicio,fig:sp5-catalogo,fig:sp5-ficha,fig:sp5-servicios,fig:sp5-cesta,fig:sp5-admin,fig:sp5-cliente} son capturas del navegador, no del mockup.
+
+\captura{inicio.png}{Inicio programada en HTML, CSS y JavaScript, a \qty{1280}{\px}. Las máquinas destacadas salen de los datos: cambian cuando el administrador destaca otras.}{fig:sp5-inicio}
+
+\captura{catalogo.png}{Catálogo de maquinaria: filtros a la izquierda, orden, tarjetas y paginación.}{fig:sp5-catalogo}
+
+\captura{ficha.png}{Ficha de la máquina (1.1): galería, precio, alquiler con fechas, características y descripción. Se pinta con los datos de la máquina que indica la dirección.}{fig:sp5-ficha}
+
+\captura{servicios.png}{Servicios para maquinaria (2), con el bloque «Un solo proveedor para toda su obra».}{fig:sp5-servicios}
+
+\captura{cesta.png}{Cesta (4), paso 1, con un artículo a consultar: solo se puede solicitar presupuesto. Al quitarlo aparece «Continuar con la compra».}{fig:sp5-cesta}
+
+\captura{admin.png}{Panel de administración, con el menú lateral desplegado entero.}{fig:sp5-admin}
+
+\captura{cliente-presupuesto.png}{Área del Cliente registrado: conversación del presupuesto (1.1), con aceptar, pedir otro o rechazar.}{fig:sp5-cliente}
+
+Cambios respecto al mockup, para cumplir los criterios de evaluación:
+
+\begin{itemize}
+  \item \textbf{«Servicios» tiene un segundo nivel} con las tres fichas de servicio (\cref{fig:sp5-submenu}), porque los criterios piden un menú horizontal de dos niveles.
+  \item \textbf{Flechas en el menú lateral del Administrador}, para desplegar y recoger cada nivel, como pide este subproblema.
+  \item \textbf{Todas las operaciones del Administrador en el menú lateral} (\cref{sec:sp5-menu-lateral}): las acciones que en el mockup estaban en cada fila de los listados («Editar», «Publicar»\ldots) pasan a ser subopciones del menú. Es un cambio de diseño decidido el 16 de noviembre de 2026, posterior a la entrega del mockup.
+  \item \textbf{El buscador de la cabecera funciona}: abre una capa de búsqueda y lleva al catálogo filtrado por el texto escrito.
+  \item \textbf{La compra tiene los cuatro pasos de la barra} (Cesta, Entrega, Datos y Pago). En el mockup el botón «Comprar» estaba en el paso de entrega y no había pantalla de datos; se ha añadido el paso 3 con los datos de contacto y de facturación y la casilla de privacidad, como en el diagrama de flujo corregido. El paso 4 es la pasarela del banco.
+  \item \textbf{Páginas que no tenían mockup}: mapa del sitio y página de error 404, que piden los criterios de evaluación de páginas web.
+\end{itemize}
+
+\subsection{Adaptación al móvil}
+\label{sec:sp5-movil}
+
+El mockup solo se hizo para escritorio; la versión de móvil sigue los wireframes de \qty{375}{\px}. En el móvil el menú principal, los filtros del catálogo y el menú lateral de los paneles pasan a ser capas que entran desde un lado (\cref{fig:sp5-movil-sitio,fig:sp5-movil-paneles}), las rejillas pasan a una columna y las tablas del panel se desplazan dentro de su caja.
+
+\captura{movil-sitio.png}{Móvil (\qty{375}{\px}): Inicio, menú principal abierto como capa lateral y aviso de cookies de la primera visita.}{fig:sp5-movil-sitio}
+
+\captura{movil-paneles.png}{Móvil (\qty{375}{\px}): catálogo filtrado con sus pastillas, filtros como capa lateral y menú lateral del panel de administración.}{fig:sp5-movil-paneles}
+
+\subsection{Preparado para conectar el servidor}
+\label{sec:sp5-conexion}
+
+\begin{itemize}
+  \item Los campos de los formularios se llaman como las columnas de la base de datos (\texttt{razon\_social}, \texttt{cif}, \texttt{contacto}, \texttt{telefono}, \texttt{login}).
+  \item Los valores de los filtros del catálogo son los de los \texttt{ENUM} de la base de datos (\nolinkurl{plataforma_elevadora}, \nolinkurl{segunda_mano_revisada}\ldots).
+  \item La dirección de cada máquina se genera con una función \texttt{slug} a partir de su nombre, como indica el comentario de la base de datos, en lugar de guardarla.
+  \item Solo se muestran las máquinas con \texttt{estado\_publicacion = 'publicada'}.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Formularios y filtros de la información de entrada}
+\label{sec:sp5-formularios}
+
+\subsection{Qué información se intercambia}
+\label{sec:sp5-intercambio}
+
+Antes de programar un formulario hay que saber qué información va del usuario a la web y dónde acabará. En la web de Hermagas, por perfil:
+
+\filasazules
+\begin{longtable}{L{4.2cm}L{6.3cm}L{4.5cm}}
+  \caption{Información de entrada de la web y su destino en la base de datos.\label{tab:sp5-intercambio}}\\
+  \toprule
+  \rowcolor{white}\textbf{Formulario} & \textbf{Información que entra} & \textbf{Destino} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Formulario} & \textbf{Información que entra} & \textbf{Destino} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Buscador y filtros del catálogo & Texto buscado, modalidad, tipo, estado, orden y página & No se guarda: filtra \texttt{maquinas} \\
+  Crear cuenta & Razón social, CIF o NIF, contacto, teléfono, correo y contraseña & \texttt{usuarios} y \texttt{clientes} \\
+  Entrar & Correo (o usuario) y contraseña & Se compara con \texttt{usuarios} \\
+  Ficha de máquina o servicio & Compra o alquiler, fechas, origen y destino del transporte, avería & \texttt{datos\_items} \\
+  Cesta: compra & Contacto, entrega, NIF o CIF, dirección de facturación y pago & \texttt{datos} y \texttt{pedidos} \\
+  Cesta: presupuesto & Contacto, municipio de la obra y mensaje & \texttt{datos} y \texttt{presupuestos} \\
+  Administrador & Máquinas, servicios, trabajos, fotos, respuestas a presupuestos y estados & Todas las tablas \\
+\end{longtable}
+\finfilasazules
+
+Están programados todos; ninguno guarda datos hasta que exista el servidor.
+
+\subsection{Cómo se diseña un formulario}
+\label{sec:sp5-diseno-formularios}
+
+Reglas aplicadas en los formularios de la web:
+
+\begin{itemize}
+  \item \textbf{Pedir solo lo necesario.} Crear cuenta tiene siete campos, los que la base de datos exige.
+  \item \textbf{Una etiqueta visible por campo}, encima de él y unida con \texttt{for}. El texto de ejemplo (\texttt{placeholder}) no sustituye a la etiqueta, porque desaparece al escribir.
+  \item \textbf{Marcar lo obligatorio} con un asterisco.
+  \item \textbf{El tipo de campo adecuado}: \texttt{type="email"}, \texttt{type="tel"} y \texttt{inputmode} sacan en el móvil el teclado que toca, y \texttt{autocomplete} deja que el navegador rellene los datos y proponga contraseñas.
+  \item \textbf{Opciones cerradas mejor que texto libre}: botones de opción y casillas en los filtros. Lo que no se puede escribir no hay que validarlo en el cliente.
+  \item \textbf{Ayuda antes del error}: la regla de la contraseña se ve desde el principio, con un medidor de fuerza.
+  \item \textbf{Errores junto al campo}, en texto, con el motivo y un ejemplo; no solo un borde rojo. Al enviar, el foco va al primer campo con error.
+  \item \textbf{No borrar lo escrito} cuando hay un error.
+  \item \textbf{Agrupar}: los campos cortos relacionados van en la misma fila en escritorio y en una columna en el móvil.
+\end{itemize}
+
+\subsection{Filtros definidos para cada campo}
+\label{sec:sp5-filtros}
+
+Un filtro tiene dos partes: \textbf{limpiar} (dejar el dato en un formato único) y \textbf{validar} (aceptarlo o rechazarlo con un mensaje). Los límites de longitud son los de las columnas de la base de datos.
+
+\filasazules
+\begin{longtable}{L{2.7cm}L{4.4cm}L{5.5cm}L{1.9cm}}
+  \caption{Filtros de los formularios de acceso y de creación de cuenta.\label{tab:sp5-filtros}}\\
+  \toprule
+  \rowcolor{white}\textbf{Campo} & \textbf{Limpieza} & \textbf{Validación} & \textbf{Longitud} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Campo} & \textbf{Limpieza} & \textbf{Validación} & \textbf{Longitud} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Razón social o nombre & Quitar espacios de los extremos y dejar uno entre palabras & Solo letras, números y los signos de un nombre de empresa (. , \& - /). Rechaza \texttt{<} y \texttt{>} & 2 a 150 \\
+  CIF o NIF & Mayúsculas; quitar espacios, puntos y guiones & Formato de NIF, NIE o CIF \textbf{y} letra o dígito de control correctos & Hasta 15 \\
+  Persona de contacto & Como la razón social & Solo letras, espacios, guiones y apóstrofos & 2 a 100 \\
+  Teléfono & Quitar separadores y el prefijo +34; agrupar como 600 12 34 56 & 9 cifras que empiezan por 6, 7, 8 o 9 & Hasta 20 \\
+  Correo electrónico & Quitar espacios; minúsculas & Forma \texttt{nombre@dominio.ext} & Hasta 120 \\
+  Contraseña nueva & Ninguna (los espacios cuentan) & Al menos una letra y un número & 8 a 72 \\
+  Repetir la contraseña & Ninguna & Igual que la contraseña & --- \\
+  Política de privacidad & --- & Casilla marcada & --- \\
+  Contraseña (entrar) & Ninguna & No vacía & Hasta 72 \\
+  Nombre y apellidos & Como la razón social & Solo letras, espacios, guiones y apóstrofos & 2 a 100 \\
+  Texto corto (dirección, municipio, origen, destino) & Como la razón social & No admite los signos \texttt{<} y \texttt{>} & Según la columna \\
+  Texto largo (mensaje, avería) & Quitar espacios de los extremos & Al menos 10 caracteres; no admite \texttt{<} y \texttt{>} & 300 a 1000 \\
+  Código postal & Quitar espacios & 5 cifras, de 01000 a 52999 & 5 \\
+  Fechas & Ninguna & Fecha válida, no anterior a hoy, y la final no anterior a la inicial & --- \\
+  Importe (panel) & Quitar espacios, el signo € y los puntos de millar; coma decimal a punto & Número con dos decimales como mucho & Hasta 12 \\
+  Año de la máquina & Quitar espacios & Entre 1950 y el año que viene & 4 \\
+  Fotos (panel) & --- & Como mucho 8 (4 en un trabajo), JPG o PNG, hasta 5 MB cada una & --- \\
+  Listas y opciones & --- & Hay que elegir una opción de la lista & --- \\
+\end{longtable}
+\finfilasazules
+
+El máximo de 72 caracteres de la contraseña es el que admite bcrypt, el algoritmo con el que el servidor la guardará cifrada.
+
+En el \textbf{catálogo}, la entrada llega por la dirección de la página (\texttt{?modalidad=alquiler\&tipo=grua}), que cualquiera puede escribir a mano. Se filtra igual que un formulario, con \textbf{listas cerradas}: solo se aceptan los valores conocidos de modalidad, tipo, estado y orden; lo demás se ignora. El texto buscado se recorta a 60 caracteres y la página tiene que ser un entero positivo (\cref{lst:sp5-url}).
+
+\subsection{Implementación}
+\label{sec:sp5-implementacion-filtros}
+
+Los filtros se aplican en tres niveles, de más simple a más completo:
+
+\textbf{1. Atributos de HTML5.} El propio campo declara su tipo, si es obligatorio y su longitud máxima (\cref{lst:sp5-campo}). Funcionan aunque falle JavaScript. El atributo \texttt{data-filtro} indica qué filtro de JavaScript le corresponde, y \texttt{aria-describedby} une el campo con su mensaje de error para los lectores de pantalla.
+
+\lstinputlisting[language=HTML,firstline=71,lastline=77,
+  caption={Campo «CIF o NIF» del formulario de creación de cuenta (\texttt{plantillas/paginas/acceso.html}).},
+  label={lst:sp5-campo}]{web/plantillas/paginas/acceso.html}
+
+\textbf{2. JavaScript.} \nolinkurl{js/validacion.js} tiene un objeto \texttt{FILTROS} con un filtro por tipo de dato (\cref{lst:sp5-filtro-cif}). Cada campo se limpia y se comprueba al salir de él y, si ya estaba en rojo, se vuelve a comprobar mientras se corrige. Al enviar se comprueban todos. Añadir un formulario nuevo no necesita más JavaScript: basta poner \texttt{data-validar} en el formulario y \texttt{data-filtro} en sus campos.
+
+\lstinputlisting[language=JavaScript,firstline=79,lastline=89,
+  caption={Filtro del CIF o NIF: limpieza y validación (\texttt{web/js/validacion.js}).},
+  label={lst:sp5-filtro-cif}]{web/js/validacion.js}
+
+\lstinputlisting[language=JavaScript,firstline=28,lastline=41,
+  caption={Filtro de los parámetros de la dirección del catálogo con listas cerradas (\texttt{web/js/catalogo.js}).},
+  label={lst:sp5-url}]{web/js/catalogo.js}
+
+Dos reglas generales completan los filtros: un campo \textbf{opcional} que se deja vacío es correcto, y un campo \textbf{oculto} no se comprueba (por ejemplo, la dirección de la obra cuando se elige la recogida en el taller, o las fechas cuando se elige «Compra»).
+
+\textbf{3. Servidor.} Repetirá todos los filtros antes de guardar (\cref{sec:sp5-cliente-servidor}). Como el servidor será Node.js, los filtros de \nolinkurl{js/validacion.js} se podrán usar tal cual en él, sin escribirlos dos veces. Pendiente del \emph{backend}.
+
+Las \cref{fig:sp5-errores,fig:sp5-correcto} muestran el resultado. Los filtros se han probado con datos válidos y no válidos: NIF, NIE y CIF con el control correcto e incorrecto, teléfonos con prefijo y con separadores, correos sin dominio y un intento de escribir etiquetas HTML en el nombre.
+
+\captura{acceso-errores.png}{Crear cuenta con datos incorrectos: resumen arriba, cada error junto a su campo con un ejemplo, y los campos correctos en verde. El teléfono se ha reescrito con su formato.}{fig:sp5-errores}
+
+\captura{acceso-correcto.png}{Crear cuenta con todos los datos correctos. El CIF y el correo se han normalizado (mayúsculas y minúsculas) y el medidor marca una contraseña fuerte.}{fig:sp5-correcto}
+
+\captura{cesta-errores.png}{Paso de entrega de la cesta al continuar sin rellenar la dirección: los campos de la obra solo se piden con «Entrega en la obra».}{fig:sp5-cesta-errores}
+
+\captura{catalogo-filtrado.png}{Catálogo filtrado desde la dirección: plataformas elevadoras en alquiler, por precio de menor a mayor. Cada filtro activo es una pastilla que se quita con un clic.}{fig:sp5-filtrado}
+
+% ---------------------------------------------------------------
+\section{¿Filtros en el cliente o en el servidor?}
+\label{sec:sp5-cliente-servidor}
+
+\filasazules
+\begin{longtable}{L{3.2cm}L{5.9cm}L{5.9cm}}
+  \caption{Validación en el cliente y en el servidor.\label{tab:sp5-cliente-servidor}}\\
+  \toprule
+  \rowcolor{white}& \textbf{En el cliente (navegador)} & \textbf{En el servidor} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}& \textbf{En el cliente (navegador)} & \textbf{En el servidor} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Para qué sirve & Ayudar al usuario: avisa al momento, sin esperar ni recargar & Proteger los datos: es la única comprobación de la que se puede uno fiar \\
+  ¿Se puede saltar? & Sí: desactivando JavaScript, cambiando el HTML o enviando la petición con otra herramienta & No: está fuera del alcance del usuario \\
+  Qué puede comprobar & Formato, longitud, obligatorios, coincidencia de campos & Lo mismo y además lo que depende de los datos guardados: que el correo o el CIF no estén ya registrados, que la máquina exista, que el precio sea el real, permisos \\
+  Coste & Ninguna petición al servidor & Una petición por envío \\
+  Tecnologías & Atributos de HTML5 (\texttt{required}, \texttt{type}, \texttt{pattern}, \texttt{maxlength}), la API de validación del navegador y JavaScript. Con \emph{frameworks}: validadores de Angular, React Hook Form o esquemas como Zod & En Node.js: las mismas funciones de JavaScript del cliente, o librerías como express-validator, Joi o Zod, y sentencias preparadas con el módulo \texttt{mysql2}. En otros \emph{stacks}: \texttt{filter\_var} y PDO (PHP), formularios de Django (Python), Bean Validation (Java) \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Conclusión: en los dos, porque hacen cosas distintas.} La validación en el cliente es una cuestión de usabilidad y la del servidor es una cuestión de seguridad. OWASP lo resume así: la validación de la entrada debe hacerse siempre en el servidor, y la del cliente solo se añade por comodidad del usuario. Si hubiera que elegir una, sería la del servidor.
+
+En Hermagas habrá además una tercera barrera, la propia \textbf{base de datos}, que ya rechaza lo que no cumple sus reglas: columnas \texttt{NOT NULL}, longitudes máximas, valores cerrados con \texttt{ENUM}, correo y CIF únicos (\texttt{UNIQUE}) y restricciones \texttt{CHECK} (por ejemplo, que un importe no sea negativo).
+
+% ---------------------------------------------------------------
+\section{Medidas de seguridad}
+\label{sec:sp5-seguridad}
+
+La regla general es \textbf{no fiarse nunca de la información de entrada}: formularios, parámetros de la dirección, \emph{cookies} y ficheros subidos. La \cref{tab:sp5-seguridad} recoge los ataques que pueden venir incrustados en esa información, la medida contra cada uno y su estado.
+
+\filasazules
+\begin{longtable}{L{3cm}L{4.1cm}L{4.9cm}L{2.4cm}}
+  \caption{Ataques en la información de entrada y medidas de seguridad.\label{tab:sp5-seguridad}}\\
+  \toprule
+  \rowcolor{white}\textbf{Ataque} & \textbf{En qué consiste} & \textbf{Medida} & \textbf{Estado} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Ataque} & \textbf{En qué consiste} & \textbf{Medida} & \textbf{Estado} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & Los datos se escriben en la página como texto (\texttt{textContent}), nunca como HTML. En el servidor, plantillas que escapan la salida. Cabecera \emph{Content-Security-Policy} (módulo \texttt{helmet}); las páginas no llevan estilos ni guiones en línea para poder activarla & Hecho en el frontend; resto, backend \\
+  Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas (\texttt{mysql2}): los datos nunca se pegan en el texto de la consulta & Backend \\
+  Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha y los listados; resto, backend \\
+  CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario y \emph{cookie} de sesión \texttt{SameSite} & Backend \\
+  Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt, nunca en claro. HTTPS en toda la web & Backend \\
+  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. Límite de intentos y espera creciente en el servidor & Hecho el mínimo; resto, backend \\
+  Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Backend \\
+  Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{Secure} y \texttt{SameSite}; cambiar el identificador al entrar; cierre por inactividad & Backend \\
+  Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho el aviso en el frontend; resto, backend \\
+  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto y límite de envíos por dirección IP & Backend \\
+  Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho el \texttt{noindex}; resto, backend \\
+\end{longtable}
+\finfilasazules
+
+La medida contra XSS ya aplicada está en la función con la que se crea todo el HTML dinámico (\cref{lst:sp5-crear}): el texto se asigna con \texttt{textContent}, de modo que si el nombre de una máquina contuviera una etiqueta \texttt{<script>} se vería escrita en la tarjeta, sin ejecutarse.
+
+\lstinputlisting[language=JavaScript,firstline=43,lastline=50,
+  caption={Creación de elementos sin \texttt{innerHTML} (\texttt{web/js/sitio.js}).},
+  label={lst:sp5-crear}]{web/js/sitio.js}
+
+% ---------------------------------------------------------------
+\section{Menús}
+\label{sec:sp5-menus}
+
+\subsection{Qué menú usar según la cantidad de información}
+\label{sec:sp5-tipos-menu}
+
+\filasazules
+\begin{longtable}{L{3.6cm}L{4.6cm}L{6.8cm}}
+  \caption{Tipos de menú según la cantidad de información.\label{tab:sp5-menus}}\\
+  \toprule
+  \rowcolor{white}\textbf{Cuánta información} & \textbf{Menú adecuado} & \textbf{En la web de Hermagas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Cuánta información} & \textbf{Menú adecuado} & \textbf{En la web de Hermagas} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Pocas secciones (hasta 7) & Barra horizontal siempre visible & Menú principal: tres opciones, más buscar, WhatsApp, acceder y cesta \\
+  Secciones con pocas subsecciones & Barra con desplegable de dos niveles & «Servicios» despliega sus tres fichas \\
+  Muchas categorías con muchas subcategorías & Megamenú: un panel ancho con columnas & No hace falta: el catálogo tiene cuatro tipos de máquina, que van como filtros \\
+  Pantalla pequeña & Botón de menú que abre una capa lateral o a pantalla completa & Menú principal en el móvil \\
+  Aplicación con muchas secciones y acciones & Menú lateral vertical con niveles desplegables & Paneles del Administrador y del Cliente registrado \\
+  Saber dónde se está & Ruta de navegación («migas de pan») & Inicio › Venta y alquiler de maquinaria \\
+  Acotar un listado & Filtros y orden & Columna de filtros del catálogo \\
+  Enlaces secundarios y legales & Pie de página en columnas & Pie con contacto, horario, secciones e información legal \\
+\end{longtable}
+\finfilasazules
+
+Los criterios de usabilidad del profesor piden entre 4 y 7 opciones por menú, etiquetas claras y un menú principal siempre presente: una barra horizontal solo sirve mientras las opciones caben en una línea; a partir de ahí hay que agrupar en niveles o pasar a un menú vertical, que crece hacia abajo sin límite.
+
+\subsection{Menú principal de dos niveles}
+\label{sec:sp5-menu-principal}
+
+Es una lista (\texttt{ul}) dentro de un \texttt{nav}. En escritorio se pinta como una barra fija arriba, que no se pierde al desplazarse; «Servicios» lleva un botón que despliega el segundo nivel (\cref{fig:sp5-submenu}). Se abre al pasar el ratón, con el teclado o con el dedo, y se cierra al salir o con la tecla Escape. La opción de la página actual queda subrayada en naranja. En el móvil el mismo HTML se convierte en una capa lateral (\cref{fig:sp5-movil-sitio}): no hay dos menús, sino uno con dos estilos.
+
+\captura{submenu.png}{Menú principal en escritorio con el segundo nivel de «Servicios» desplegado.}{fig:sp5-submenu}
+
+\subsection{Menú lateral con varios niveles desplegables y retráctiles}
+\label{sec:sp5-menu-lateral}
+
+El menú lateral del panel del Administrador tiene \textbf{tres niveles}:
+
+\begin{enumerate}
+  \item \textbf{Grupo}: «Contenido de la web», «Clientes y ventas» y «Clientes».
+  \item \textbf{Sección}: una por cada página del árbol del Administrador (Catálogo, Trabajos destacados, Presupuestos solicitados\ldots), con su icono y, si hay algo pendiente, un contador.
+  \item \textbf{Subopciones}: todo lo que se puede hacer en la sección: ver el listado, dar de alta y editar («Ver máquinas y servicios», «+ Nueva máquina», «Editar máquinas»\ldots).
+\end{enumerate}
+
+\textbf{Todas las operaciones están en el menú.} Las subopciones recogen todo lo que el administrador puede hacer en cada sección (\cref{tab:sp5-lateral}). Las acciones no se reparten por las filas de los listados, que son solo de consulta: para cambiar una máquina no hay un «Editar» en cada fila del catálogo, sino la subopción «Editar máquinas», donde se elige la máquina en una lista y aparece su formulario ya relleno (\cref{fig:sp5-admin-editar}). Publicar, ocultar o destacar en Inicio se hace dentro de ese formulario. «Responder presupuestos» y «Cambiar estado de pedidos» funcionan igual (\cref{fig:sp5-admin-responder}). Así el menú enseña de un vistazo qué operaciones existen, que es lo que valora la hoja de evaluación del diseño («menú y submenús que indican claramente las operaciones que puede realizar»). Los listados se ven en gris y las acciones en naranja.
+
+\filasazules
+\begin{longtable}{L{4.2cm}L{4.6cm}L{6.4cm}}
+  \caption{Subopciones del menú lateral del Administrador.\label{tab:sp5-lateral}}\\
+  \toprule
+  \rowcolor{white}\textbf{Sección} & \textbf{Ver} & \textbf{Acciones} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Sección} & \textbf{Ver} & \textbf{Acciones} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Catálogo & Ver máquinas y servicios & Nueva máquina, Editar máquinas, Nuevo servicio, Editar servicios \\
+  Trabajos destacados & Ver trabajos en Inicio & Nuevo trabajo, Editar trabajos \\
+  Presupuestos solicitados & Pendientes de Hermagas, Todos los presupuestos & Responder presupuestos \\
+  Seguimiento de pedidos & Por preparar, Todos los pedidos & Cambiar estado de pedidos \\
+  Clientes registrados & Ver clientes & Nuevo cliente, Editar clientes \\
+  Alquileres de clientes & Ver alquileres & Nuevo alquiler, Editar alquileres \\
+\end{longtable}
+\finfilasazules
+
+Los niveles 1 y 2 se despliegan y se recogen con su flecha (\cref{fig:sp5-plegado}). En el HTML son listas anidadas (\cref{lst:sp5-lateral-html}): cada botón indica en \texttt{aria-controls} qué lista controla y en \texttt{aria-expanded} si está abierta.
+
+\lstinputlisting[language=HTML,firstline=56,lastline=77,
+  caption={Primer grupo del menú lateral: grupo, sección «Catálogo» y sus subopciones (\texttt{plantillas/marcos/panel-admin.html}).},
+  label={lst:sp5-lateral-html}]{web/plantillas/marcos/panel-admin.html}
+
+El JavaScript es el mismo para todos los niveles (\cref{lst:sp5-lateral-js}): muestra u oculta la lista, actualiza \texttt{aria-expanded} (con lo que el CSS gira la flecha) y guarda el estado en el navegador, para que el administrador encuentre el menú como lo dejó. Un nivel nunca se recoge al cargar si dentro está la página actual.
+
+\lstinputlisting[language=JavaScript,linerange={36-40,60-74},
+  caption={Despliegue y recogida de los niveles del menú lateral (\texttt{web/js/panel.js}).},
+  label={lst:sp5-lateral-js}]{web/js/panel.js}
+
+\captura{admin-editar.png}{«Editar máquinas»: se elige la máquina en la lista y su formulario aparece relleno. La subopción actual queda marcada en el menú.}{fig:sp5-admin-editar}
+
+\captura{admin-responder.png}{«Responder presupuestos»: solicitud elegida, mensaje del cliente, formulario del presupuesto, datos de contacto y nota interna.}{fig:sp5-admin-responder}
+
+\captura{admin-catalogo.png}{Listado del catálogo, de consulta, con sus filtros. Las operaciones están en el menú y se recuerdan encima del listado.}{fig:sp5-admin-catalogo}
+
+El área del Cliente registrado usa el mismo menú lateral, con sus propias secciones: «Mis presupuestos», «Mis pedidos y alquileres» y «Mi cuenta».
+
+\captura{admin-plegado.png}{Menú lateral con la sección «Catálogo» y el grupo «Clientes y ventas» recogidos.}{fig:sp5-plegado}
+
+% ---------------------------------------------------------------
+\section{Capas}
+\label{sec:sp5-capas}
+
+Una capa es un bloque (normalmente un \texttt{div}) que se saca del flujo normal de la página y se coloca encima de ella. Se consigue con tres propiedades de CSS:
+
+\begin{itemize}
+  \item \texttt{position}: \texttt{absolute} (respecto a su contenedor), \texttt{fixed} (respecto a la ventana, no se mueve al desplazarse) o \texttt{sticky} (se queda pegada al llegar arriba).
+  \item \texttt{z-index}: el orden de apilamiento; la capa con el número mayor queda encima.
+  \item \texttt{hidden}, \texttt{visibility} o \texttt{transform}: para mostrarla, ocultarla o hacerla entrar desde un lado.
+\end{itemize}
+
+Las capas permiten dar acceso a mucha información sin cambiar de página y sin ocupar sitio hasta que hace falta. La \cref{tab:sp5-capas} recoge las de la web.
+
+\filasazules
+\begin{longtable}{L{3.7cm}L{3.6cm}L{7.7cm}}
+  \caption{Capas de la web de Hermagas, de abajo arriba.\label{tab:sp5-capas}}\\
+  \toprule
+  \rowcolor{white}\textbf{Capa} & \textbf{Posición y orden} & \textbf{Para qué} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Capa} & \textbf{Posición y orden} & \textbf{Para qué} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Degradado sobre la foto de portada & Dos fondos superpuestos & Que el titular blanco se lea sobre cualquier foto \\
+  Etiquetas sobre la foto de la tarjeta & \texttt{absolute} & «Alquiler», «Revisada»\ldots{} sin quitar sitio a la foto \\
+  Enlace estirado de la tarjeta & \texttt{absolute}, invisible & Toda la tarjeta se puede pulsar, con un solo enlace en el HTML \\
+  Cabecera y barra del panel & \texttt{sticky}, 100 & El menú principal sigue visible al desplazarse \\
+  Botón «Ir arriba» & \texttt{fixed}, 100 & Aparece al bajar más de una pantalla \\
+  Submenú de «Servicios» & \texttt{absolute}, bajo su opción & Segundo nivel del menú \\
+  Capa de búsqueda & \texttt{absolute}, bajo la cabecera & Buscar desde cualquier página \\
+  Velo & \texttt{fixed}, 200 & Oscurece la página bajo un panel abierto; un clic en él lo cierra \\
+  Paneles laterales: menú del móvil, filtros y menú del panel & \texttt{fixed}, 300 & Menús completos en pantallas pequeñas \\
+  Aviso de \emph{cookies} & \texttt{fixed}, 400 & Primera visita: bloquea la página hasta elegir \\
+\end{longtable}
+\finfilasazules
+
+El orden de las capas está definido una sola vez, como variables (\cref{lst:sp5-capas}), para que no haya números de \texttt{z-index} sueltos por el CSS.
+
+\lstinputlisting[language=CSS,firstline=37,lastline=41,gobble=2,
+  caption={Orden de las capas (\texttt{web/css/base.css}).},
+  label={lst:sp5-capas}]{web/css/base.css}
+
+\textbf{Lo aprendido con las capas.} El \texttt{z-index} no es global: un elemento con posición y \texttt{z-index} crea un \emph{contexto de apilamiento}, y sus hijos solo compiten entre ellos. En la primera versión el menú del móvil (orden 300) salía \emph{debajo} del velo (orden 200), atenuado, porque el menú está dentro de la cabecera (orden 100) y el velo estaba fuera: para el navegador, todo lo de la cabecera valía 100. Se resolvió metiendo el velo dentro de la cabecera.
+
+Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco entra en la capa al abrirla y vuelve al botón que la abrió al cerrarla.
+
+% ---------------------------------------------------------------
+\section{Registro de trabajo}
+\label{sec:sp5-registro}
+
+\filasazules
+\begin{longtable}{L{2.3cm}L{12.7cm}}
+  \caption{Registro de lo programado.\label{tab:sp5-registro}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fecha} & \textbf{Trabajo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fecha} & \textbf{Trabajo} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  16/11/2026 & \textbf{Tanda 1.} Estructura de la carpeta \nolinkurl{web/}. Logotipo y fotografías descargados del archivo de Figma. Estilos base con las variables del mockup, iconos, cabecera con menú de dos niveles, pie, capas (búsqueda, menú del móvil, velo, \emph{cookies}, «Ir arriba»). Páginas: Inicio, catálogo con filtros, acceso de clientes con formularios validados y panel del Administrador con menú lateral de tres niveles. Página provisional para los enlaces pendientes. \\
+  16/11/2026 & \textbf{Pruebas de la tanda 1.} Sintaxis de todo el JavaScript. Filtros de los formularios con datos válidos y no válidos. Capturas en Edge a \qty{1280}{\px} y a \qty{375}{\px} de las cuatro páginas y de cada capa abierta. Corregidos: el velo tapaba el menú del móvil (\cref{sec:sp5-capas}) y el logotipo se montaba con los botones de la cabecera en el móvil. \\
+  16/11/2026 & \textbf{Cambio en el panel del Administrador.} El menú lateral pasa a recoger todas las operaciones de cada sección (ver, dar de alta, editar, responder, cambiar estado): ya no habrá acciones en cada fila de los listados. Aplicado al menú; las páginas a las que lleva se programan en la tanda del Administrador. Tablas del informe con filas alternas en blanco y azul claro, como en el SP4. \\
+  16/11/2026 & \textbf{Cambio de stack.} El \emph{backend} será Node.js con Express en lugar de PHP. Se añade \nolinkurl{herramientas/montar.js}, que monta las páginas con Node.js a partir de marcos y páginas, para no repetir la cabecera, el menú y el pie. \\
+  16/11/2026 & \textbf{Tanda 2: resto del Visitante.} Ficha de máquina, Servicios y sus tres fichas, Quiénes somos y contacto, cesta completa (artículos, entrega, datos, presupuesto y confirmaciones), acceso desde la cesta, textos legales, mapa del sitio y página 404. Filtros nuevos: fechas, código postal y textos. \\
+  16/11/2026 & \textbf{Tanda 3: Cliente registrado.} Panel, mis presupuestos y conversación del presupuesto, mis pedidos y alquileres y su detalle, y mi cuenta. \\
+  16/11/2026 & \textbf{Tanda 4: Administrador.} Acceso, panel y las seis secciones, con listados de consulta y una página por operación del menú (altas, «Editar…», «Responder presupuestos» y «Cambiar estado de pedidos»). Filtros nuevos: importe, año y fotos. \\
+  16/11/2026 & \textbf{Pruebas de las tandas 2 a 4.} Sintaxis de todo el JavaScript, comprobación automática de que ningún enlace interno está roto, y capturas en Edge a \qty{1280}{\px} y a \qty{375}{\px}. Corregido: en el móvil las cajas de la cesta y de los formularios del panel se salían por la derecha. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Siguientes tandas}
+\label{sec:sp5-siguientes}
+
+\begin{enumerate}
+  \item \textbf{Backend con Node.js, Express y MySQL}: sesiones, cesta, presupuestos, pedidos, panel y validación en el servidor.
+  \item \textbf{Datos reales de Hermagas}: teléfono, correo, dirección, horario, razón social y CIF. Hoy son los de relleno del mockup; en los textos legales están marcados como «pendiente».
+  \item \textbf{Fotografías y fichas reales} de las máquinas, y mapa real del taller.
+  \item \textbf{Revisión con las herramientas de los criterios de evaluación}: accesibilidad (WCAG), prueba de adaptación al móvil y SEO.
+  \item \textbf{Prueba con usuarios} en un móvil y en un navegador reales, además de las capturas automáticas.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Fuentes consultadas}
+\label{sec:sp5-fuentes}
+
+Consultadas el 16 de noviembre de 2026.
+
+\begin{itemize}
+  \item MDN Web Docs (Mozilla). \emph{Learn web development}: \url{https://developer.mozilla.org/es/docs/Learn_web_development}
+  \item MDN Web Docs. \emph{Validación de formularios en el cliente}: \url{https://developer.mozilla.org/es/docs/Learn_web_development/Extensions/Forms/Form_validation}
+  \item MDN Web Docs. \emph{Contexto de apilamiento}: \url{https://developer.mozilla.org/es/docs/Web/CSS/CSS_positioned_layout/Stacking_context}
+  \item W3Techs. \emph{Usage statistics of server-side programming languages for websites}: \url{https://w3techs.com/technologies/overview/programming_language}
+  \item Stack Overflow. \emph{Developer Survey 2025, Technology}: \url{https://survey.stackoverflow.co/2025/technology/}
+  \item OWASP. \emph{Input Validation Cheat Sheet}: \url{https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html}
+  \item OWASP. \emph{Cross Site Scripting Prevention Cheat Sheet}: \url{https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html}
+  \item OWASP. \emph{Top 10}: \url{https://owasp.org/www-project-top-ten/}
+  \item Dan McKinley. \emph{Choose Boring Technology}: \url{https://boringtechnology.club/}
+  \item W3C WAI. \emph{ARIA Authoring Practices Guide, Disclosure (Show/Hide) pattern}: \url{https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/}
+  \item Node.js. \emph{Documentación}: \url{https://nodejs.org/es/docs}
+  \item Express. \emph{Production Best Practices: Security}: \url{https://expressjs.com/en/advanced/best-practice-security.html}
+\end{itemize}
+
+\end{document}

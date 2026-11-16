@@ -1,0 +1,286 @@
+/* =====================================================================
+   Hermagas SL · Estilos base
+   Variables de diseño (las del mockup de Figma), reinicio, tipografía y
+   los componentes que se repiten en toda la web: botones, etiquetas y
+   campos de formulario.
+   ===================================================================== */
+
+/* ---------- 1. Variables de diseño ---------- */
+:root {
+  /* Colores de marca */
+  --marino: #0b2545;          /* cabeceras, títulos y botón principal oscuro */
+  --marino-claro: #173a6b;    /* realces sobre fondo marino */
+  --naranja: #f0801e;         /* botón de acción principal */
+  --naranja-texto: #b9530a;   /* naranja oscurecido: enlaces sobre blanco (contraste 5:1) */
+  --naranja-suave: #fde6d2;   /* fondo de la opción activa de un menú */
+  --verde: #1e8a3f;           /* WhatsApp y estados correctos */
+  --rojo: #c62828;            /* errores de formulario */
+
+  /* Neutros */
+  --texto: #0b2545;
+  --texto-suave: #55657e;
+  --borde: #dde2ea;
+  --fondo: #ffffff;
+  --fondo-suave: #f4f6fa;
+
+  /* Tipografía */
+  --fuente-titulos: "Oswald", "Arial Narrow", sans-serif;
+  --fuente-texto: "Barlow", "Segoe UI", Arial, sans-serif;
+
+  /* Medidas */
+  --ancho-maximo: 1200px;
+  --margen-lateral: 20px;
+  --radio: 8px;
+  --sombra: 0 2px 8px rgba(11, 37, 69, 0.08);
+  --sombra-capa: 0 12px 32px rgba(11, 37, 69, 0.22);
+
+  /* Orden de las capas (z-index): de abajo arriba */
+  --capa-cabecera: 100;
+  --capa-velo: 200;
+  --capa-panel: 300;
+  --capa-aviso: 400;
+}
+
+/* ---------- 2. Reinicio ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+img { display: block; max-width: 100%; height: auto; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+a { color: var(--naranja-texto); }
+a:hover { color: var(--marino); }
+
+/* El foco del teclado siempre se ve */
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 3. Tipografía ---------- */
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--marino);
+}
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); }
+h3 { font-size: 1.25rem; }
+
+/* Rótulo pequeño en mayúsculas que va encima de un título */
+.antetitulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--naranja-texto);
+}
+
+.texto-suave { color: var(--texto-suave); }
+
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Enlace «Saltar al contenido»: solo aparece al tabular */
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: var(--capa-aviso);
+  padding: 10px 16px;
+  background: var(--marino);
+  color: #fff;
+  border-radius: var(--radio);
+}
+.saltar:focus { top: 8px; color: #fff; }
+
+/* ---------- 4. Estructura ---------- */
+.contenedor {
+  width: 100%;
+  max-width: calc(var(--ancho-maximo) + 2 * var(--margen-lateral));
+  margin-inline: auto;
+  padding-inline: var(--margen-lateral);
+}
+
+.seccion { padding-block: 64px; }
+.seccion--suave { background: var(--fondo-suave); }
+
+.seccion__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* ---------- 5. Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;              /* tamaño mínimo para pulsar con el dedo */
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--radio);
+  background: var(--marino);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.boton:hover { background: var(--marino-claro); color: #fff; }
+
+.boton--naranja { background: var(--naranja); color: var(--marino); }
+.boton--naranja:hover { background: #ff9438; color: var(--marino); }
+
+.boton--verde { background: var(--verde); }
+.boton--verde:hover { background: #17723a; }
+
+.boton--blanco { background: #fff; color: var(--marino); }
+.boton--blanco:hover { background: var(--fondo-suave); color: var(--marino); }
+
+.boton--borde { background: #fff; color: var(--marino); border-color: var(--marino); }
+.boton--borde:hover { background: var(--marino); color: #fff; }
+
+.boton--gris { background: var(--fondo-suave); color: var(--marino); border-color: var(--borde); }
+.boton--gris:hover { background: #e8ecf3; color: var(--marino); }
+
+.boton--ancho { width: 100%; }
+
+/* Botón cuadrado que solo lleva un icono */
+.boton-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo-suave);
+  color: var(--marino);
+}
+.boton-icono:hover { background: #e8ecf3; }
+
+/* Enlace con flecha: «Ver ficha →» */
+.enlace-flecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.enlace-flecha:hover { text-decoration: underline; }
+.enlace-flecha--oscuro { color: var(--marino); }
+
+/* ---------- 6. Etiquetas ---------- */
+.etiqueta {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--marino);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.etiqueta--marino  { background: var(--marino); color: #fff; }
+.etiqueta--naranja { background: var(--naranja); color: var(--marino); }
+.etiqueta--ambar   { background: #fdecc8; color: #7a4a00; }
+.etiqueta--azul    { background: #dfe6f3; color: var(--marino); }
+.etiqueta--verde   { background: #d9f0e0; color: #14602c; }
+.etiqueta--gris    { background: #e8ecf3; color: #45546c; }
+
+/* ---------- 7. Formularios ---------- */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+
+.campo__etiqueta { font-size: 0.875rem; font-weight: 600; }
+
+.campo__control {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #c9d1dd;
+  border-radius: var(--radio);
+  background: #fff;
+}
+.campo__control::placeholder { color: #8a96a8; }
+.campo__control:focus { border-color: var(--marino); }
+
+.campo__ayuda { font-size: 0.8125rem; color: var(--texto-suave); }
+
+/* Mensaje de error: lo rellena js/validacion.js */
+.campo__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--rojo);
+}
+.campo__error:empty { display: none; }
+
+/* Estados que pone la validación */
+.campo--error .campo__control { border-color: var(--rojo); border-width: 2px; }
+.campo--correcto .campo__control { border-color: var(--verde); }
+
+/* Casillas y botones de opción */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 7px;
+  cursor: pointer;
+}
+.opcion input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--marino);
+}
+.opcion__cuenta { font-size: 0.8125rem; color: var(--texto-suave); }
+
+/* Aviso de resultado (correcto o error) encima de un formulario */
+.aviso {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: #d9f0e0;
+  color: #14602c;
+  font-weight: 500;
+}
+.aviso--error { background: #fbe1e1; color: #8e1c1c; }

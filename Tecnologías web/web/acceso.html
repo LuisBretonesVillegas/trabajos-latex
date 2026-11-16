@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- Página montada con herramientas/montar.js. No editar aquí: editar plantillas/paginas/acceso.html -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso de clientes · Hermagas SL</title>
+  <meta name="description" content="Entre en su área de cliente de Hermagas o cree una cuenta para pedir presupuesto y seguir sus pedidos y alquileres.">
+  <link rel="icon" href="img/marca.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/iconos.css">
+  <link rel="stylesheet" href="css/sitio.css">
+  <link rel="stylesheet" href="css/paginas.css">
+</head>
+<body data-pagina="">
+  <main class="acceso" id="contenido">
+    <div class="acceso__columnas">
+
+      <!-- Entrar con una cuenta que ya existe -->
+      <section class="acceso__caja" aria-labelledby="titulo-entrar">
+        <header>
+          <a class="logo" href="index.html" aria-label="Hermagas: ir a Inicio">
+            <img src="img/marca.svg" alt="" width="45" height="44">
+            <span>Hermagas</span>
+          </a>
+          <h1 id="titulo-entrar">Acceso de clientes</h1>
+          <p class="texto-suave">Para seguir sus presupuestos, pedidos y alquileres</p>
+        </header>
+
+        <!-- data-validar: js/validacion.js aplica el filtro de cada campo (data-filtro) -->
+        <!-- data-destino: sin servidor todavía, con los datos correctos se pasa al área de cliente -->
+        <form class="formulario" action="#" method="post" data-validar data-destino="cliente/index.html">
+          <p class="aviso" role="alert" hidden></p>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="entrar-correo">Correo electrónico*</label>
+            <input class="campo__control" id="entrar-correo" name="login" type="email" inputmode="email"
+                   autocomplete="username" maxlength="120" required
+                   data-filtro="correo" aria-describedby="entrar-correo-error">
+            <p class="campo__error" id="entrar-correo-error"></p>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="entrar-clave">Contraseña*</label>
+            <input class="campo__control" id="entrar-clave" name="password" type="password"
+                   autocomplete="current-password" maxlength="72" required
+                   data-filtro="clave" aria-describedby="entrar-clave-error">
+            <p class="campo__error" id="entrar-clave-error"></p>
+          </div>
+
+          <button class="boton boton--ancho" type="submit">Entrar</button>
+        </form>
+
+        <div class="acceso__enlaces">
+          <a class="enlace-flecha" href="proximamente.html?pagina=recuperar">¿Ha olvidado la contraseña?</a>
+          <a class="enlace-flecha" href="index.html"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Volver a la web</a>
+        </div>
+      </section>
+
+      <!-- Crear una cuenta nueva -->
+      <section class="acceso__caja" aria-labelledby="titulo-crear">
+        <header>
+          <h2 id="titulo-crear">Crear una cuenta</h2>
+          <p class="texto-suave">Solo lo necesario para preparar su presupuesto</p>
+        </header>
+
+        <form class="formulario" action="#" method="post" data-validar
+              data-correcto="Todos los datos son correctos. La cuenta se creará cuando esté programado el servidor.">
+          <p class="aviso" role="alert" hidden></p>
+
+          <div class="formulario__fila">
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-razon">Razón social o nombre*</label>
+              <input class="campo__control" id="crear-razon" name="razon_social" type="text"
+                     autocomplete="organization" maxlength="150" required
+                     data-filtro="razon" aria-describedby="crear-razon-error">
+              <p class="campo__error" id="crear-razon-error"></p>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-cif">CIF o NIF*</label>
+              <input class="campo__control" id="crear-cif" name="cif" type="text"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15" required
+                     placeholder="B04123451" data-filtro="cif" aria-describedby="crear-cif-error">
+              <p class="campo__error" id="crear-cif-error"></p>
+            </div>
+          </div>
+
+          <div class="formulario__fila">
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-contacto">Persona de contacto*</label>
+              <input class="campo__control" id="crear-contacto" name="contacto" type="text"
+                     autocomplete="name" maxlength="100" required
+                     data-filtro="persona" aria-describedby="crear-contacto-error">
+              <p class="campo__error" id="crear-contacto-error"></p>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-telefono">Teléfono*</label>
+              <input class="campo__control" id="crear-telefono" name="telefono" type="tel" inputmode="tel"
+                     autocomplete="tel" maxlength="20" required
+                     placeholder="600 12 34 56" data-filtro="telefono" aria-describedby="crear-telefono-error">
+              <p class="campo__error" id="crear-telefono-error"></p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="crear-correo">Correo electrónico*</label>
+            <input class="campo__control" id="crear-correo" name="login" type="email" inputmode="email"
+                   autocomplete="email" maxlength="120" required
+                   data-filtro="correo" aria-describedby="crear-correo-error">
+            <p class="campo__error" id="crear-correo-error"></p>
+          </div>
+
+          <div class="formulario__fila">
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-clave">Contraseña*</label>
+              <input class="campo__control" id="crear-clave" name="password" type="password"
+                     autocomplete="new-password" minlength="8" maxlength="72" required
+                     data-filtro="clave-nueva" aria-describedby="crear-clave-ayuda crear-clave-error">
+              <div class="fuerza" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <p class="campo__ayuda" id="crear-clave-ayuda">8 caracteres como mínimo, con letras y números.</p>
+              <p class="campo__error" id="crear-clave-error"></p>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="crear-repetir">Repetir la contraseña*</label>
+              <input class="campo__control" id="crear-repetir" name="password_repetida" type="password"
+                     autocomplete="new-password" maxlength="72" required
+                     data-filtro="repetir" data-igual-a="crear-clave" aria-describedby="crear-repetir-error">
+              <p class="campo__error" id="crear-repetir-error"></p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="opcion">
+              <input id="crear-privacidad" name="privacidad" type="checkbox" value="si" required
+                     data-filtro="casilla" aria-describedby="crear-privacidad-error">
+              <span>He leído y acepto la <a href="legal.html">política de privacidad</a>*</span>
+            </label>
+            <p class="campo__error" id="crear-privacidad-error"></p>
+          </div>
+
+          <button class="boton boton--naranja boton--ancho" type="submit">Crear cuenta</button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/validacion.js"></script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+/* =====================================================================
+   Hermagas SL · Estilos de los paneles privados (Administrador y Cliente registrado)
+   Barra superior, menú lateral de tres niveles (grupo > sección >
+   subopciones) desplegable y retráctil, contadores y tablas.
+   ===================================================================== */
+
+body { background: var(--fondo-suave); }
+
+/* ---------- 1. Barra superior (capa fija) ---------- */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: var(--capa-cabecera);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding-inline: 16px;
+  background: var(--marino);
+  color: #fff;
+}
+.barra a { color: #fff; text-decoration: none; }
+.barra__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fuente-titulos);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.barra__logo img { width: 30px; height: 30px; padding: 3px; border-radius: 6px; background: #fff; }
+.barra__titulo { display: none; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.25); font-weight: 500; }
+.barra__derecha { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.barra__enlace { display: none; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 500; }
+.barra__usuario { display: none; align-items: center; gap: 10px; font-size: 0.875rem; line-height: 1.2; }
+.barra__usuario small { display: block; color: #b9c4d8; }
+.barra__inicial {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--naranja);
+  color: var(--marino);
+  font-weight: 700;
+}
+.barra__salir { min-height: 36px; padding: 6px 12px; border-color: rgba(255, 255, 255, 0.3); font-size: 0.875rem; }
+.barra__abrir {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radio);
+  background: none;
+  color: #fff;
+}
+
+/* ---------- 2. Estructura: menú lateral + contenido ---------- */
+.panel { display: grid; }
+.panel__contenido { min-width: 0; padding: 24px 16px 48px; }
+
+/* ---------- 3. Menú lateral ---------- */
+/* Móvil: capa que entra desde la izquierda. Escritorio: columna fija. */
+.lateral {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--capa-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(280px, 86vw);
+  padding: 16px 14px;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--borde);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 0.25s, visibility 0.25s;
+}
+.lateral--abierto { transform: none; visibility: visible; box-shadow: var(--sombra-capa); }
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-velo);
+  background: rgba(11, 37, 69, 0.55);
+}
+.sin-desplazamiento { overflow: hidden; }
+
+/* Fila de una opción: enlace + botón de desplegar */
+.lateral__fila { display: flex; align-items: center; border-radius: var(--radio); }
+.lateral__fila:hover { background: var(--fondo-suave); }
+
+.lateral__enlace {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: var(--radio);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  color: var(--marino);
+}
+.lateral__enlace .icono { font-size: 1.05rem; }
+
+/* Opción de la página actual */
+.lateral__fila--actual,
+.lateral__fila--actual:hover { background: var(--naranja-suave); }
+.lateral__fila--actual .lateral__enlace { color: var(--naranja-texto); }
+
+/* Contador de pendientes */
+.lateral__contador {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--marino);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Botón que despliega o recoge un nivel */
+.lateral__desplegar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--texto-suave);
+}
+.lateral__desplegar:hover { background: #e8ecf3; color: var(--marino); }
+.lateral__desplegar .icono,
+.lateral__rotulo .icono { transition: transform 0.2s; }
+[aria-expanded="false"] > .icono-abajo { transform: rotate(-90deg); }
+
+/* Nivel 1: rótulo del grupo, que también se despliega */
+.lateral__grupo { margin-top: 10px; }
+.lateral__grupo h2 { font: inherit; }
+.lateral__rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--texto-suave);
+}
+.lateral__rotulo:hover { background: var(--fondo-suave); color: var(--marino); }
+
+/* Nivel 3: subopciones, sangradas bajo su sección */
+.lateral__subopciones { padding: 2px 0 8px 44px; }
+.lateral__subopciones a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--texto-suave);
+}
+.lateral__subopciones a:hover { background: var(--fondo-suave); color: var(--marino); }
+/* Acciones (dar de alta, editar...): en naranja; los listados, en gris */
+.lateral__subopciones .lateral__accion { color: var(--naranja-texto); }
+
+.lateral__ayuda {
+  margin-top: auto;
+  padding: 14px;
+  border-radius: var(--radio);
+  background: var(--fondo-suave);
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+.lateral__ayuda strong { display: block; margin-bottom: 4px; font-size: 0.875rem; color: var(--marino); }
+
+/* ---------- 4. Contenido del panel ---------- */
+.panel__contenido h1 { margin-block: 8px; font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.panel__entrada { margin-bottom: 24px; color: var(--texto-suave); }
+
+.contadores { display: grid; gap: 16px; margin-bottom: 24px; }
+.contador {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+.contador__numero { font-family: var(--fuente-titulos); font-size: 3rem; font-weight: 600; line-height: 1; }
+.contador__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #dfe6f3;
+  font-size: 1.1rem;
+}
+.contador__texto { grid-column: 1 / -1; font-weight: 600; line-height: 1.3; }
+.contador .enlace-flecha { grid-column: 1 / -1; font-size: 0.9rem; }
+/* Contadores con algo pendiente: destacados en naranja */
+.contador--pendiente { border-color: var(--naranja); }
+.contador--pendiente .contador__numero { color: var(--naranja-texto); }
+.contador--pendiente .contador__icono { background: var(--naranja-suave); color: var(--naranja-texto); }
+
+.caja {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+.caja__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.caja__cabecera h2 { font-size: 1.5rem; }
+
+/* Tablas: en pantallas estrechas se desplazan dentro de su caja */
+.tabla-marco { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); }
+.tabla { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.9rem; }
+.tabla th {
+  padding: 10px 16px;
+  background: var(--fondo-suave);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--texto-suave);
+}
+.tabla td { padding: 14px 16px; border-top: 1px solid var(--borde); vertical-align: middle; }
+.tabla td small { display: block; color: var(--texto-suave); }
+.tabla .tabla__numero { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla tbody tr:hover { background: #fafbfd; }
+
+/* ---------- 5. Escritorio ---------- */
+@media (min-width: 700px) {
+  .barra__titulo { display: block; }
+  .barra__enlace, .barra__usuario { display: flex; }
+  .contadores { grid-template-columns: repeat(2, 1fr); }
+  .panel__contenido { padding: 32px 32px 56px; }
+  .caja { padding: 24px; }
+}
+@media (min-width: 1000px) {
+  .barra { padding-inline: 28px; }
+  .barra__abrir, .velo { display: none; }
+  .panel { grid-template-columns: 260px 1fr; }
+  .lateral {
+    position: sticky;
+    top: 64px;
+    width: auto;
+    height: calc(100vh - 64px);
+    transform: none;
+    visibility: visible;
+  }
+  .panel__contenido { max-width: 1040px; }
+}
+@media (min-width: 1200px) {
+  .contadores { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- 6. Páginas del panel: cabecera, columnas y cajas ---------- */
+.panel__cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.panel__migas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--texto-suave); }
+.panel__migas a { font-weight: 600; text-decoration: none; }
+.panel__columnas { display: grid; gap: 24px; align-items: start; }
+.panel__columnas > * { min-width: 0; }
+.panel__columnas .caja { margin-bottom: 0; }
+.panel__apilado { display: grid; gap: 24px; }
+.caja > h2 { margin-bottom: 4px; font-size: 1.5rem; }
+.caja > h2 + .texto-suave { margin-bottom: 16px; font-size: 0.875rem; }
+.caja--destacada { border: 2px solid var(--marino); }
+@media (min-width: 1200px) { .panel__columnas { grid-template-columns: 1.7fr 1fr; } }
+
+/* Aviso de cómo se hacen las operaciones: desde el menú lateral */
+.panel__operaciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 20px; }
+.panel__operaciones .boton { min-height: 40px; padding: 8px 16px; }
+
+/* ---------- 7. Listados: barra de filtros ---------- */
+.barra-filtros {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+}
+.barra-filtros .campo__control { min-height: 42px; }
+.listado__pie { display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.875rem; color: var(--texto-suave); }
+.listado__vacio { padding: 24px; text-align: center; color: var(--texto-suave); }
+.tabla__foto { width: 56px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.tabla td:has(.tabla__foto) { width: 72px; }
+@media (min-width: 800px) { .barra-filtros { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; } }
+
+/* ---------- 8. Elegir el registro de una operación ---------- */
+.elegir { border: 2px solid var(--naranja); background: #fffaf5; }
+.elegir .campo__control { font-weight: 600; }
+
+/* ---------- 9. Formularios del panel ---------- */
+/* Interruptor: una casilla con aspecto de palanca */
+.interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.interruptor strong { display: block; }
+.interruptor small { color: var(--texto-suave); }
+.interruptor input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: #c9d1dd;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.interruptor input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.interruptor input:checked { background: var(--naranja); }
+.interruptor input:checked::after { transform: translateX(20px); }
+
+.caracteristica { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.subir-fotos {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 2px dashed #c9d1dd;
+  border-radius: var(--radio);
+  background: var(--fondo-suave);
+}
+.fotos-actuales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fotos-actuales img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; }
+.botones-caja { display: grid; gap: 10px; }
+.enlace-peligro { color: var(--rojo); font-weight: 600; }
+.separador { height: 1px; margin-block: 4px; border: 0; background: var(--borde); }
+
+/* ---------- 10. Presupuestos: artículos, mensajes e historial ---------- */
+.lineas { display: grid; }
+.lineas li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px; padding-block: 14px; border-top: 1px solid var(--borde); }
+.lineas img { width: 64px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.lineas strong { display: block; }
+.lineas span { font-size: 0.875rem; color: var(--texto-suave); }
+.lineas b { font-weight: 600; white-space: nowrap; }
+.total-caja { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 16px 18px; border-radius: var(--radio); background: var(--fondo-suave); }
+.total-caja strong { font-family: var(--fuente-titulos); font-size: 2rem; }
+.total-caja small { display: block; color: var(--texto-suave); }
+
+.mensaje { display: flex; gap: 14px; }
+.mensaje__inicial { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--marino); color: #fff; font-family: var(--fuente-titulos); font-weight: 600; }
+.mensaje__texto { flex: 1; padding: 14px 16px; border-radius: var(--radio); background: #fff7ea; }
+.mensaje__texto small { display: block; margin-top: 6px; color: var(--texto-suave); }
+
+.historial { display: grid; gap: 16px; }
+.historial li { display: flex; gap: 12px; }
+.historial .icono-marco { width: 36px; height: 36px; border-radius: 50%; }
+.historial strong { display: block; }
+.historial span { font-size: 0.875rem; color: var(--texto-suave); }
+
+.datos-lista { display: grid; gap: 10px; }
+.datos-lista div { display: flex; justify-content: space-between; gap: 16px; }
+.datos-lista dt { color: var(--texto-suave); }
+.datos-lista dd { margin: 0; font-weight: 600; text-align: right; }
+.contactos-rapidos { display: flex; flex-wrap: wrap; gap: 8px; }
+.contactos-rapidos .boton { min-height: 40px; padding: 8px 14px; }
+
+/* ---------- 11. Ajustes ---------- */
+/* Subopción actual del menú lateral */
+.lateral__subopciones a[aria-current="page"] { background: var(--naranja-suave); font-weight: 700; color: var(--naranja-texto); }
+/* Nada dentro de una columna puede ensancharla más que la pantalla */
+.panel__apilado > *, .caja, .caja > * { min-width: 0; }
+input[type="file"] { max-width: 100%; }
+.caja.formulario > h2 + .texto-suave { margin-top: -12px; margin-bottom: 0; }

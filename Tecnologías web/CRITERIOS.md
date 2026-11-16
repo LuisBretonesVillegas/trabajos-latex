@@ -4,15 +4,25 @@
 
 Requisitos comunicados por el profesor (no vienen de un enunciado escrito en el proyecto):
 
-- [ ] La web incluye **compra online**: botón «Comprar» en la cesta, junto al de «Solicitar presupuesto».
+- [x] La web incluye **compra online**: botón «Comprar» en la cesta, junto al de «Solicitar presupuesto».
       Prevalece sobre las respuestas del cliente (P9, P16, P22: sin venta online ni precios publicados).
-- [ ] El **precio se muestra** (imprescindible, como en otras webs de maquinaria pesada).
+- [x] El **precio se muestra** (imprescindible, como en otras webs de maquinaria pesada).
       Excepción decidida por el grupo: las máquinas que necesitan un precio a medida muestran
       «Precio: consultar». Si la cesta tiene alguna, no se puede comprar: solo solicitar presupuesto.
-- [ ] Árbol del Visitante: desdoblar el primer nodo en «Venta y alquiler de maquinaria» y
+- [x] Árbol del Visitante: desdoblar el primer nodo en «Venta y alquiler de maquinaria» y
       «Servicios para maquinaria».
-- [ ] Árbol del Administrador: nombres más claros, p. ej. «Presupuestos solicitados» y
+- [x] Árbol del Administrador: nombres más claros, p. ej. «Presupuestos solicitados» y
       «Seguimiento de pedidos».
+
+### Cambio del 08/11/2026: cuenta obligatoria para pedir presupuesto (decisión del grupo)
+
+- [x] Ya no hay fase 2: Cliente registrado y las páginas 5 a 6.1 del Administrador son de la versión 1.
+- [x] Para pedir un presupuesto hay que tener cuenta. 4.1 del Visitante pasa a ser «Acceso de clientes:
+      iniciar sesión o crear cuenta» (desde «Acceder», en la cabecera, o desde la cesta).
+- [x] El presupuesto se acepta, se negocia o se paga en 1.1 del Cliente registrado (antes 4.1 del Visitante).
+- [x] Aplicado en SP4 (árboles, funcionalidades, contenidos y tabla de cambios), diagramas, wireframes y ppt.
+- [x] Prototipo de Figma: «Acceder» en la cabecera, 4.1 Acceso de clientes (desde «Acceder» y desde la cesta),
+      área del Cliente registrado (Ø, 1, 1.1, 2, 2.1 y 3) y Administrador sin marcas de fase 2.
 
 ## Diagramas de flujo (DiagramasDeFlujo-TW.tex)
 
@@ -26,7 +36,7 @@ Notación dada en clase (foto de la pizarra):
 - [ ] Saltar a otra página o web: rectángulo con doble barra lateral (p. ej. «Ir a 3.2»).
 - [ ] Unión de caminos: círculo pequeño.
 - [x] Un diagrama por página de cada rol (Visitante, Administrador y Cliente registrado),
-      con la numeración del árbol del SP4. Las páginas de fase 2 van marcadas como tales.
+      con la numeración del árbol del SP4.
 
 ### Revisión de los diagramas (comentarios del profesor, 27/10/2026)
 
@@ -43,12 +53,12 @@ Notación dada en clase (foto de la pizarra):
 - [x] Botones según el contenido de la cesta (rombo «¿Algún artículo a consultar?»).
 - [x] Casilla de privacidad también en la rama de compra.
 - [x] Página de confirmación («Gracias por su compra» / «Solicitud enviada») y salida a Inicio.
-- [x] 4.1: aceptar el presupuesto y pagarlo son pasos distintos.
-- [x] 4.1: primero aceptar / pedir otro / rechazar; la vigencia se comprueba al aceptar,
+- [x] Aceptar el presupuesto y pagarlo son pasos distintos (antes en 4.1; desde el 08/11/2026, en 1.1 del Cliente registrado).
+- [x] 1.1 del Cliente: primero aceptar / pedir otro / rechazar; la vigencia se comprueba al aceptar,
       y si ha caducado se pide otro sin dar motivo.
-- [x] 4.1: «Esperar presupuesto» sustituido por avisar de que se ha solicitado + Fin.
-- [ ] Próxima sesión (defensa): wireframe (a poder ser en HD), mockup y prototipo.
-      Wireframe hecho (ver abajo); faltan el mockup y el prototipo.
+- [x] 1.1 del Cliente: «Esperar presupuesto» sustituido por avisar de que se ha solicitado + Fin.
+- [x] Próxima sesión (defensa): wireframe (a poder ser en HD), mockup y prototipo.
+      Wireframe, mockup y prototipo hechos (mockup y prototipo en Figma).
 
 ## Wireframe (Wireframe-TW.tex)
 
@@ -58,7 +68,7 @@ Requisitos del profesor (comentarios del 27/10/2026) y decisiones del grupo:
       tamaños a escala), sin color ni fotos.
 - [x] Barra de pasos visible en el proceso de compra (Cesta, Entrega, Datos, Pago).
 - [x] Coherente con los diagramas de flujo corregidos (misma numeración y mismos flujos).
-- [x] Los tres perfiles: Visitante, Administrador y Cliente registrado (fase 2), a petición del profesor.
+- [x] Los tres perfiles: Visitante, Administrador y Cliente registrado, a petición del profesor.
 - [x] Escritorio (1280 px) y móvil (375 × 812 px) de cada página.
 
 ## Evaluación de la fase de DISEÑO (hoja de evaluación del profesor)
@@ -83,14 +93,14 @@ Checklist (estado según el repositorio):
 
 - [x] Árbol de contenidos de los tres perfiles (entregado; pendiente de revisión del profesor).
 - [x] Diagramas de flujo de los tres perfiles, revisados con los comentarios del 27/10/2026.
-- [x] Wireframes de **todas las páginas de los tres perfiles**: Visitante, Administrador (incluidas
-      5 a 6.1, fase 2) y Cliente registrado (\O a 3), en escritorio y móvil (Wireframe-TW.tex).
-- [ ] Mockups con diseño gráfico elegante (colores, tipografías, fotografías).
-- [ ] Mockup de la página de inicio con información dinámica (noticias, productos destacados).
-- [ ] Mockup de la tienda/catálogo: menú de categorías, filtros de búsqueda y ficha de producto.
+- [x] Wireframes de **todas las páginas de los tres perfiles**: Visitante, Administrador (\O a 6.1)
+      y Cliente registrado (\O a 3), en escritorio y móvil (Wireframe-TW.tex).
+- [x] Mockups con diseño gráfico elegante (colores, tipografías, fotografías). En Figma.
+- [x] Mockup de la página de inicio con información dinámica (noticias, productos destacados).
+- [x] Mockup de la tienda/catálogo: menú de categorías, filtros de búsqueda y ficha de producto.
 - [x] Carrito usable con pasos claros hasta el pago (diagramas y wireframe: barra de pasos).
 - [x] Perfil de administrador con menú y submenús claros (wireframe del Administrador).
-- [ ] Prototipos con navegación clara y fluida y sin puntos muertos.
+- [x] Prototipos con navegación clara y fluida y sin puntos muertos. En Figma.
 - [ ] Evaluación del diseño por el cliente.
 
 ## Criterios de evaluación de páginas web (PDF «SP 4 Criterios Evaluacion Web»)
@@ -166,3 +176,98 @@ Contenido:
 - [ ] Botón «Ir arriba».
 - [ ] Selector de idioma.
 - [ ] Noticias y eventos.
+
+## Presentación y defensa de la fase de Diseño (correo del profesor, 07/11/2026)
+
+**Cuándo:** lunes 9 de noviembre de 2026, de 9 a 15 h, en el aula habitual. Vale la mitad de la
+nota de la asignatura. Llegar 5 min antes de las 9.
+**Quién presenta:** uno del equipo, elegido por sorteo: **todos** deben preparársela.
+**Duración:** 15 min de presentación como máximo + 5 min de preguntas.
+
+### Parte 1: presentación (ppt), 10 min
+- [ ] Una diapositiva: **quién es el cliente** (los compañeros no lo conocen).
+- [ ] Una diapositiva: **por qué necesita la web y qué beneficios espera** al ponerla en explotación.
+- [ ] El resto sigue un **índice alineado con los criterios de la rúbrica**, en su orden.
+- [ ] Empezar por los **tres árboles de contenidos** (completos).
+- [ ] Diagramas de flujo: **un par de ejemplos**.
+- [ ] Wireframes: **un par de ejemplos**.
+- [ ] Tener a mano **todos** los diseños (diagramas y wireframes completos) por si el profesor los pide.
+
+### Parte 2: prototipo en movimiento, 5 min
+- [x] Prototipo navegable (puede ser en Figma).
+- [ ] Se evalúan los **mockups** (diseño gráfico) y la **navegabilidad** entre páginas, sin puntos muertos.
+
+### Nota del cliente (5 %)
+- [ ] Presentar los diseños al cliente antes del **16 de noviembre de 2026**.
+- [ ] Nota **numérica de 1 a 10**: sin número cuenta como 0, aunque los comentarios sean buenos.
+- [ ] **Vídeo de unos 30 s** del cliente diciendo la nota y por qué la da.
+- [ ] Comunicar la nota a los profesores.
+
+### Durante la sesión
+- [ ] Cada uno descarga la **rúbrica** y evalúa a los demás equipos; solo se editan los valores en rojo.
+- [ ] Poner en común y entregar **una evaluación por equipo** a los profesores.
+
+## SP5: tecnologías de programación del frontend (SP5-Frontend.tex y carpeta web/)
+
+Extraído del enunciado «SP 5 Tecnologías de programación del frontend» (PDF del profesor, 16/11/2026).
+Entregable: **ENTREGABLE 5: Análisis de los stacks tecnológicos**. Dura 3 sesiones.
+El código de la web está en `web/`; el informe, en `SP5-Frontend.tex`.
+
+### Acciones que pide el enunciado
+
+- [x] Buscar cuál es la tecnología más adecuada para implementar el frontend de manera nativa
+      (HTML, CSS, JavaScript) y aprender a programar con ellas. (SP5, apartado 2)
+- [x] Implementar el diseño del paso anterior para la web del cliente con HTML, CSS y JavaScript.
+      Hechas las 46 páginas de los tres perfiles (tabla del apartado 4.3 del SP5). Lo que depende
+      del servidor (cesta, sesión, guardar datos) no funciona todavía: es del backend.
+- [x] Explicar qué es un stack tecnológico, cuáles son los más extendidos y qué recomiendan
+      los expertos. (SP5, apartado 3)
+- [x] Diseñar formularios y definir todos los filtros de la información de entrada, e
+      implementarlos con estas tecnologías. (SP5, apartado 5; `web/js/validacion.js`)
+      Hechos los de todas las páginas (tabla de filtros del apartado 5.3).
+- [x] Buscar si es preferible programar los filtros en el cliente o en el servidor y qué
+      tecnologías existen para cada uno. (SP5, apartado 6)
+- [x] Definir las medidas de seguridad contra ataques incrustados en la información de entrada.
+      (SP5, apartado 7; las del servidor quedan para el backend)
+- [x] Diseñar menús según la cantidad de información que contienen. (SP5, apartado 8.1)
+- [x] Menú lateral con varios niveles de subopciones desplegables y retráctiles.
+      (SP5, apartado 8.3; `web/admin/index.html` y `web/js/admin.js`)
+- [x] Incluir capas (div) en los menús y donde sea adecuado. (SP5, apartado 9)
+
+### Decisiones del grupo para la implementación (16/11/2026)
+
+- [x] **Panel del Administrador: todas las operaciones en el submenú lateral.** El submenú de la
+      izquierda recoge todo lo que se puede hacer en cada sección. Las acciones NO van en cada fila
+      de los listados: en lugar de un «Editar» por máquina hay una subopción «Editar máquinas» que
+      lleva a elegir la máquina y a su formulario. Lo mismo para servicios, trabajos, presupuestos,
+      pedidos, clientes y alquileres.
+      Hecho en el menú lateral y en las 20 páginas de `web/admin/` (SP5, apartado 8.3): los listados
+      son de consulta y cada operación tiene su página. Publicar, ocultar y destacar se hacen dentro
+      del formulario de edición. Cambia respecto al mockup y al wireframe entregados.
+- [x] **Compra en cuatro pasos** (Cesta, Entrega, Datos y Pago), como la barra de pasos y el
+      diagrama de flujo. El mockup ponía «Comprar» en el paso de entrega y no tenía pantalla de
+      datos: se ha añadido `cesta-datos.html`. Decisión tomada al programar; revisar si se prefiere
+      el flujo del mockup.
+- [x] **Las páginas se montan con Node.js** (`web/herramientas/montar.js`): se editan los ficheros
+      de `web/plantillas/`, no los `.html` ya montados.
+- [x] Orden de las tandas: fichas de máquina y servicios → cesta → contacto, legal, mapa y 404 →
+      área del Cliente → resto del Administrador.
+- [x] La cesta y el inicio de sesión **no funcionan por ahora** (sin simularlos): se programan las
+      páginas, y la lógica llega con el backend.
+- [x] Backend decidido: **Node.js (con Express) + MySQL**, no PHP (cambio del 16/11/2026).
+- [ ] Datos reales de Hermagas (teléfono, correo, dirección, horario, razón social y CIF):
+      llegarán más adelante. Mientras tanto se usan los de relleno del mockup.
+- [ ] El profesor no ha dado todavía rúbrica de la fase de implementación. Cuando la dé, añadirla aquí.
+
+### Resultados de aprendizaje que se pueden comprobar en el informe
+
+- [x] Aportar e investigar nuevas fuentes de información. (SP5, apartado 11)
+- [x] Identificar y justificar los puntos fuertes y débiles de la solución. (SP5, apartado 3.6)
+
+### Formato de entrega
+
+- [x] Informe en PDF con la solución de equipo (`build/SP5-Frontend.pdf`).
+- [x] Este subproblema **no lleva ppt** (confirmado por el grupo el 16/11/2026). La primera parte
+      ya está entregada.
+- [ ] Entregar en la Actividad correspondiente dentro de su plazo (fecha sin confirmar).
+- [ ] Preparar la presentación en clase de la última sesión (grupos elegidos al azar).
