@@ -284,25 +284,35 @@ Las fechas del plan de trabajo del PDF son de 2020 (plantilla antigua): **fechas
 
 ### Acciones que pide el enunciado (las cuatro primeras van en negrita en el PDF)
 
-- [ ] Principales lenguajes para programar en el servidor (backend); qué es un *framework* de
-      desarrollo; comparar los más extendidos hoy.
-- [ ] ¿Hay correspondencia entre el lenguaje del servidor, el sistema operativo y el servidor web?
-- [ ] Explicar cómo funciona un servidor web.
-- [ ] Características de las aplicaciones que se pueden instalar como servidor web: informe comparativo.
+Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 23/11/2026.
+
+- [x] Principales lenguajes para programar en el servidor (backend); qué es un *framework* de
+      desarrollo; comparar los más extendidos hoy. (SP6, apartado 2)
+- [x] ¿Hay correspondencia entre el lenguaje del servidor, el sistema operativo y el servidor web?
+      (SP6, apartado 3)
+- [x] Explicar cómo funciona un servidor web. (SP6, apartado 4)
+- [x] Características de las aplicaciones que se pueden instalar como servidor web: informe comparativo.
+      (SP6, apartado 5)
 - [x] Elegir un servidor web de desarrollo acorde con la tecnología elegida: **XAMPP 8.2** (Apache,
-      PHP 8.2 y MariaDB), decidido el 23/11/2026. Falta justificarlo en el informe del SP6.
+      PHP 8.2 y MariaDB), decidido el 23/11/2026. Justificado en el SP6, apartado 6.
 - [ ] Instalarlo en el ordenador de **cada miembro** del equipo. Hecho en el de Luis (23/11/2026);
       faltan los otros dos (instrucciones en Guia-Equipo.tex, apartado «El servidor de desarrollo: XAMPP»).
 - [ ] Publicar la web del cliente en uno de los servidores de desarrollo y diseñar un procedimiento
-      para que **todos los miembros** puedan actualizarla.
-- [ ] Informe: tipos de servidor que se pueden contratar (compartido, VPS, dedicado, cloud) y
+      para que **todos los miembros** puedan actualizarla. Procedimiento hecho (SP6, apartado 8:
+      git + FTP al hosting gratuito como servidor común). Falta publicarla y decidir quién tiene la
+      cuenta del hosting y dar acceso al repositorio de GitHub a Natalia y Pablo.
+- [x] Informe: tipos de servidor que se pueden contratar (compartido, VPS, dedicado, cloud) y
       servicios habituales de un hosting comercial (dominios, copias de seguridad, cloud…) que debe
-      conocer el cliente.
-- [ ] Buscar hostings comerciales y compararlos para aconsejar al cliente el más adecuado.
-- [ ] Informe para el cliente sobre el hosting recomendado: costes y condiciones de mantenimiento.
+      conocer el cliente. (SP6, apartado 9)
+- [x] Buscar hostings comerciales y compararlos para aconsejar al cliente el más adecuado.
+      (SP6, apartado 10: Raiola, Webempresa, Hostinger, SiteGround e InfinityFree; precios de sus
+      webs oficiales del 23/11/2026. IONOS no se pudo consultar: su página daba error.)
+- [x] Informe para el cliente sobre el hosting recomendado: costes y condiciones de mantenimiento.
+      (SP6, apartado 11: Raiola Networks, Hosting SSD Inicio; primer año 66,50 € con IVA y dominio.)
 - [ ] «En su caso», contratar el hosting y alojar la web del cliente (y en entregables: «servicio de
       hosting comercial contratado y web publicada»). **Ambiguo: confirmar con el profesor si es
-      obligatorio contratar (cuesta dinero) o vale un hosting gratuito.**
+      obligatorio contratar (cuesta dinero) o vale un hosting gratuito.** Decisión del grupo mientras
+      tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12; falta crear la cuenta y publicar.
 
 ### Sesión 1: revisión de lo del SP5 por el profesor
 
@@ -316,8 +326,8 @@ Las fechas del plan de trabajo del PDF son de 2020 (plantilla antigua): **fechas
 - [ ] PowerPoint: comparativa de tecnologías de programación en servidor y comparativa de
       servidores web y sus características (en negrita en el PDF).
 - [ ] PowerPoint: comparativa de tipos de hosting comercial y servicios que suelen ofrecer.
-- [ ] Informe: hostings comerciales disponibles para la tecnología de la web, coste de contratación,
-      crecimiento y mantenimiento.
+- [x] Informe: hostings comerciales disponibles para la tecnología de la web, coste de contratación,
+      crecimiento y mantenimiento. (SP6, apartados 10 y 11)
 - [ ] Servidor web de desarrollo instalado en el ordenador de cada miembro y un servidor común para
       publicar la web y actualizarla.
 - [ ] Hosting comercial contratado y web publicada (ver ambigüedad arriba).
@@ -388,4 +398,6 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 ### Resultados de aprendizaje comprobables (SP6 y SP7)
 
 - [ ] Aportar e investigar nuevas fuentes de información (bibliografía en cada informe).
+      Hecho en el SP6 (apartado 14); falta el del SP7.
 - [ ] Identificar y justificar los puntos fuertes y débiles de la solución.
+      Hecho en el SP6 (apartado 13); falta el del SP7.

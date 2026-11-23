@@ -864,7 +864,7 @@ Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CR
   Selector de idioma & Botón ES/EN en la cabecera que guarde \texttt{\$\_SESSION['idioma']}, y los textos fijos de la interfaz en \nolinkurl{php/idiomas/es.php} y \nolinkurl{en.php}. La base de datos ya está preparada. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
   XAMPP en los otros dos ordenadores & Seguir \cref{sec:guia-xampp} en el ordenador de Natalia y en el de Pablo. & SP6: servidor en el ordenador de cada miembro. \\
   Servidor común y procedimiento & Publicar la web en un servidor común y escribir aquí cómo la actualiza cada uno. & SP6. \\
-  Hosting & Publicar en un hosting gratuito con PHP y MySQL (con \nolinkurl{config.local.php} propio). & SP6; decisión del grupo. \\
+  Hosting & Crear la cuenta en InfinityFree y publicar la web (pasos en el SP6, apartado 12). Decidir quién tiene la cuenta y dar acceso al repositorio de GitHub a Natalia y Pablo. & SP6; decisión del grupo. \\
   Datos reales de Hermagas & Teléfono, correo, dirección, horario, razón social y CIF. Hoy son de relleno. & Pendientes del cliente. \\
   Borrar \nolinkurl{js/admin.js} & Fichero sin uso. & Limpieza. \\
 \end{longtable}
@@ -916,6 +916,26 @@ New-Item -ItemType Junction -Path C:\xampp\htdocs\hermagas -Target "<ruta del pr
 \end{enumerate}
 
 \textbf{Usuarios de prueba} (solo existen en los datos de ejemplo): administrador \texttt{admin} con contraseña \texttt{Hermagas2026}; clientes, por ejemplo \texttt{maria@almanzora.es}, con contraseña \texttt{Cliente2026}.
+
+\subsection{Publicar la web y actualizar la versión común}
+\label{sec:guia-publicar}
+
+Cada uno trabaja en su XAMPP; la versión \textbf{común}, la que ven los demás, el profesor y el cliente, irá en el hosting gratuito InfinityFree. El porqué y la comparativa de hostings están en el informe del SP6 (\nolinkurl{SP6-Servidores.tex}, apartados 8 y 12). Para cada cambio:
+
+\begin{enumerate}
+  \item \texttt{git pull} antes de empezar, para trabajar sobre lo último de los demás.
+  \item Cambiar y probar en el XAMPP propio (escritorio y móvil, sin errores en la consola).
+  \item Anotarlo en esta guía.
+  \item \texttt{git commit} con un mensaje que diga qué y por qué, y \texttt{git push}.
+  \item Avisar en el grupo de que se va a publicar (nunca dos a la vez).
+  \item Subir con FileZilla los ficheros cambiados de \nolinkurl{web/}. \textbf{Nunca} \nolinkurl{php/config.local.php}: el del hosting lleva sus contraseñas y solo se toca allí.
+  \item Si cambió \nolinkurl{bd/hermagas.sql}, importarlo en el phpMyAdmin del hosting \textbf{sin} sus tres primeras líneas (\texttt{DROP DATABASE}, \texttt{CREATE DATABASE} y \texttt{USE}). Borra los datos que hubiera: avisar antes.
+  \item Comprobar la web publicada y escribir «publicado» en el grupo.
+\end{enumerate}
+
+Solo se publica lo que ya está en git. Si la web publicada falla, se vuelve a subir la versión anterior desde git.
+
+\textbf{Pendiente}: crear la cuenta del hosting, decidir quién la tiene y dar acceso al repositorio de GitHub a Natalia y Pablo (\cref{tab:guia-pendiente}).
 
 \subsection{La base de datos}
 \label{sec:guia-bd}
@@ -1224,6 +1244,9 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   23/11/2026 & Grupo (fase 4) & La cesta se guarda en la sesión y solo pasa a la base de datos al enviarla. Guarda lo elegido, no el precio: el precio se calcula siempre con la base de datos. & Se puede llenar sin cuenta; nadie puede cambiar un precio desde el navegador; los precios siempre al día. \Cref{sec:guia-cesta}. \\
   23/11/2026 & \todo{Pendiente de confirmar} & El transporte va en la cesta \textbf{sin precio} (a consultar), porque depende de los kilómetros. & La web no calcula distancias; mejor no cobrar un importe equivocado. Alternativa: cobrar el mínimo y ajustar después. \\
   23/11/2026 & Grupo & Pago con tarjeta mediante una \textbf{pasarela simulada} propia que imita a Redsys. & El SP7 pide programar el pago con tarjeta; así no hace falta abrir cuentas en ninguna pasarela real. \\
+  23/11/2026 & Grupo & Hosting gratuito elegido: \textbf{InfinityFree}. & PHP 8.4 y MariaDB 11.4 como nuestro XAMPP, HTTPS gratis y sin anuncios; otros gratuitos tienen PHP antiguo. SP6, apartado 12. \\
+  23/11/2026 & Grupo & Versión común: código en git (GitHub) y publicación por FTP en el hosting, con los pasos de \cref{sec:guia-publicar}. & Cualquiera puede rehacer la versión publicada desde git. \\
+  23/11/2026 & Grupo & Hosting que se recomienda a Hermagas: \textbf{Raiola Networks, Hosting SSD Inicio}. & Centro de datos en Madrid, copias diarias y soporte en español. SP6, apartado 11. \\
   23/11/2026 & Grupo & Publicar la web en un hosting \textbf{gratuito} con PHP y MySQL; el informe del SP6 recomienda el de pago. & El SP6 pide «en su caso» contratar hosting; gratis se cumple sin gastar dinero. \\
   23/11/2026 & Grupo & La lista de máquinas llega entera al navegador (\nolinkurl{js/maquinas.php}) y el catálogo ordena y filtra en JavaScript, sin consultar la base de datos. & Lo pide el SP7; es lo más rápido con pocas máquinas y no hubo que cambiar \nolinkurl{catalogo.js}. \Cref{sec:guia-js}. \\
   23/11/2026 & Grupo & La dirección de cada ficha lleva el número de la máquina. & Dos máquinas pueden llamarse igual. \\
@@ -1356,6 +1379,14 @@ Se revisa la guía apartado por apartado contra el código y se completa lo que 
   \item El mensaje de la casilla de privacidad decía «para crear la cuenta» también en el presupuesto y en la compra: ahora dice «para continuar» (en \nolinkurl{validacion.js} y en \nolinkurl{validacion.php}).
   \item Los avisos del servidor en páginas sin formulario («Añadido a la cesta») salían pegados al borde izquierdo: ahora van dentro del contenedor de la página (\nolinkurl{validacion.js}).
   \item Probado contra XAMPP: añadir máquinas en compra, alquiler y a consultar y los tres servicios; errores (opción que no existe, fecha pasada, máquina en borrador, \emph{token} malo); quitar; contador; acceso obligatorio; formulario relleno; errores del servidor; envío correcto (solicitud 0016 en la base de datos con sus artículos y precios) y cesta vacía después. En Edge, añadir desde la ficha y desde la reparación, en escritorio y en móvil.
+\end{itemize}
+
+\subsection{23/11/2026: informe del SP6 y procedimiento de publicación}
+
+\begin{itemize}
+  \item Nuevo informe \nolinkurl{SP6-Servidores.tex}: lenguajes de servidor y \emph{frameworks}, correspondencia con sistema y servidor web, cómo funciona un servidor web, comparativa de servidores, por qué XAMPP, tipos de hosting, comparativa de hostings con precios oficiales del 23/11/2026 y recomendación para Hermagas.
+  \item Nuevo apartado \cref{sec:guia-publicar} con el procedimiento para publicar y actualizar la versión común.
+  \item Ningún cambio en el código de la web.
 \end{itemize}
 
 % ---------------------------------------------------------------

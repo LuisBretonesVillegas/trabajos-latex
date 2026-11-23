@@ -1,0 +1,795 @@
+% Hermagas SL — Lenguajes del servidor, servidores web y hosting
+% Tecnologías Web · Subproblema 6 · Grupo 12
+% Preámbulo copiado de SP5-Frontend.tex (misma plantilla UAL).
+% Compilar: latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build SP6-Servidores.tex
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+% mode = text: las cifras salen con la misma letra que el texto (sin esto,
+% los precios y porcentajes salían en la fuente matemática, con serifa)
+\sisetup{locale = DE, per-mode = symbol, mode = text}
+\DeclareSIUnit\px{px}
+% Euro para los precios: \qty{47.97}{\eur}. OJO: la fuente Source Sans no
+% trae el símbolo € y LaTeX lo «finge» superponiendo caracteres; eso choca
+% con las filas de color de las tablas y la compilación revienta. eurosym
+% trae el símbolo dibujado.
+\usepackage[gen]{eurosym}
+\DeclareSIUnit\eur{\text{\euro}}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+% Separación entre columnas de las tablas, como en el SP4
+\setlength{\tabcolsep}{4pt}
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b,
+  % Los ficheros de la web están en UTF-8: listings necesita esta tabla
+  % para las letras con tilde y los signos que no son ASCII.
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+                     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+                     {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+                     {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {·}{{\textperiodcentered}}1
+                     {€}{{\texteuro}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1 {…}{{\ldots}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+% listings no trae JavaScript ni CSS: definición mínima de cada uno
+\lstdefinelanguage{JavaScript}{
+  keywords    = {const,let,var,function,return,if,else,for,of,in,new,true,false,null,typeof},
+  sensitive   = true,
+  comment     = [l]{//},
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]',
+  morestring  = [b]"
+}
+\lstdefinelanguage{CSS}{
+  sensitive   = true,
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]"
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+
+% ---- Capturas de la web programada ----
+% \captura{fichero}{pie}{etiqueta}: captura del navegador, de figuras/sp5/.
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{sp5/#1}}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+% ---- Huecos pendientes ----
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ---- Página ----
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+% Los nombres de código en \texttt no se parten: se deja estirar un poco la
+% línea para que no se salgan del margen.
+\emergencystretch=3em
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{SP6: Servidores web y hosting de Hermagas SL}
+\newcommand{\subtitulo}{Lenguajes y servidores web, servidor de desarrollo del equipo y hosting comercial}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Noviembre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+\crefname{lstlisting}{Listado}{Listados}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Qué resuelve este documento}
+\label{sec:sp6-presentacion}
+
+El subproblema 6 pide elegir las tecnologías del lado del servidor y los servidores web con los que se desarrolla y se publica la web de Hermagas SL, montar el servidor de desarrollo del equipo y aconsejar al cliente sobre el hosting comercial. La \cref{tab:sp6-acciones} relaciona cada acción del enunciado con el apartado que la resuelve.
+
+\filasazules
+\begin{longtable}{L{9.4cm}L{5.6cm}}
+  \caption{Acciones del enunciado y dónde se resuelven.\label{tab:sp6-acciones}}\\
+  \toprule
+  \rowcolor{white}\textbf{Acción del enunciado} & \textbf{Dónde} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Acción del enunciado} & \textbf{Dónde} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Principales lenguajes del lado del servidor; qué es un \emph{framework}; comparar los más extendidos & \Cref{sec:sp6-lenguajes} \\
+  Correspondencia entre lenguaje, sistema operativo y servidor web & \Cref{sec:sp6-correspondencia} \\
+  Entender cómo funciona un servidor web & \Cref{sec:sp6-funcionamiento} \\
+  Informe comparativo de las aplicaciones que pueden instalarse como servidor web & \Cref{sec:sp6-servidores} \\
+  Elegir un servidor web de desarrollo acorde con nuestras tecnologías & \Cref{sec:sp6-desarrollo} \\
+  Instalarlo en el ordenador de cada miembro del equipo & \Cref{sec:sp6-instalacion} \\
+  Publicar la web en un servidor de desarrollo y diseñar un procedimiento para que todos la actualicen & \Cref{sec:sp6-publicar} \\
+  Tipos de servidor que se pueden contratar y servicios de un hosting comercial & \Cref{sec:sp6-tipos} \\
+  Buscar y comparar hostings comerciales & \Cref{sec:sp6-comparativa} \\
+  Informe para el cliente: hosting recomendado, costes y mantenimiento & \Cref{sec:sp6-informe-cliente} \\
+  En su caso, contratar el hosting y alojar la web & \Cref{sec:sp6-alojar} \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Punto de partida.} En el SP5 la web se programó en HTML, CSS y JavaScript y se eligió Node.js para el servidor. El 23 de noviembre de 2026 los profesores indicaron que el \emph{backend} se haga en \textbf{PHP}, y el equipo lo ha seguido: la web ya funciona con PHP y MariaDB en el servidor de desarrollo, con usuarios, catálogo y cesta conectados a la base de datos. Este informe justifica esa elección y lo que viene después: dónde y cómo se publica.
+
+% ---------------------------------------------------------------
+\section{Lenguajes del lado del servidor y frameworks}
+\label{sec:sp6-lenguajes}
+
+\subsection{Qué hace el lenguaje del servidor}
+
+El navegador solo entiende HTML, CSS y JavaScript (SP5). Todo lo que tiene que ocurrir \emph{fuera} del navegador lo hace un programa en el servidor: comprobar una contraseña, leer el catálogo de la base de datos, guardar un pedido, decidir quién puede ver el panel. Ese programa puede escribirse en muchos lenguajes; el navegador no nota la diferencia, porque siempre recibe HTML.
+
+\subsection{Los lenguajes más usados}
+
+\Cref{tab:sp6-lenguajes} resume los principales. La columna de uso es la cuota entre los sitios web cuyo lenguaje de servidor se conoce, según W3Techs (27 de agosto de 2026).
+
+\filasazules
+\begin{longtable}{L{2.4cm}L{1.6cm}L{5.4cm}L{5.6cm}}
+  \caption{Lenguajes del lado del servidor.\label{tab:sp6-lenguajes}}\\
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{Uso} & \textbf{Características} & \textbf{Dónde encaja} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{Uso} & \textbf{Características} & \textbf{Dónde encaja} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  PHP & \qty{70.2}{\percent} & Nacido para la web: el código va dentro del HTML. Lo ejecuta el servidor web en cada petición, sin programa propio que mantener encendido. & Webs de contenido y tiendas pequeñas y medianas; WordPress. Lo admite casi cualquier hosting compartido, incluso los gratuitos. \\
+  JavaScript (Node.js) & \qty{7.2}{\percent} & El mismo lenguaje que el navegador. Un único programa atiende muchas conexiones a la vez sin esperar (modelo de eventos). & Aplicaciones en tiempo real (chat, avisos al momento) y APIs. Necesita un hosting que permita programas propios (VPS o nube). \\
+  Ruby & \qty{7.0}{\percent} & Sintaxis muy legible; casi siempre con el \emph{framework} Ruby on Rails. & Productos de empresas emergentes que necesitan avanzar rápido. \\
+  Java & \qty{5.5}{\percent} & Compilado, con tipos estrictos y muy robusto. Más código para lo mismo. & Grandes sistemas de bancos, administraciones y empresas. \\
+  C\# (ASP.NET) & \qty{4.2}{\percent} & El lenguaje de Microsoft. Desde ASP.NET Core funciona también en Linux. & Empresas con tecnología de Microsoft. \\
+  Python & \qty{1.2}{\percent} & Sencillo de leer; muy usado en datos e inteligencia artificial. & Webs que necesitan cálculo o análisis de datos detrás. \\
+\end{longtable}
+\finfilasazules
+
+Dos matices de las cifras: W3Techs cuenta \emph{sitios}, y los millones de webs pequeñas con WordPress hacen que PHP domine; entre los sitios más visitados, JavaScript sube mucho (W3Techs le da un \qty{30.5}{\percent} entre los \num{1000} primeros, en junio de 2026). Y la cuota de PHP baja poco a poco (\qty{74.2}{\percent} en junio de 2025).
+
+\subsection{Qué es un framework}
+
+Un \emph{framework} (marco de trabajo) es un esqueleto de aplicación ya hecho, con las piezas que casi todas las webs repiten: dirigir cada dirección a su código (enrutado), plantillas para las páginas, acceso a la base de datos sin escribir SQL a mano, sesiones, validación de formularios y protección contra ataques. A cambio impone su manera de organizar el código y hay que aprenderlo, además del lenguaje.
+
+\filasazules
+\begin{longtable}{L{2.6cm}L{2.2cm}L{10.2cm}}
+  \caption{Frameworks del lado del servidor más extendidos.\label{tab:sp6-frameworks}}\\
+  \toprule
+  \rowcolor{white}\textbf{Framework} & \textbf{Lenguaje} & \textbf{Características} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Framework} & \textbf{Lenguaje} & \textbf{Características} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Laravel & PHP & El más popular de PHP. Modelo-vista-controlador, acceso a datos con Eloquent, plantillas Blade, colas y correo incluidos. Muy buena documentación. \\
+  Symfony & PHP & Conjunto de componentes reutilizables, muy estable y pensado para proyectos largos. Laravel usa varios de sus componentes. \\
+  Express & JavaScript & Mínimo: enrutado y poco más; el resto se añade con módulos. Era la opción del equipo hasta el 23/11/2026. \\
+  Django & Python & «Baterías incluidas»: acceso a datos, panel de administración automático y seguridad de serie. \\
+  Spring Boot & Java & Estándar en empresas grandes; muy completo y con mucha configuración. \\
+  ASP.NET Core & C\# & El de Microsoft; rápido, multiplataforma y bien integrado con Visual Studio. \\
+  Ruby on Rails & Ruby & «Convención antes que configuración»: si se siguen sus nombres, casi no hay que configurar nada. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Elección para Hermagas: PHP sin framework}
+\label{sec:sp6-eleccion-lenguaje}
+
+\begin{itemize}
+  \item \textbf{PHP}, porque lo han indicado los profesores, es el lenguaje de servidor más usado en webs como la de Hermagas y lo admiten todos los hostings compartidos, que son los más baratos para el cliente (\cref{sec:sp6-tipos}).
+  \item \textbf{Sin framework}, por tres motivos: la web es pequeña (46 páginas y una base de datos de unas veinte tablas); el equipo empieza con PHP y aprende antes la base que un \emph{framework} encima; y ya estaba organizada en marcos y páginas desde el SP5, que con PHP se juntan con un simple \texttt{require}. Lo que un \emph{framework} daría hecho se ha programado a mano en pocos ficheros: conexión a la base de datos con consultas preparadas, sesión con \emph{token} contra CSRF, validación de formularios y escapado de textos.
+  \item \textbf{Si la web creciera} (más perfiles, tienda grande, API para una aplicación móvil), el paso natural sería Laravel, que mantiene el mismo lenguaje y el mismo hosting.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Correspondencia entre lenguaje, sistema operativo y servidor web}
+\label{sec:sp6-correspondencia}
+
+Sí hay correspondencia, pero hoy es de \textbf{costumbre y de hosting}, no de imposibilidad técnica: casi todo funciona en casi todo. Las combinaciones habituales (\emph{stacks}) son:
+
+\filasazules
+\begin{longtable}{L{3cm}L{2.6cm}L{3.2cm}L{6.2cm}}
+  \caption{Combinaciones habituales de lenguaje, sistema operativo y servidor web.\label{tab:sp6-stacks}}\\
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{Sistema} & \textbf{Servidor web} & \textbf{Cómo se conectan} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{Sistema} & \textbf{Servidor web} & \textbf{Cómo se conectan} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  PHP (LAMP) & Linux & Apache, Nginx o LiteSpeed & El servidor web pasa cada \texttt{.php} a PHP: con un módulo dentro de Apache (\texttt{mod\_php}) o con PHP-FPM, un programa aparte al que habla por FastCGI. \\
+  PHP (WAMP, XAMPP) & Windows & Apache & Igual que LAMP. Se usa casi solo para desarrollar. \\
+  C\# (ASP.NET) & Windows (y Linux con .NET Core) & IIS & IIS ejecuta ASP.NET directamente. En Linux, el programa .NET va detrás de Nginx. \\
+  JavaScript (Node.js) & Linux & Nginx delante & El programa Node.js es su propio servidor HTTP; Nginx se pone delante como «proxy inverso» para HTTPS, ficheros estáticos y repartir carga. \\
+  Python & Linux & Nginx delante & El programa (Django, Flask) corre en un servidor de aplicaciones (Gunicorn) y Nginx le pasa las peticiones. \\
+  Java & Linux o Windows & Tomcat, con Nginx o Apache delante & Tomcat ejecuta las aplicaciones Java; el servidor web delante sirve lo estático. \\
+\end{longtable}
+\finfilasazules
+
+Conclusiones para nuestro caso:
+
+\begin{itemize}
+  \item \textbf{PHP es el más independiente}: funciona en Windows (desarrollo con XAMPP) y en Linux (hosting), con Apache, Nginx o LiteSpeed, sin cambiar el código. Por eso podemos desarrollar en nuestros portátiles con Windows y publicar en un hosting Linux.
+  \item Las diferencias que sí hay que cuidar al pasar de Windows a Linux: en Linux los nombres de fichero distinguen mayúsculas y minúsculas (\texttt{Img/Grua.jpg} no es \texttt{img/grua.jpg}) y las rutas usan \texttt{/}. Nuestro código usa siempre minúsculas y construye las rutas con \texttt{\_\_DIR\_\_}, que funciona en los dos.
+  \item La única combinación todavía «atada» de verdad es IIS, que solo existe en Windows Server.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Cómo funciona un servidor web}
+\label{sec:sp6-funcionamiento}
+
+Un \textbf{servidor web} es un programa que espera peticiones en un puerto de red (el 80 para HTTP y el 443 para HTTPS) y responde a cada una con un fichero o con el resultado de ejecutar un programa. Habla el protocolo \textbf{HTTP}: el navegador manda una \emph{petición} de texto y el servidor devuelve una \emph{respuesta}.
+
+\subsection{Una petición de nuestra web, paso a paso}
+
+\begin{center}
+\begin{tikzpicture}[
+  caja/.style={draw=ualazul, thick, rounded corners=3pt, fill=filaazul, text width=2cm, minimum height=1.1cm, align=center, font=\small},
+  flecha/.style={-latex, thick, ualgris}, node distance=1.7cm]
+  % Sin \\ dentro de los nodos: con las filas de color de las tablas activas,
+  % un salto de línea en un nodo hace fallar la compilación. El texto se
+  % reparte solo con text width.
+  \node[caja] (nav) {Navegador};
+  \node[caja, right=of nav] (apa) {Apache (servidor web)};
+  \node[caja, right=of apa] (php) {PHP};
+  \node[caja, right=of php] (bd) {MariaDB (base de datos)};
+  \draw[flecha] ([yshift=4pt]nav.east) -- node[above, font=\scriptsize] {1 petición} ([yshift=4pt]apa.west);
+  \draw[flecha] ([yshift=-4pt]apa.west) -- node[below, font=\scriptsize] {6 HTML} ([yshift=-4pt]nav.east);
+  \draw[flecha] ([yshift=4pt]apa.east) -- node[above, font=\scriptsize] {2 \texttt{.php}} ([yshift=4pt]php.west);
+  \draw[flecha] ([yshift=-4pt]php.west) -- node[below, font=\scriptsize] {5 HTML} ([yshift=-4pt]apa.east);
+  \draw[flecha] ([yshift=4pt]php.east) -- node[above, font=\scriptsize] {3 SQL} ([yshift=4pt]bd.west);
+  \draw[flecha] ([yshift=-4pt]bd.west) -- node[below, font=\scriptsize] {4 filas} ([yshift=-4pt]php.east);
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item El navegador abre una conexión con el servidor (antes traduce el nombre del dominio a una dirección IP con el DNS) y manda la petición:
+\begin{lstlisting}[language=bash,numbers=none]
+GET /hermagas/maquina.php?maquina=plataforma-de-tijera-12-m-1 HTTP/1.1
+Host: localhost
+Accept: text/html
+Cookie: hermagas=4f1c...        (identificador de la sesión)
+\end{lstlisting}
+  \item Apache busca qué hacer con esa dirección. Si es un fichero estático (una foto, un CSS) lo manda tal cual. Si acaba en \texttt{.php}, se lo pasa a PHP.
+  \item PHP ejecuta \texttt{maquina.php}, que pregunta a MariaDB por la máquina 1.
+  \item MariaDB devuelve las filas.
+  \item PHP escribe la página HTML con esos datos y se la da a Apache.
+  \item Apache manda la respuesta: una línea de estado, unas cabeceras y el HTML.
+\begin{lstlisting}[language=bash,numbers=none]
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+
+<!DOCTYPE html> ...
+\end{lstlisting}
+\end{enumerate}
+
+El navegador lee el HTML y hace una petición más por cada CSS, JavaScript e imagen que nombra. Una página de nuestra web supone unas veinte peticiones.
+
+\subsection{Conceptos que hay que conocer}
+
+\begin{itemize}
+  \item \textbf{Códigos de estado}: \texttt{200} correcto; \texttt{301}/\texttt{302} redirección (nuestra web los usa tras enviar un formulario); \texttt{404} no existe (la ficha de una máquina no publicada); \texttt{500} error del programa en el servidor.
+  \item \textbf{Contenido estático y dinámico}: el estático (imágenes, CSS) es igual para todos y el servidor solo lo lee del disco; el dinámico (las páginas PHP) se genera en cada petición. Por eso el dinámico cuesta más y el estático se puede guardar en caché o en una CDN.
+  \item \textbf{HTTPS}: la misma conversación, cifrada con TLS. El servidor necesita un certificado; hoy los da gratis Let's Encrypt y los hostings lo instalan solos.
+  \item \textbf{Sitios virtuales} (\emph{virtual hosts}): un mismo servidor atiende muchos dominios distintos mirando la cabecera \texttt{Host}. Así funciona un hosting compartido.
+  \item \textbf{Sesiones}: HTTP no recuerda nada entre una petición y otra. El servidor da al navegador una \emph{cookie} con un identificador y guarda en su lado los datos de esa sesión (quién ha entrado, la cesta).
+  \item \textbf{Configuración}: Apache usa ficheros de configuración generales y permite ajustes por carpeta con \texttt{.htaccess} (redirecciones, páginas de error, proteger carpetas); Nginx no los admite y todo va en su configuración central.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Comparativa de servidores web}
+\label{sec:sp6-servidores}
+
+\filasazules
+\begin{longtable}{L{2.2cm}L{2.4cm}L{2.2cm}L{8.2cm}}
+  \caption{Aplicaciones que pueden instalarse como servidor web.\label{tab:sp6-servidores}}\\
+  \toprule
+  \rowcolor{white}\textbf{Servidor} & \textbf{Licencia} & \textbf{Sistemas} & \textbf{Características} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Servidor} & \textbf{Licencia} & \textbf{Sistemas} & \textbf{Características} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Apache HTTP Server & Libre (Apache 2.0) & Linux, Windows, macOS & El clásico. Muy configurable con módulos; admite \texttt{.htaccess} por carpeta; PHP como módulo o por PHP-FPM. Algo más pesado que Nginx con muchas conexiones a la vez. Es el de XAMPP. \\
+  Nginx & Libre (BSD) & Linux, Windows & Basado en eventos: atiende muchísimas conexiones con poca memoria. Excelente para estáticos y como proxy inverso delante de otros programas. Sin \texttt{.htaccess}; PHP por PHP-FPM. \\
+  LiteSpeed & Comercial (OpenLiteSpeed: libre, GPLv3) & Linux & Lee la configuración y los \texttt{.htaccess} de Apache, pero rinde como Nginx. Caché propia para PHP. Muy usado por hostings compartidos (Raiola, Webempresa, Hostinger). \\
+  Microsoft IIS & Incluido en Windows & Solo Windows & Integrado con ASP.NET y con el sistema de usuarios de Windows. PHP por FastCGI. Poco usado fuera de empresas con Microsoft. \\
+  Caddy & Libre (Apache 2.0) & Linux, Windows, macOS & Moderno, escrito en Go. Configura HTTPS solo, con Let's Encrypt, sin hacer nada. Configuración muy corta. \\
+  Tomcat & Libre (Apache 2.0) & Linux, Windows & No es un servidor web general: ejecuta aplicaciones Java. Suele ir detrás de Apache o Nginx. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Cuota de uso.} Según W3Techs (marzo de 2026), entre los sitios cuyo servidor se conoce: Nginx \qty{32.7}{\percent}, Cloudflare \qty{27.1}{\percent} y Apache \qty{23.9}{\percent}; LiteSpeed ronda el \qty{15}{\percent} en otra instantánea de 2026 sin fecha. Netcraft (julio de 2026), que cuenta de otra forma, da Nginx \qty{20.37}{\percent}, Cloudflare \qty{16.67}{\percent} y Apache \qty{11.50}{\percent} de todos los sitios. Cloudflare no es un servidor que se instale: es una red (CDN) que se pone \emph{delante} de la web, y aparece porque responde en nombre de millones de sitios.
+
+\textbf{Qué supone para Hermagas.} Desarrollamos con Apache (XAMPP) y el hosting recomendado usa LiteSpeed (\cref{sec:sp6-informe-cliente}). No es un problema: LiteSpeed entiende la configuración de Apache, y nuestra web no depende del servidor web, solo de PHP y MariaDB.
+
+% ---------------------------------------------------------------
+\section{Servidor de desarrollo: XAMPP}
+\label{sec:sp6-desarrollo}
+
+\subsection{Alternativas}
+
+\filasazules
+\begin{longtable}{L{2.6cm}L{5.6cm}L{6.8cm}}
+  \caption{Servidores de desarrollo para PHP.\label{tab:sp6-desarrollo}}\\
+  \toprule
+  \rowcolor{white}\textbf{Opción} & \textbf{Qué trae} & \textbf{A favor y en contra} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Opción} & \textbf{Qué trae} & \textbf{A favor y en contra} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  XAMPP & Apache, PHP, MariaDB y phpMyAdmin en un instalador. Windows, Linux y macOS. & Gratis, el más conocido y con más ayuda en internet; igual en los tres sistemas. Versiones algo antiguas; configuración insegura de serie (solo vale para desarrollar). \\
+  WampServer & Lo mismo, solo para Windows. & Permite cambiar de versión de PHP con un clic. Solo Windows. \\
+  Laragon & Apache o Nginx, PHP, MySQL. Windows. & Ligero y rápido, crea dominios de prueba solo. Solo Windows y menos conocido. \\
+  MAMP & Apache o Nginx, PHP, MySQL. macOS y Windows. & Cómodo en Mac; la versión Pro es de pago. \\
+  Docker & Contenedores con las versiones exactas del servidor real. & El entorno es idéntico en todos los ordenadores y en el servidor. Hay que aprender Docker y consume más recursos. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Elección: XAMPP 8.2}
+
+Elegimos \textbf{XAMPP} (decisión del 23/11/2026) porque trae en un solo instalador las tres piezas que usa nuestra web (Apache, PHP y la base de datos), funciona igual en los portátiles de los tres, incluye phpMyAdmin para ver la base de datos sin escribir SQL y es lo que más ayuda tiene en internet para quien empieza. Docker sería más fiel al servidor real, pero añade una herramienta más que aprender.
+
+Versiones instaladas (comprobadas en el ordenador de Luis): \textbf{Apache 2.4.58}, \textbf{PHP 8.2.12} y \textbf{MariaDB 10.4.32}. Los hostings de \cref{sec:sp6-comparativa} ofrecen PHP 8.2 o posterior, así que el código que funciona en XAMPP funciona allí.
+
+\textbf{Aviso de seguridad.} XAMPP viene configurado para desarrollar, no para publicar: el usuario \texttt{root} de la base de datos no tiene contraseña y phpMyAdmin está abierto. Por eso no debe abrirse a internet; para publicar se usa un hosting (\cref{sec:sp6-alojar}).
+
+% ---------------------------------------------------------------
+\section{Instalación en el ordenador de cada miembro}
+\label{sec:sp6-instalacion}
+
+Los pasos detallados están en la guía del equipo (\nolinkurl{Guia-Equipo.tex}, apartado «El servidor de desarrollo: XAMPP»). En resumen:
+
+\begin{enumerate}
+  \item Descargar XAMPP con PHP 8.2 de \url{https://www.apachefriends.org/es/} e instalarlo en \texttt{C:\textbackslash xampp}.
+  \item En el XAMPP Control Panel, arrancar \emph{Apache} y \emph{MySQL}.
+  \item Importar la base de datos \nolinkurl{bd/hermagas.sql} desde \url{http://localhost/phpmyadmin}.
+  \item Enlazar la carpeta \nolinkurl{web/} del proyecto como \texttt{C:\textbackslash xampp\textbackslash htdocs\textbackslash hermagas} y abrir \url{http://localhost/hermagas/}.
+  \item Comprobar que se puede entrar con los usuarios de prueba.
+\end{enumerate}
+
+\filasazules
+\begin{longtable}{L{4.5cm}L{3cm}L{7.5cm}}
+  \caption{Estado de la instalación.\label{tab:sp6-instalacion}}\\
+  \toprule
+  \rowcolor{white}\textbf{Miembro} & \textbf{Estado} & \textbf{Comprobado} \\
+  \midrule
+  \endfirsthead
+  \bottomrule
+  \endlastfoot
+  Luis Bretones Villegas & Instalado & 23/11/2026: la web completa funciona en \url{http://localhost/hermagas/}. \\
+  Natalia Egea Meseguer & \todo{FALTA: instalar} & \todo{FALTA: fecha y comprobación} \\
+  Pablo Pastor Salmerón & \todo{FALTA: instalar} & \todo{FALTA: fecha y comprobación} \\
+\end{longtable}
+\finfilasazules
+
+% ---------------------------------------------------------------
+\section{Servidor común y procedimiento para actualizar la web}
+\label{sec:sp6-publicar}
+
+\subsection{Dónde se publica la versión común}
+
+Cada uno trabaja en su XAMPP, pero hace falta una versión \textbf{común}, que todos (y el profesor y el cliente) puedan abrir. Hay dos maneras:
+
+\begin{itemize}
+  \item \textbf{En clase, desde el portátil de uno}: los demás abren \texttt{http://<IP del portátil>/hermagas/} en la misma red. Solo funciona mientras ese portátil está encendido y en la misma red, y obliga a abrir el cortafuegos de Windows al puerto 80. Sirve para enseñarla en clase, no como servidor común.
+  \item \textbf{En el hosting gratuito} (\cref{sec:sp6-alojar}): siempre disponible y con una dirección fija. \textbf{Es el servidor común que proponemos.}
+\end{itemize}
+
+\subsection{Procedimiento}
+
+El código se comparte con \textbf{git} (repositorio en GitHub) y la versión común se publica por \textbf{FTP}. Cada cambio sigue estos pasos:
+
+\begin{enumerate}
+  \item \textbf{Traer lo último}: \texttt{git pull} antes de empezar, para trabajar sobre la versión de los demás.
+  \item \textbf{Cambiar y probar en el XAMPP propio}: en escritorio y en móvil, sin errores en la consola del navegador.
+  \item \textbf{Documentar}: anotar el cambio en la guía del equipo (es una regla del equipo).
+  \item \textbf{Guardar en git}: \texttt{git commit} con un mensaje que diga qué y por qué, y \texttt{git push}. Si \texttt{git} avisa de un conflicto, se resuelve antes de seguir.
+  \item \textbf{Avisar en el grupo} de que se va a publicar, para que no publiquen dos a la vez.
+  \item \textbf{Publicar}: con FileZilla, subir al hosting los ficheros cambiados de \nolinkurl{web/}. \textbf{Nunca} se sube \nolinkurl{php/config.local.php} desde un portátil: el del hosting tiene sus propias contraseñas y solo se toca allí.
+  \item \textbf{Si cambió la base de datos} (\nolinkurl{bd/hermagas.sql}): importarla en el phpMyAdmin del hosting. Borra los datos que hubiera, así que se avisa antes.
+  \item \textbf{Comprobar} la web publicada y escribir en el grupo «publicado» con el resumen del commit.
+\end{enumerate}
+
+Reglas: solo se publica lo que ya está en git (así cualquiera puede rehacer la versión común), y si la web publicada falla, se vuelve a subir la versión anterior desde git.
+
+\todo{FALTA: decidir quién tiene la cuenta del hosting y el acceso FTP, y dar acceso al repositorio de GitHub a Natalia y Pablo (hoy está en la cuenta de Luis, junto con trabajos de otras asignaturas; alternativa: un repositorio solo para la web)}
+
+% ---------------------------------------------------------------
+\section{Qué se puede contratar y qué servicios ofrece un hosting}
+\label{sec:sp6-tipos}
+
+Este apartado y los dos siguientes están escritos para que Hermagas pueda leerlos.
+
+\subsection{Tipos de servidor}
+
+\filasazules
+\begin{longtable}{L{2.2cm}L{5cm}L{3.2cm}L{4.6cm}}
+  \caption{Tipos de servidor que se pueden contratar.\label{tab:sp6-tipos}}\\
+  \toprule
+  \rowcolor{white}\textbf{Tipo} & \textbf{Qué es} & \textbf{Quién lo mantiene} & \textbf{Para quién} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Tipo} & \textbf{Qué es} & \textbf{Quién lo mantiene} & \textbf{Para quién} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Compartido & Un servidor con cientos de webs de distintos clientes; cada una tiene su parte de disco, memoria y procesador, con límites. & El proveedor: sistema, PHP, base de datos, seguridad y copias. & Webs pequeñas y medianas con PHP. El más barato. \textbf{El caso de Hermagas.} \\
+  VPS (servidor privado virtual) & Una máquina virtual propia dentro de un servidor físico, con recursos reservados y acceso de administrador. & El cliente, salvo que contrate un VPS «administrado». & Webs con más visitas o que necesitan instalar programas propios (Node.js, por ejemplo). \\
+  Dedicado & Un servidor físico entero para un solo cliente. & El cliente o el proveedor, según contrato. & Mucha carga o requisitos especiales. Caro. \\
+  Cloud (nube) & Recursos en una red de servidores (AWS, Google Cloud, Azure\ldots); crecen o se reducen según la demanda y se pagan por uso. & El cliente, con muchas herramientas del proveedor. & Tráfico muy variable o aplicaciones grandes. Precio difícil de prever. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Servicios que suele ofrecer un hosting y que el cliente debe conocer}
+
+\begin{itemize}
+  \item \textbf{Dominio}: el nombre de la web (por ejemplo \texttt{hermagas.es}). Se paga cada año y conviene que esté \textbf{a nombre de Hermagas}, no del proveedor ni de quien hace la web. Muchos hostings lo regalan el primer año.
+  \item \textbf{Certificado SSL} (HTTPS, el candado): imprescindible para que el navegador no avise de «sitio no seguro» y para cobrar con tarjeta. Hoy es gratis (Let's Encrypt) y se renueva solo.
+  \item \textbf{Correo con el dominio} (\texttt{info@hermagas.es}): número de buzones y espacio de cada uno.
+  \item \textbf{Copias de seguridad}: cada cuánto se hacen (diarias es lo deseable), cuántos días se guardan y si el cliente puede recuperarlas él mismo.
+  \item \textbf{Recursos y límites}: espacio en disco, número de bases de datos, memoria y procesador. En los planes «ilimitados» siempre hay límites de uso justo.
+  \item \textbf{Versiones de PHP y base de datos}: que se pueda elegir la versión de PHP y que sean actuales.
+  \item \textbf{Panel de control} (cPanel, Plesk o uno propio): desde él se gestionan correo, bases de datos, copias y ficheros.
+  \item \textbf{Ubicación del centro de datos}: si está en España o en la Unión Europea, cumplir el Reglamento General de Protección de Datos es más sencillo, y la web va más rápida para clientes en España.
+  \item \textbf{Disponibilidad garantizada} (por ejemplo, \qty{99.9}{\percent} del tiempo) y qué compensa el proveedor si no la cumple.
+  \item \textbf{Soporte}: en español, por qué canales (chat, teléfono, tickets) y en qué horario.
+  \item \textbf{CDN y caché}: copias de las partes estáticas en servidores repartidos por el mundo para que cargue más rápido.
+  \item \textbf{Precio de renovación}: la oferta del primer año suele ser mucho más barata que las renovaciones. Hay que mirar siempre la renovación y si el precio incluye IVA.
+  \item \textbf{Migración y permanencia}: si ayudan a traer o a llevarse la web y si hay que pagar varios años por adelantado.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Comparativa de hostings comerciales}
+\label{sec:sp6-comparativa}
+
+Requisitos de la web de Hermagas: PHP 8.2 o posterior, una base de datos MySQL o MariaDB, HTTPS, copias diarias, correo con su dominio y, preferiblemente, centro de datos en España o en la Unión Europea. Las visitas previstas son pocas (una empresa local de maquinaria), así que basta con el plan compartido más pequeño de cada proveedor.
+
+Datos tomados de la web oficial de cada proveedor el \textbf{23 de noviembre de 2026}. Los precios cambian con las promociones: antes de contratar hay que confirmarlos.
+
+\filasazules
+\begin{longtable}{L{2.3cm}L{3.3cm}L{3cm}L{6.4cm}}
+  \caption{Plan compartido más barato con PHP y base de datos de cada proveedor.\label{tab:sp6-comparativa}}\\
+  \toprule
+  \rowcolor{white}\textbf{Proveedor y plan} & \textbf{Precio} & \textbf{Recursos} & \textbf{Servicios y ubicación} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Proveedor y plan} & \textbf{Precio} & \textbf{Recursos} & \textbf{Servicios y ubicación} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Raiola Networks, Hosting SSD Inicio & \qty{47.97}{\eur}/año sin IVA (oferta, antes \qty{79.95}{\eur}). La página no da el precio de renovación. & \qty{10}{GB} SSD, bases de datos ilimitadas, PHP hasta 8.5. & SSL gratis, copias diarias (JetBackup), correo ilimitado, hasta 2 webs. \textbf{Centro de datos en Madrid.} Soporte en español. \\
+  Webempresa, Plan Mini & \qty{14.20}{\eur}/año sin IVA con código promocional; precio normal \qty{142}{\eur}/año. & Entre 11 y \qty{20}{GB} NVMe (la página se contradice), bases de datos sin límite, PHP 8.2 a 8.5. & SSL gratis, copias de 30 días y 12 meses, dominio gratis el primer año, correo sin límite. Centro de datos en la UE o en EE.\,UU., a elegir. \\
+  Hostinger, Single & \qty{1.49}{\eur}/mes pagando 48 meses (\qty{71.52}{\eur}); renueva a \qty{6.99}{\eur}/mes. No dice si lleva IVA. & \qty{10}{GB} SSD, 1 web. No dice cuántas bases de datos ni qué PHP. & SSL gratis, copias \textbf{semanales}, un buzón. Ubicación a elegir, sin decir si hay en España. \\
+  SiteGround, StartUp & \qty{1.99}{\eur}/mes el primer año; renueva a \qty{15.99}{\eur}/mes, sin IVA. & 1 web; no dice el espacio en disco ni las bases de datos. & SSL gratis, copias diarias, dominio gratis el primer año, correo. Centro de datos en Europa a elegir. \\
+  InfinityFree (gratuito) & \qty{0}{\eur}. & \qty{5}{GB}, 400 bases de datos, PHP 8.4, MariaDB 11.4. & SSL gratis, dominio propio o subdominio gratuito, sin anuncios. No anuncia copias de seguridad, ni correo, ni soporte, ni límites de uso. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Dominio \texttt{.es}.} Se puede registrar en el propio hosting o aparte. Precios de renovación publicados: OVHcloud \qty{6.99}{\eur}/año más IVA; Hostinger \qty{9.99}{\eur}/año. Red.es, que gestiona los \texttt{.es}, también registra directamente, pero sale más caro que los registradores.
+
+\textbf{Lectura de la tabla.}
+\begin{itemize}
+  \item Las ofertas de entrada engañan: SiteGround pasa de \qty{1.99}{\eur} a \qty{15.99}{\eur} al mes al renovar, y Webempresa de \qty{14.20}{\eur} a \qty{142}{\eur} al año. Hostinger solo da su precio pagando cuatro años por adelantado.
+  \item Hostinger hace copias semanales, no diarias: para una web con pedidos y presupuestos es poco.
+  \item Solo Raiola tiene el centro de datos fijo en España.
+  \item El gratuito vale para enseñar la web, no para el negocio: sin copias, sin correo, sin soporte y con límites sin publicar.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Informe para el cliente: hosting recomendado}
+\label{sec:sp6-informe-cliente}
+
+\subsection{Recomendación: Raiola Networks, Hosting SSD Inicio}
+
+\begin{itemize}
+  \item \textbf{Centro de datos en Madrid}: datos de los clientes de Hermagas en España (más sencillo para el Reglamento General de Protección de Datos) y la web rápida desde Almería.
+  \item \textbf{Copias de seguridad diarias} y recuperables desde el panel: si algo se rompe o se borra, se vuelve al día anterior.
+  \item \textbf{Todo lo que la web necesita}: PHP actual, bases de datos sin límite, HTTPS gratis y correo ilimitado con el dominio de Hermagas.
+  \item \textbf{Soporte en español} y empresa española, con factura española.
+  \item \textbf{Precio sin trampas de entrada}: no exige pagar varios años por adelantado para tener el precio.
+\end{itemize}
+
+\textbf{Alternativa}: Webempresa, Plan Mini, si se prefiere el dominio incluido el primer año y copias más largas; hay que elegir el centro de datos de la UE al contratar y contar con el precio normal desde el segundo año.
+
+\subsection{Costes}
+
+\filasazules
+\begin{longtable}{L{7.5cm}L{3.5cm}L{4cm}}
+  \caption{Coste del primer año con el hosting recomendado (IVA del 21\,\% incluido).\label{tab:sp6-costes}}\\
+  \toprule
+  \rowcolor{white}\textbf{Concepto} & \textbf{Sin IVA} & \textbf{Con IVA} \\
+  \midrule
+  \endfirsthead
+  \bottomrule
+  \endlastfoot
+  Hosting SSD Inicio, primer año (oferta) & \qty{47.97}{\eur} & \qty{58.04}{\eur} \\
+  Dominio \texttt{hermagas.es}, un año (precio de OVHcloud) & \qty{6.99}{\eur} & \qty{8.46}{\eur} \\
+  \textbf{Total del primer año} & \textbf{\qty{54.96}{\eur}} & \textbf{\qty{66.50}{\eur}} \\
+\end{longtable}
+\finfilasazules
+
+Desde el segundo año, el hosting puede costar hasta \qty{79.95}{\eur} sin IVA (\qty{96.74}{\eur} con IVA), que es el precio sin oferta que enseña la página; Raiola no publica el de renovación, así que hay que preguntarlo antes de contratar. No hay coste de instalación: la web ya está hecha y se sube en un día.
+
+Si la web crece mucho (muchas más visitas o una tienda grande), el siguiente paso es un plan compartido mayor del mismo proveedor; un VPS solo haría falta si se necesitaran programas propios en el servidor.
+
+\subsection{Condiciones de mantenimiento}
+
+\begin{itemize}
+  \item \textbf{Lo que hace el proveedor}: mantener el servidor, el sistema y PHP actualizados, las copias diarias, el certificado HTTPS y la vigilancia contra ataques al servidor.
+  \item \textbf{Lo que hay que hacer con la web}: aplicar los avisos de seguridad de PHP cuando el proveedor retire una versión antigua (cambiar la versión en el panel y comprobar la web), revisar cada mes que las copias existen y probar a recuperar una de vez en cuando, y corregir los fallos que aparezcan. Puede hacerlo quien desarrolle la web con un contrato de mantenimiento.
+  \item \textbf{Lo que debe vigilar Hermagas}: que la renovación del dominio y del hosting sea automática y con una tarjeta en vigor (si caduca el dominio, la web y el correo dejan de funcionar), y guardar en sitio seguro las claves del panel.
+  \item \textbf{Titularidad}: el dominio y la cuenta del hosting, a nombre de Hermagas SL, para que la empresa pueda cambiar de proveedor o de quien le mantiene la web cuando quiera.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Contratar el hosting y alojar la web}
+\label{sec:sp6-alojar}
+
+El enunciado dice «en su caso, contratar el hosting». El equipo decidió el 23/11/2026 \textbf{publicar la web en un hosting gratuito} y dejar al cliente la recomendación del de pago (\cref{sec:sp6-informe-cliente}): así se cumple sin gastar dinero que no es nuestro, y contratar el definitivo es decisión de Hermagas.
+
+\textbf{Hosting gratuito elegido: InfinityFree}, porque es el que ofrece las mismas piezas que nuestro servidor de desarrollo con versiones actuales (PHP 8.4 y MariaDB 11.4), sin anuncios en la web y con HTTPS gratis. Otras opciones gratuitas revisadas tienen PHP antiguo o desactivan funciones de PHP.
+
+Pasos para alojarla:
+
+\begin{enumerate}
+  \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace un miembro del equipo: es una cuenta a su nombre).
+  \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. Antes hay que quitar de una copia del fichero las tres líneas del principio (\texttt{DROP DATABASE}, \texttt{CREATE DATABASE} y \texttt{USE hermagas}): en un hosting compartido la base de datos la crea el panel, con el nombre que él decide, y no se tiene permiso para crearla ni borrarla.
+  \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, y con la depuración apagada.
+  \item Subir el contenido de \nolinkurl{web/} por FTP a la carpeta \nolinkurl{htdocs} de la cuenta.
+  \item Activar el certificado SSL gratuito y comprobar la web: catálogo, entrar con un usuario de prueba y la cesta.
+\end{enumerate}
+
+\textbf{Estado}: \todo{FALTA: crear la cuenta de InfinityFree, publicar la web y poner aquí su dirección}
+
+% ---------------------------------------------------------------
+\section{Puntos fuertes y débiles de nuestra solución}
+\label{sec:sp6-fuertes-debiles}
+
+\textbf{Puntos fuertes.} PHP funciona en cualquier hosting compartido, también en los gratuitos, así que publicar es barato y fácil de mantener. El mismo código va en Windows (XAMPP) y en Linux (hosting) sin cambios. Al no usar \emph{framework}, el equipo entiende cada línea y la web no arrastra dependencias que actualizar. El procedimiento de publicación se apoya en git, así que cualquiera puede rehacer la versión común. El hosting recomendado está en España y hace copias diarias.
+
+\textbf{Puntos débiles.} Sin \emph{framework} hemos tenido que programar a mano la seguridad básica (consultas preparadas, CSRF, escapado), y un descuido nuestro no lo corrige nadie más. XAMPP trae versiones algo más antiguas que el hosting (PHP 8.2 frente a 8.4), así que hay que probar la web publicada después de cada cambio importante. La publicación por FTP es manual y depende de no olvidar ningún fichero; un despliegue automático desde git lo evitaría. El hosting gratuito no tiene copias ni soporte: si se borra algo, se recupera desde git y desde \nolinkurl{hermagas.sql}, no desde el hosting.
+
+% ---------------------------------------------------------------
+\section{Fuentes consultadas}
+\label{sec:sp6-fuentes}
+
+Consultadas el 23 de noviembre de 2026.
+
+\begin{itemize}
+  \item W3Techs. \emph{Usage statistics of server-side programming languages for websites}: \url{https://w3techs.com/technologies/overview/programming_language}
+  \item W3Techs. \emph{Usage statistics of web servers}: \url{https://w3techs.com/technologies/overview/web_server}
+  \item W3Techs. \emph{Server-side programming languages by ranking}: \url{https://w3techs.com/technologies/cross/programming_language/ranking}
+  \item Netcraft. \emph{July 2026 Web Server Survey}: \url{https://www.netcraft.com/blog/july-2026-web-server-survey}
+  \item Apache Friends. \emph{XAMPP}: \url{https://www.apachefriends.org/es/}
+  \item Raiola Networks. \emph{Hosting web}: \url{https://raiolanetworks.com/hosting-web/}
+  \item Webempresa. \emph{Hosting web}: \url{https://www.webempresa.com/hosting/hosting-web.html}
+  \item Hostinger. \emph{Hosting web}: \url{https://www.hostinger.com/es/hosting-web}
+  \item SiteGround. \emph{Hosting web}: \url{https://www.siteground.es/hosting-web.htm}
+  \item InfinityFree. \emph{Free web hosting}: \url{https://www.infinityfree.com/}
+  \item OVHcloud. \emph{Dominios .es}: \url{https://www.ovhcloud.com/es-es/domains/tld/es/}
+  \item Hostinger. \emph{Dominio .es}: \url{https://www.hostinger.com/es/dominio-es}
+  \item Administración General del Estado. \emph{Dominios .es}: \url{https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/empresas/inicio-gestion-cierre/derechos/dominios-es.html}
+\end{itemize}
+
+\end{document}
