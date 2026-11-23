@@ -37,10 +37,10 @@
     <div class="barra__derecha">
       <a class="barra__enlace" href="<?= $base ?>index.php">Ver la web <span class="icono icono-externo" aria-hidden="true"></span></a>
       <div class="barra__usuario">
-        <span class="barra__inicial" aria-hidden="true">M</span>
-        <span>María López Ruiz <small>maria@almanzora.es</small></span>
+        <span class="barra__inicial" aria-hidden="true"><?= e(mb_substr($usuario['nombre'], 0, 1)) ?></span>
+        <span><?= e($usuario['nombre']) ?> <small><?= e($usuario['login']) ?></small></span>
       </div>
-      <a class="boton barra__salir" href="../acceso.php"><span class="icono icono-salir" aria-hidden="true"></span> Cerrar sesión</a>
+      <a class="boton barra__salir" href="<?= $base ?>salir.php?token=<?= e($_SESSION['token']) ?>"><span class="icono icono-salir" aria-hidden="true"></span> Cerrar sesión</a>
     </div>
   </header>
 

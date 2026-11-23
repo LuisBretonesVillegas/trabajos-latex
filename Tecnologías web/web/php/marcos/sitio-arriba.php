@@ -1,6 +1,15 @@
 <?php
 /* Marco «sitio» (arriba). Lo incluye php/marcos/abrir.php o cerrar.php.
    Variables: $pagina (ficha de la página) y $base (ruta hasta web/). */
+
+/* El botón de la cuenta cambia según quién ha entrado */
+if ($usuario && $usuario['rol'] === 'administrador') {
+  [$enlace_cuenta, $texto_cuenta] = ['admin/index.php', 'Panel'];
+} elseif ($usuario) {
+  [$enlace_cuenta, $texto_cuenta] = ['cliente/index.php', 'Mi área'];
+} else {
+  [$enlace_cuenta, $texto_cuenta] = ['acceso.php', 'Acceder'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -66,7 +75,7 @@
           </li>
         </ul>
         <div class="menu__extra">
-          <a class="boton boton--gris" href="acceso.php"><span class="icono icono-usuario" aria-hidden="true"></span> Acceder</a>
+          <a class="boton boton--gris" href="<?= e($enlace_cuenta) ?>"><span class="icono icono-usuario" aria-hidden="true"></span> <?= e($texto_cuenta) ?></a>
           <a class="boton boton--verde-borde" href="https://wa.me/34600000000"><span class="icono icono-mensaje" aria-hidden="true"></span> WhatsApp: 600 00 00 00</a>
         </div>
       </nav>
@@ -79,8 +88,8 @@
           <span class="icono icono-mensaje" aria-hidden="true"></span>
           <span class="boton__texto">600 00 00 00</span>
         </a>
-        <a class="boton boton--gris boton--acceder" href="acceso.php">
-          <span class="icono icono-usuario" aria-hidden="true"></span> Acceder
+        <a class="boton boton--gris boton--acceder" href="<?= e($enlace_cuenta) ?>">
+          <span class="icono icono-usuario" aria-hidden="true"></span> <?= e($texto_cuenta) ?>
         </a>
         <a class="boton" href="cesta.php" aria-label="Cesta: 0 artículos">
           <span class="icono icono-cesta" aria-hidden="true"></span>

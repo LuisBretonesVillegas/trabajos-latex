@@ -4,6 +4,7 @@
 ?>
   </div>
 
+<?= script_respuesta($pagina['guiones']) ?>
 <?php foreach ($pagina['guiones'] as $guion): ?>
   <script src="<?= $base ?>js/<?= e($guion) ?>"></script>
 <?php endforeach; ?>

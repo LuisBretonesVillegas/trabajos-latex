@@ -8,8 +8,12 @@
 
    IMPORTANTE: esta validación solo ayuda al usuario (le avisa al momento,
    sin esperar al servidor). No es una medida de seguridad: cualquiera puede
-   saltársela desactivando JavaScript. El servidor repetirá todos los
-   filtros antes de guardar nada.
+   saltársela desactivando JavaScript. Por eso el servidor repite los
+   mismos filtros, con los mismos mensajes, en php/validacion.php.
+
+   Formularios con data-servidor: si todo está bien, se envían de verdad al
+   servidor. Si el servidor los rechaza, devuelve los errores en
+   window.RESPUESTA_SERVIDOR y el apartado 6 los pone en su sitio.
 
    Los límites de longitud son los de las columnas de la base de datos
    (HermagasSLTW.sql): razon_social 150, cif 15, contacto 100, telefono 20,
@@ -364,11 +368,24 @@ document.querySelectorAll('form[data-validar]').forEach((formulario) => {
       return;
     }
 
-    /* Con todo correcto, el botón pasa a «cargando» mientras se envía. Ahora
-       es una espera corta simulada; con el servidor será la respuesta real. */
+    /* Con todo correcto, el botón pasa a «cargando» mientras se envía */
     const boton = evento.submitter || formulario.querySelector('[type="submit"]');
     if (boton) boton.setAttribute('aria-busy', 'true');
 
+    /* Formulario conectado al servidor: se envía de verdad. submit() no
+       vuelve a lanzar este evento, así que no se repite la comprobación.
+       Si el botón pulsado tiene nombre (p. ej. «accion»), se añade su valor,
+       que submit() no envía por sí solo. */
+    if ('servidor' in formulario.dataset) {
+      if (boton && boton.name) {
+        const oculto = Object.assign(document.createElement('input'), { type: 'hidden', name: boton.name, value: boton.value });
+        formulario.append(oculto);
+      }
+      formulario.submit();
+      return;
+    }
+
+    /* Formularios que todavía no tienen servidor: espera corta simulada */
     setTimeout(() => {
       /* Si el formulario indica la página siguiente (data-destino) se pasa a
          ella; si no, se enseña el aviso de correcto. Es solo navegación: los
@@ -384,3 +401,51 @@ document.querySelectorAll('form[data-validar]').forEach((formulario) => {
     }, 600);
   });
 });
+
+/* ---------- 6. Respuesta del servidor ----------
+   Si el servidor ha rechazado un formulario (o deja un aviso tras redirigir,
+   como «Cuenta creada»), php/respuesta.php lo deja en window.RESPUESTA_SERVIDOR:
+     { formulario, valores: {campo: valor}, errores: {campo: mensaje}, aviso, tipo }
+   Se rellenan los campos, se marcan los errores y se enseña el aviso. */
+
+function aplicarRespuestaServidor(respuesta) {
+  const formulario = document.querySelector(`form[data-formulario="${respuesta.formulario}"]`)
+    || document.querySelector('form[data-validar]');
+
+  if (formulario) {
+    Object.entries(respuesta.valores || {}).forEach(([nombre, valor]) => {
+      const control = formulario.elements[nombre];
+      if (!control || control.type === 'password' || control.type === 'hidden') return;
+      if (control.type === 'checkbox') control.checked = valor !== '';
+      else control.value = valor;
+    });
+    Object.entries(respuesta.errores || {}).forEach(([nombre, mensaje]) => {
+      const control = formulario.elements[nombre];
+      if (!control || !control.id) return;
+      const campo = control.closest('.campo');
+      const hueco = document.getElementById(`${control.id}-error`);
+      if (campo) campo.classList.add('campo--error');
+      control.setAttribute('aria-invalid', 'true');
+      if (hueco) hueco.textContent = mensaje;
+    });
+  }
+
+  if (!respuesta.aviso) return;
+  /* El aviso va en el del formulario; si la página no tiene formulario
+     (p. ej. «Ha cerrado la sesión» en el panel), se crea uno arriba del contenido */
+  let aviso = formulario && formulario.querySelector('.aviso');
+  if (!aviso) {
+    aviso = Object.assign(document.createElement('p'), { className: 'aviso aviso--suelto' });
+    aviso.setAttribute('role', 'alert');
+    const principal = document.querySelector('main') || document.body;
+    principal.prepend(aviso);
+  }
+  aviso.classList.toggle('aviso--error', respuesta.tipo === 'error');
+  aviso.textContent = respuesta.aviso;
+  aviso.hidden = false;
+
+  const primerError = formulario && formulario.querySelector('[aria-invalid="true"]');
+  if (primerError) primerError.focus();
+}
+
+if (window.RESPUESTA_SERVIDOR) aplicarRespuestaServidor(window.RESPUESTA_SERVIDOR);

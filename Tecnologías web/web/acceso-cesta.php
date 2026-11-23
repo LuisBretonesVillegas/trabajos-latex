@@ -12,6 +12,19 @@ $pagina = [
   'seccion'     => '',
   'guiones'     => ['validacion.js'],
 ];
+/* Ya ha entrado: no tiene sentido enseñarle el acceso */
+if (usuario() && usuario()['rol'] === 'cliente') redirigir(direccion_vuelta('cesta-presupuesto.php'));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (!token_valido()) {
+    rechazar('', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+  } elseif (campo('formulario') === 'entrar') {
+    procesar_entrar_cliente('cesta-presupuesto.php');      // si entra, redirige y no sigue
+  } elseif (campo('formulario') === 'crear') {
+    procesar_registro('cesta-presupuesto.php');
+  }
+}
+
 require RAIZ . '/php/marcos/abrir.php';
 ?>
   <main class="acceso" id="contenido">
@@ -31,9 +44,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <p class="texto-suave">Para seguir sus presupuestos, pedidos y alquileres</p>
         </header>
 
-        <!-- data-validar: js/validacion.js aplica el filtro de cada campo (data-filtro) -->
-        <form class="formulario" action="#" method="post" data-validar data-destino="cesta-solicitud.php"
-              data-correcto="Datos con el formato correcto. El inicio de sesión se conectará al servidor en la fase de backend.">
+        <!-- data-validar: js/validacion.js comprueba cada campo en el navegador (data-filtro).
+             data-servidor: si todo está bien, se envía a esta misma página; PHP lo vuelve
+             a comprobar (php/usuarios.php) y, si es correcto, abre la sesión. -->
+        <form class="formulario" method="post" data-validar data-servidor data-formulario="entrar">
+          <?= campo_token() ?>
+          <input type="hidden" name="formulario" value="entrar">
+          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
           <p class="aviso" role="alert" hidden></p>
 
           <div class="campo">
@@ -68,8 +85,10 @@ require RAIZ . '/php/marcos/abrir.php';
           <p class="texto-suave">Solo lo necesario para preparar su presupuesto</p>
         </header>
 
-        <form class="formulario" action="#" method="post" data-validar data-destino="cesta-solicitud.php"
-              data-correcto="Todos los datos son correctos. La cuenta se creará cuando esté programado el servidor.">
+        <form class="formulario" method="post" data-validar data-servidor data-formulario="crear">
+          <?= campo_token() ?>
+          <input type="hidden" name="formulario" value="crear">
+          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
           <p class="aviso" role="alert" hidden></p>
 
           <div class="formulario__fila">

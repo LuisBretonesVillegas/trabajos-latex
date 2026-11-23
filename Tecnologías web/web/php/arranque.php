@@ -18,6 +18,9 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/funciones.php';
 require __DIR__ . '/bd.php';
 require __DIR__ . '/sesion.php';
+require __DIR__ . '/respuesta.php';
+require __DIR__ . '/validacion.php';
+require __DIR__ . '/usuarios.php';
 
 /* En el ordenador de desarrollo se ven los errores de PHP en la página;
    en el hosting, no (se guardan en el registro del servidor). */

@@ -331,9 +331,9 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 
 ### Objetivo (enunciado): la web debe poder
 
-- [ ] Guardar los usuarios y sus perfiles de acceso, y distinguirlos al iniciar sesión
-      (Visitante, Cliente registrado, Administrador).
-- [ ] Guardar los usuarios nuevos que se registren.
+- [x] Guardar los usuarios y sus perfiles de acceso, y distinguirlos al iniciar sesión
+      (Visitante, Cliente registrado, Administrador). `php/usuarios.php`, 23/11/2026.
+- [x] Guardar los usuarios nuevos que se registren (`acceso.php` y `acceso-cesta.php`, 23/11/2026).
 - [ ] Dar de alta productos (máquinas, servicios, trabajos…).
 - [ ] Recuperar información para editarla y volver a guardarla.
 - [ ] Recuperar información para hacer listados (productos, clientes, etc.).

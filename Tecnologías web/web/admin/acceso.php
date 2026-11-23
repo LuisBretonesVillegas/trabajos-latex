@@ -12,6 +12,16 @@ $pagina = [
   'seccion'     => '',
   'guiones'     => ['validacion.js'],
 ];
+if (usuario() && usuario()['rol'] === 'administrador') redirigir(direccion_vuelta('index.php'));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (!token_valido()) {
+    rechazar('', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+  } else {
+    procesar_entrar_admin('index.php');       // si entra, redirige y no sigue
+  }
+}
+
 require RAIZ . '/php/marcos/abrir.php';
 ?>
   <main class="acceso" id="contenido">
@@ -25,8 +35,10 @@ require RAIZ . '/php/marcos/abrir.php';
           <h1 id="titulo-entrar">Panel de administración</h1>
           <p class="texto-suave">Solo para el personal de Hermagas</p>
         </header>
-        <!-- data-destino: sin servidor todavía, con los datos correctos se pasa al panel -->
-        <form class="formulario" action="#" method="post" data-validar data-destino="index.php">
+        <form class="formulario" method="post" data-validar data-servidor data-formulario="entrar">
+          <?= campo_token() ?>
+          <input type="hidden" name="formulario" value="entrar">
+          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
           <p class="aviso" role="alert" hidden></p>
           <div class="campo">
             <label class="campo__etiqueta" for="admin-usuario">Usuario*</label>

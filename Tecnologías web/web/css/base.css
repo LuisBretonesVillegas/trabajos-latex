@@ -342,6 +342,8 @@ table, time, .cifras { font-variant-numeric: tabular-nums; }
   animation: aparecer 0.25s ease-out;
 }
 .aviso--error { background: var(--rojo-suave); color: var(--rojo-texto); }
+/* Aviso que deja el servidor en una página sin formulario («Ha cerrado la sesión») */
+.aviso--suelto { margin-bottom: 20px; }
 /* El aviso entra deslizándose; js/validacion.js lo reinicia en cada envío */
 @keyframes aparecer {
   from { opacity: 0; transform: translateY(-6px); }

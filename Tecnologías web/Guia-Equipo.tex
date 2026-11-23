@@ -621,7 +621,7 @@ En el HTML, el formulario lleva \texttt{data-validar} y cada campo lleva \texttt
   \item Al \textbf{salir de un campo}, se \emph{limpia} lo escrito (quitar espacios, poner mayúsculas al CIF, agrupar el teléfono como \texttt{600 12 34 56}) y se \emph{valida}. Si está mal, el campo se pone en rojo y sale el mensaje debajo.
   \item Si el campo ya estaba en rojo, se vuelve a comprobar \textbf{mientras se escribe}, para que se ponga verde en cuanto esté bien.
   \item Al \textbf{enviar}, se comprueban todos. Si hay errores: aviso «Hay N campos por corregir», cada campo mal rellenado da una pequeña sacudida y el cursor va al primero.
-  \item Si todo está bien, el botón enseña una rueda de carga, y después se pasa a la página de \texttt{data-destino} o se enseña el mensaje de \texttt{data-correcto}. Hoy es una espera simulada de 0,6 segundos: \textbf{no se guarda nada} porque no hay servidor.
+  \item Si todo está bien, el botón enseña una rueda de carga. Si el formulario lleva \texttt{data-servidor}, \textbf{se envía de verdad al servidor} (\cref{sec:guia-formularios-servidor}). Si todavía no está conectado, se pasa a la página de \texttt{data-destino} o se enseña el mensaje de \texttt{data-correcto} tras una espera simulada de 0,6 segundos, y \textbf{no se guarda nada}.
 \end{enumerate}
 
 Los campos ocultos (por ejemplo, las fechas cuando se elige «Compra») y los opcionales vacíos no se comprueban.
@@ -630,7 +630,54 @@ Los campos ocultos (por ejemplo, las fechas cuando se elige «Compra») y los op
 
 Están todos en el objeto \texttt{FILTROS} de \nolinkurl{validacion.js}, cada uno con su comentario: \texttt{razon}, \texttt{cif} (comprueba la letra de control de NIF, NIE y CIF), \texttt{persona}, \texttt{telefono}, \texttt{correo}, \texttt{clave}, \texttt{clave-nueva} (de 8 a 72 caracteres, con letra y número), \texttt{repetir}, \texttt{texto} y \texttt{mensaje} (sin \texttt{<} ni \texttt{>}), \texttt{nombre}, \texttt{cp}, \texttt{fecha}, \texttt{fecha-cualquiera}, \texttt{precio}, \texttt{anio}, \texttt{usuario}, \texttt{fotos}, \texttt{lista} y \texttt{casilla}. Las longitudes máximas son las de las columnas de la base de datos.
 
-\textbf{Muy importante:} esta validación \emph{ayuda al usuario} pero \textbf{no protege}. Cualquiera puede desactivar JavaScript o enviar datos sin pasar por el formulario. El servidor tendrá que repetir todos los filtros antes de guardar nada. Esto lo pregunta el profesor (filtros en el cliente o en el servidor) y está en el apartado 6 del SP5.
+\textbf{Muy importante:} esta validación \emph{ayuda al usuario} pero \textbf{no protege}. Cualquiera puede desactivar JavaScript o enviar datos sin pasar por el formulario. Por eso el servidor repite todos los filtros antes de guardar nada (\cref{sec:guia-formularios-servidor}). Esto lo pregunta el profesor (filtros en el cliente o en el servidor) y está en el apartado 6 del SP5.
+
+\subsection{Formularios conectados al servidor}
+\label{sec:guia-formularios-servidor}
+
+Un formulario que ya guarda datos se marca así (ejemplo de \nolinkurl{acceso.php}):
+
+\begin{lstlisting}[language=HTML,numbers=none]
+<form class="formulario" method="post" data-validar data-servidor data-formulario="entrar">
+  <?= campo_token() ?>
+  <input type="hidden" name="formulario" value="entrar">
+  <p class="aviso" role="alert" hidden></p>
+  ... los campos, igual que antes ...
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{data-servidor}: con todo correcto, \nolinkurl{validacion.js} lo envía a la misma página (no lleva \texttt{action}).
+  \item \texttt{data-formulario} y el campo oculto \texttt{formulario}: el nombre del formulario, por si la página tiene varios (\nolinkurl{acceso.php} tiene «entrar» y «crear»).
+  \item \texttt{campo\_token()}: escribe el \emph{token} contra CSRF. El servidor rechaza cualquier envío que no lo traiga, con el aviso «La página ha caducado».
+\end{itemize}
+
+Al principio del \texttt{.php}, antes de abrir el marco, PHP mira si le han enviado el formulario y lo procesa:
+
+\begin{lstlisting}[language=PHP,numbers=none]
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (!token_valido()) {
+    rechazar('', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+  } elseif (campo('formulario') === 'entrar') {
+    procesar_entrar_cliente('cliente/index.php');   // si va bien, redirige
+  }
+}
+\end{lstlisting}
+
+\textbf{Los mismos filtros en el servidor.} \nolinkurl{php/validacion.php} tiene los mismos filtros que \nolinkurl{validacion.js}, con los mismos nombres y los mismos mensajes, y se usan así:
+
+\begin{lstlisting}[language=PHP,numbers=none]
+[$datos, $errores] = validar([
+  'login'    => 'correo',
+  'telefono' => 'telefono',
+  'empresa'  => ['texto', 'opcional' => true],
+]);
+\end{lstlisting}
+
+\texttt{\$datos} trae cada valor ya limpio (el teléfono agrupado, el correo en minúsculas\ldots) y \texttt{\$errores}, el mensaje de cada campo que está mal. \textbf{Si se añade o se cambia un filtro en un sitio, hay que hacerlo también en el otro.}
+
+\textbf{Cómo vuelven los errores del servidor.} Si el servidor rechaza el formulario, llama a \texttt{rechazar()} (\nolinkurl{php/respuesta.php}) y la página se vuelve a escribir. El marco deja en la página una línea \texttt{window.RESPUESTA\_SERVIDOR = \{\ldots\}} con lo escrito, los errores de cada campo y el aviso, y \nolinkurl{validacion.js} los pone en los mismos huecos de error que usa en el navegador. Así no hay que tocar el HTML de ningún campo para que enseñe los errores del servidor. Las contraseñas no se devuelven nunca.
+
+\textbf{Avisos después de redirigir.} Cuando algo sale bien, la página redirige a otra (para que, al recargar, no se envíe dos veces). El aviso para la página siguiente se deja con \texttt{avisar('Cuenta creada\ldots')} y sale en ella una sola vez.
 
 % ---------------------------------------------------------------
 \section{Qué funciona hoy y qué falta}
@@ -638,7 +685,9 @@ Están todos en el objeto \texttt{FILTROS} de \nolinkurl{validacion.js}, cada un
 
 \textbf{Funciona} todo lo que pasa en el navegador: la navegación entre las 46 páginas sin enlaces rotos, menús y capas, filtros del catálogo y de los listados, galería, cálculo de importes, validación de todos los formularios y el relleno de los formularios «Editar\ldots» con datos de ejemplo.
 
-\textbf{No funciona}, a propósito, lo que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo, «Entrar» pasa al panel sin mirar la contraseña y ningún formulario guarda nada. Se decidió no simularlo (16/11/2026): se hará de verdad con el servidor.
+\textbf{Funciona con el servidor} (desde el 23/11/2026): entrar como cliente o como administrador, crear una cuenta de cliente, cerrar la sesión, y que los paneles solo los vea quien tiene permiso (\cref{sec:guia-usuarios}).
+
+\textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo, el catálogo sale de \nolinkurl{js/datos.js} y los formularios del panel no guardan nada. Se irá conectando por fases.
 
 \subsection{El servidor (backend): PHP y MySQL}
 
@@ -724,6 +773,9 @@ Los textos fijos de la interfaz (menús, botones, avisos) no van en la base de d
   \nolinkurl{bd.php} & La conexión con la base de datos (PDO) y cuatro funciones para usarla: \texttt{consultar}, \texttt{consultar\_una}, \texttt{ejecutar} y \texttt{en\_transaccion}. \\
   \nolinkurl{sesion.php} & Arranca la sesión del usuario y el \emph{token} contra CSRF de los formularios. \\
   \nolinkurl{funciones.php} & Ayudas para escribir la página: \texttt{e()} (escapar textos), \texttt{euros()}, \texttt{fecha()}, \texttt{numero()}, \texttt{campo()} y \texttt{redirigir()}. \\
+  \nolinkurl{validacion.php} & Los filtros de los formularios en el servidor, iguales que los de \nolinkurl{validacion.js} (\cref{sec:guia-formularios-servidor}). \\
+  \nolinkurl{respuesta.php} & Devolver al navegador los errores de un formulario (\texttt{rechazar()}) y dejar avisos para la página siguiente (\texttt{avisar()}). \\
+  \nolinkurl{usuarios.php} & Entrar, crear cuenta, salir y permisos (\cref{sec:guia-usuarios}). \\
   \nolinkurl{marcos/} & Los cuatro marcos, y \nolinkurl{abrir.php} y \nolinkurl{cerrar.php}, que eligen el de cada página. \\
 \end{longtable}
 \finfilasazules
@@ -741,6 +793,23 @@ $maquina = consultar_una("SELECT * FROM maquinas WHERE id = $id");
   \item \textbf{Escapar con \texttt{e()} todo lo que se escribe en la página} y viene de la base de datos o del usuario: \texttt{<?= e(\$maquina['nombre']) ?>}. Así, si alguien escribe \texttt{<script>} en un formulario, se ve como texto y no se ejecuta (XSS).
   \item \textbf{Las contraseñas no se guardan nunca}: se guarda su \emph{hash} con \texttt{password\_hash()} y se comprueban con \texttt{password\_verify()}.
 \end{enumerate}
+
+\subsection{Usuarios, sesiones y permisos}
+\label{sec:guia-usuarios}
+
+Está en \nolinkurl{php/usuarios.php}. Hay tres perfiles: \textbf{visitante} (no ha entrado), \textbf{cliente} y \textbf{administrador} (columna \texttt{rol} de la tabla \texttt{usuarios}).
+
+\begin{itemize}
+  \item \textbf{Entrar} (\nolinkurl{acceso.php}, \nolinkurl{acceso-cesta.php} y \nolinkurl{admin/acceso.php}): se busca el usuario con ese correo (o nombre de usuario) \emph{y ese rol}, y se comprueba la contraseña contra su \emph{hash}. Si va bien, se guarda en \texttt{\$\_SESSION['usuario']} su id, rol, nombre y correo, y se cambia el identificador de la sesión (así nadie puede reutilizar uno anterior).
+  \item \textbf{El mensaje de error es el mismo} si el correo no existe o si la contraseña está mal, para no decirle a nadie qué cuentas existen. Tras 5 fallos seguidos hay que esperar un minuto. Una cuenta desactivada por el administrador no puede entrar.
+  \item \textbf{Crear cuenta}: se validan los campos en el servidor, se comprueba que el correo y el CIF no estén ya registrados y se crean a la vez la fila de \texttt{usuarios} y la de \texttt{clientes} (en una transacción: o las dos o ninguna). Después se entra directamente.
+  \item \textbf{Volver a donde iba}: si alguien abre una página del panel sin haber entrado, va al acceso con \texttt{?volver=} y la dirección; al entrar vuelve a ella. Solo se aceptan direcciones de nuestra web, para que nadie pueda usar el enlace para mandar a otra.
+  \item \textbf{Permisos}: \nolinkurl{php/marcos/abrir.php} no deja abrir una página con marco \texttt{panel-admin} a quien no sea administrador, ni una con \texttt{panel-cliente} a quien no sea cliente. No hay que acordarse de protegerlas una a una.
+  \item \textbf{Salir}: \nolinkurl{salir.php} borra la sesión (la cesta se conserva). El enlace lleva el \emph{token} para que otra web no pueda cerrar la sesión de nadie.
+  \item \textbf{Caducidad}: tras 2 horas sin actividad hay que volver a entrar.
+\end{itemize}
+
+En la cabecera de la web, el botón «Acceder» pasa a «Mi área» si ha entrado un cliente, o a «Panel» si es el administrador. En la barra de los paneles salen el nombre y el correo de quien ha entrado.
 
 % ---------------------------------------------------------------
 \section{Recetas}
@@ -910,6 +979,17 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item Se retiran \nolinkurl{web/herramientas/montar.js}, \nolinkurl{web/plantillas/} y los 46 \texttt{.html}. Se añade \nolinkurl{web/.gitignore} para no subir \nolinkurl{config.local.php}.
 \end{itemize}
 
+\subsection{23/11/2026: backend en PHP, fase 2 (usuarios y sesiones)}
+
+\begin{itemize}
+  \item Entrar, crear cuenta y salir funcionan con la base de datos: \nolinkurl{acceso.php}, \nolinkurl{acceso-cesta.php} (después de entrar vuelve a la solicitud de presupuesto), \nolinkurl{admin/acceso.php} y el nuevo \nolinkurl{salir.php}.
+  \item Ficheros nuevos: \nolinkurl{php/validacion.php}, \nolinkurl{php/respuesta.php} y \nolinkurl{php/usuarios.php} (\cref{tab:guia-php}).
+  \item Los paneles solo se abren con el rol correcto (\nolinkurl{php/marcos/abrir.php}). Sus barras enseñan el usuario de verdad; el botón «Cerrar sesión» funciona.
+  \item Cabecera del sitio: «Acceder», «Mi área» o «Panel» según quién haya entrado.
+  \item \nolinkurl{validacion.js}: los formularios con \texttt{data-servidor} se envían al servidor, y un apartado nuevo pone en su sitio los errores y avisos que devuelve (\cref{sec:guia-formularios-servidor}). Nueva clase \texttt{aviso-{}-suelto} en \nolinkurl{base.css} para avisos en páginas sin formulario.
+  \item Probado con 19 comprobaciones automáticas: acceso sin sesión, contraseña mal, envío sin \emph{token}, volver a donde iba, admin en el área de cliente, salir, cuenta desactivada, registro con errores (también con \texttt{<script>} en un campo) y registro correcto.
+\end{itemize}
+
 % ---------------------------------------------------------------
 \section{Glosario}
 \label{sec:guia-glosario}
@@ -934,6 +1014,7 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item[Node.js] Programa que ejecuta JavaScript fuera del navegador. Lo usaba \nolinkurl{montar.js}; desde el 23/11/2026 ya no hace falta.
   \item[PDO] La forma estándar de PHP de conectarse a una base de datos.
   \item[PHP] Lenguaje que se ejecuta en el servidor y genera el HTML de cada página.
+  \item[Redirección abierta] Fallo que permite usar un enlace de nuestra web para mandar al usuario a otra. Se evita aceptando solo direcciones propias en \texttt{?volver=}.
   \item[Sesión] Forma de que el servidor recuerde a un visitante de una página a otra (quién ha entrado, su cesta), con una cookie que solo lleva un identificador.
   \item[XAMPP] Paquete que instala Apache, PHP y MariaDB juntos para tener un servidor en el propio ordenador.
   \item[Slug] Nombre convertido en trozo de dirección: «Grúa 40 t» $\to$ \texttt{grua-40-t}.

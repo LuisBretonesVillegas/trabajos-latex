@@ -1,0 +1,167 @@
+<?php
+/* =====================================================================
+   Hermagas SL · Usuarios: entrar, crear cuenta, salir y permisos
+   Quién ha entrado se guarda en $_SESSION['usuario']:
+       ['id' => 2, 'rol' => 'cliente', 'nombre' => 'María López Ruiz',
+        'login' => 'maria@almanzora.es']
+   Los roles son los de la tabla usuarios: 'cliente' y 'administrador'.
+   Un visitante es quien no ha entrado (usuario() devuelve null).
+   ===================================================================== */
+
+const INTENTOS_MAXIMOS = 5;      // fallos seguidos antes de hacer esperar
+const ESPERA_SEGUNDOS = 60;      // espera tras demasiados fallos
+const SESION_MAXIMA = 2 * 3600;  // sin actividad durante 2 h, hay que volver a entrar
+
+/* El usuario que ha entrado, o null */
+function usuario(): ?array
+{
+  $u = $_SESSION['usuario'] ?? null;
+  if ($u && time() - ($_SESSION['ultima_actividad'] ?? 0) > SESION_MAXIMA) {
+    cerrar_sesion();
+    return null;
+  }
+  if ($u) $_SESSION['ultima_actividad'] = time();
+  return $u;
+}
+
+/* Corta la página si quien la pide no tiene el rol necesario y le manda
+   a la página de acceso, que le devolverá aquí al entrar. */
+function requerir_rol(string $rol, string $acceso): array
+{
+  $u = usuario();
+  if (!$u || $u['rol'] !== $rol) {
+    avisar($u ? 'Esta página es solo para ' . ($rol === 'administrador' ? 'la administración.' : 'clientes.') : 'Entre con su cuenta para ver esta página.', 'error');
+    redirigir($acceso . '?volver=' . urlencode($_SERVER['REQUEST_URI']));
+  }
+  return $u;
+}
+
+/* Solo se vuelve a direcciones de nuestra propia web (empiezan por / y no
+   por //), para que nadie pueda usar el enlace de acceso para mandar a
+   otra web después de entrar (redirección abierta). */
+function direccion_vuelta(string $por_defecto): string
+{
+  $volver = (string) ($_GET['volver'] ?? $_POST['volver'] ?? '');
+  return preg_match('#^/(?!/)[^\s]*$#', $volver) ? $volver : $por_defecto;
+}
+
+function iniciar_sesion(array $fila, string $nombre): void
+{
+  session_regenerate_id(true);   // identificador de sesión nuevo al entrar (evita robos de sesión)
+  $_SESSION['usuario'] = ['id' => (int) $fila['id'], 'rol' => $fila['rol'], 'nombre' => $nombre, 'login' => $fila['login']];
+  $_SESSION['ultima_actividad'] = time();
+  unset($_SESSION['intentos'], $_SESSION['espera_hasta']);
+}
+
+function cerrar_sesion(): void
+{
+  $cesta = $_SESSION['cesta'] ?? null;   // la cesta se conserva al salir
+  $_SESSION = [];
+  session_regenerate_id(true);
+  $_SESSION['token'] = bin2hex(random_bytes(32));
+  if ($cesta) $_SESSION['cesta'] = $cesta;
+}
+
+/* Comprueba usuario y contraseña. Devuelve la fila del usuario o un
+   mensaje de error. El mensaje es el mismo si el usuario no existe o si
+   la contraseña está mal, para no revelar qué cuentas existen. */
+function comprobar_acceso(string $login, string $clave, string $rol)
+{
+  if (($_SESSION['espera_hasta'] ?? 0) > time()) {
+    return 'Demasiados intentos fallidos. Espere un minuto y vuelva a probar.';
+  }
+  $fila = consultar_una('SELECT id, login, password_hash, rol, activo FROM usuarios WHERE login = ? AND rol = ?', [$login, $rol]);
+  if (!$fila || !password_verify($clave, $fila['password_hash'])) {
+    $_SESSION['intentos'] = ($_SESSION['intentos'] ?? 0) + 1;
+    if ($_SESSION['intentos'] >= INTENTOS_MAXIMOS) {
+      $_SESSION['espera_hasta'] = time() + ESPERA_SEGUNDOS;
+      $_SESSION['intentos'] = 0;
+    }
+    return $rol === 'cliente' ? 'El correo o la contraseña no son correctos.' : 'El usuario o la contraseña no son correctos.';
+  }
+  if (!$fila['activo']) {
+    return 'Esta cuenta está desactivada. Llámenos al 950 00 00 00 si necesita usarla.';
+  }
+  /* Si PHP recomienda un hash más fuerte que el guardado, se actualiza ahora que tenemos la contraseña */
+  if (password_needs_rehash($fila['password_hash'], PASSWORD_DEFAULT)) {
+    ejecutar('UPDATE usuarios SET password_hash = ? WHERE id = ?', [password_hash($clave, PASSWORD_DEFAULT), $fila['id']]);
+  }
+  return $fila;
+}
+
+/* Formulario «Entrar» de clientes (acceso.php y acceso-cesta.php).
+   Si va bien, entra y redirige; si no, deja la respuesta para la página. */
+function procesar_entrar_cliente(string $destino): void
+{
+  [$datos, $errores] = validar(['login' => 'correo', 'password' => 'clave']);
+  if ($errores) {
+    rechazar('entrar', $datos, $errores);
+    return;
+  }
+  $resultado = comprobar_acceso($datos['login'], $datos['password'], 'cliente');
+  if (is_string($resultado)) {
+    rechazar('entrar', $datos, [], $resultado);
+    return;
+  }
+  $cliente = consultar_una('SELECT contacto FROM clientes WHERE id = ?', [$resultado['id']]);
+  iniciar_sesion($resultado, $cliente['contacto'] ?? $resultado['login']);
+  redirigir(direccion_vuelta($destino));
+}
+
+/* Formulario «Crear una cuenta» */
+function procesar_registro(string $destino): void
+{
+  [$datos, $errores] = validar([
+    'razon_social'      => 'razon',
+    'cif'               => 'cif',
+    'contacto'          => 'persona',
+    'telefono'          => 'telefono',
+    'login'             => 'correo',
+    'password'          => 'clave-nueva',
+    'password_repetida' => ['repetir', 'igual_a' => 'password'],
+    'privacidad'        => 'casilla',
+  ]);
+  /* Que el correo y el CIF no estén ya registrados (son únicos en la base de datos) */
+  if (!isset($errores['login']) && consultar_una('SELECT id FROM usuarios WHERE login = ?', [$datos['login']])) {
+    $errores['login'] = 'Ya hay una cuenta con este correo. Entre con ella o recupere la contraseña.';
+  }
+  if (!isset($errores['cif']) && consultar_una('SELECT id FROM clientes WHERE cif = ?', [$datos['cif']])) {
+    $errores['cif'] = 'Ya hay una cuenta con este CIF o NIF. Si es suya, entre con ella.';
+  }
+  if ($errores) {
+    rechazar('crear', $datos, $errores);
+    return;
+  }
+
+  /* usuarios y clientes van juntos: o se crean los dos o ninguno */
+  $id = en_transaccion(function (PDO $pdo) use ($datos) {
+    ejecutar('INSERT INTO usuarios (login, password_hash, rol, idioma) VALUES (?, ?, ?, ?)',
+      [$datos['login'], password_hash($datos['password'], PASSWORD_DEFAULT), 'cliente', 'es']);
+    $id = (int) $pdo->lastInsertId();
+    ejecutar('INSERT INTO clientes (id, razon_social, cif, contacto, telefono) VALUES (?, ?, ?, ?, ?)',
+      [$id, $datos['razon_social'], $datos['cif'], $datos['contacto'], $datos['telefono']]);
+    return $id;
+  });
+
+  iniciar_sesion(['id' => $id, 'rol' => 'cliente', 'login' => $datos['login']], $datos['contacto']);
+  avisar('Cuenta creada. Ya puede pedir presupuestos y seguir sus pedidos desde aquí.');
+  redirigir(direccion_vuelta($destino));
+}
+
+/* Formulario de acceso de la administración */
+function procesar_entrar_admin(string $destino): void
+{
+  [$datos, $errores] = validar(['login' => 'usuario', 'password' => 'clave']);
+  if ($errores) {
+    rechazar('entrar', $datos, $errores);
+    return;
+  }
+  $resultado = comprobar_acceso($datos['login'], $datos['password'], 'administrador');
+  if (is_string($resultado)) {
+    rechazar('entrar', $datos, [], $resultado);
+    return;
+  }
+  $admin = consultar_una('SELECT nombre FROM administradores WHERE id = ?', [$resultado['id']]);
+  iniciar_sesion($resultado, $admin['nombre'] ?? 'Administración');
+  redirigir(direccion_vuelta($destino));
+}
