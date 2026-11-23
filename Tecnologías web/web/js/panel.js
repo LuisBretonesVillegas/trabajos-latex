@@ -162,7 +162,7 @@ if (selector) {
   coleccion.forEach((registro) => {
     const opcion = document.createElement('option');
     opcion.value = String(registro.id);
-    opcion.textContent = selector.dataset.etiqueta.split('+').map((campo) => registro[campo]).join(' · ');
+    opcion.textContent = selector.dataset.etiqueta.split('+').map((campo) => registro[campo]).join(', ');
     selector.append(opcion);
   });
 

@@ -1,4 +1,10 @@
 /* =====================================================================
+   OJO: FICHERO SIN USO. Ninguna página lo carga desde el 16/11/2026:
+   lo sustituyó js/panel.js, que hace lo mismo para los dos paneles
+   (Administrador y Cliente) y además marca la opción actual del menú,
+   filtra los listados y rellena los formularios de «Editar...».
+   Se deja por si hace falta consultarlo; se puede borrar.
+   =====================================================================
    Hermagas SL · Panel de administración
    1. Menú lateral: cada nivel se despliega y se recoge con su botón, y el
       navegador recuerda cómo lo dejó el administrador.

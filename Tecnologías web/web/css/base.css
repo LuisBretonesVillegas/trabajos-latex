@@ -18,10 +18,23 @@
 
   /* Neutros */
   --texto: #0b2545;
-  --texto-suave: #55657e;
+  --texto-suave: #4a5a73;     /* gris del texto secundario: 6,7:1 sobre blanco, 6,2:1 sobre el fondo gris */
+  --texto-claro: #67758b;     /* marcadores de posición de los campos (4,6:1) */
+  --texto-sobre-marino: #d5dceb;
   --borde: #dde2ea;
+  --borde-fuerte: #c9d1dd;    /* contorno de campos y cajas punteadas */
   --fondo: #ffffff;
   --fondo-suave: #f4f6fa;
+  --fondo-hover: #e8ecf3;
+
+  /* Fondos y textos de estado (etiquetas, notas y avisos) */
+  --azul-suave: #e3eaf5;
+  --verde-suave: #dff1e5;
+  --verde-texto: #14602c;
+  --ambar-suave: #fdecc8;
+  --ambar-texto: #7a4a00;
+  --rojo-suave: #fbe1e1;
+  --rojo-texto: #8e1c1c;
 
   /* Tipografía */
   --fuente-titulos: "Oswald", "Arial Narrow", sans-serif;
@@ -30,7 +43,9 @@
   /* Medidas */
   --ancho-maximo: 1200px;
   --margen-lateral: 20px;
-  --radio: 8px;
+  --radio: 8px;               /* botones, campos y tarjetas */
+  --radio-grande: 12px;       /* cajas que contienen otros elementos con borde redondeado */
+  --radio-pequeno: 4px;       /* etiquetas y elementos metidos en una caja con poco relleno */
   --sombra: 0 2px 8px rgba(11, 37, 69, 0.08);
   --sombra-capa: 0 12px 32px rgba(11, 37, 69, 0.22);
 
@@ -87,6 +102,15 @@ h1, h2, h3, h4 {
 h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
 h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); }
 h3 { font-size: 1.25rem; }
+
+/* Titulares repartidos en líneas de largo parecido (sin una palabra sola
+   en la última línea); en los párrafos, sin palabras huérfanas */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd, figcaption { text-wrap: pretty; }
+
+/* Cifras de ancho fijo donde se comparan o cambian: precios, importes,
+   fechas, números de pedido y tablas */
+table, time, .cifras { font-variant-numeric: tabular-nums; }
 
 /* Rótulo pequeño en mayúsculas que va encima de un título */
 .antetitulo {
@@ -168,6 +192,32 @@ h3 { font-size: 1.25rem; }
 .boton--verde { background: var(--verde); }
 .boton--verde:hover { background: #17723a; }
 
+/* WhatsApp como acción secundaria: no compite con el botón principal de la página */
+.boton--verde-borde { background: #fff; color: var(--verde-texto); border-color: var(--verde); }
+.boton--verde-borde:hover { background: var(--verde-suave); color: var(--verde-texto); }
+
+/* Botón secundario sobre una foto o fondo oscuro */
+.boton--transparente { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.8); }
+.boton--transparente:hover { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: #fff; }
+
+/* Estado de carga: mientras se comprueba o se envía un formulario el botón
+   enseña una rueda que gira y no se puede volver a pulsar */
+.boton[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
+.boton[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  border: 2px solid currentColor;
+  border-color: var(--color-rueda, #fff) var(--color-rueda, #fff) transparent transparent;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+.boton--naranja, .boton--blanco, .boton--borde, .boton--gris, .boton--verde-borde { --color-rueda: var(--marino); }
+@keyframes girar { to { transform: rotate(360deg); } }
+
 .boton--blanco { background: #fff; color: var(--marino); }
 .boton--blanco:hover { background: var(--fondo-suave); color: var(--marino); }
 
@@ -175,7 +225,7 @@ h3 { font-size: 1.25rem; }
 .boton--borde:hover { background: var(--marino); color: #fff; }
 
 .boton--gris { background: var(--fondo-suave); color: var(--marino); border-color: var(--borde); }
-.boton--gris:hover { background: #e8ecf3; color: var(--marino); }
+.boton--gris:hover { background: var(--fondo-hover); color: var(--marino); }
 
 .boton--ancho { width: 100%; }
 
@@ -190,7 +240,7 @@ h3 { font-size: 1.25rem; }
   background: var(--fondo-suave);
   color: var(--marino);
 }
-.boton-icono:hover { background: #e8ecf3; }
+.boton-icono:hover { background: var(--fondo-hover); }
 
 /* Enlace con flecha: «Ver ficha →» */
 .enlace-flecha {
@@ -207,7 +257,7 @@ h3 { font-size: 1.25rem; }
 .etiqueta {
   display: inline-block;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: var(--radio-pequeno);
   background: #fff;
   color: var(--marino);
   font-size: 0.6875rem;
@@ -218,10 +268,10 @@ h3 { font-size: 1.25rem; }
 }
 .etiqueta--marino  { background: var(--marino); color: #fff; }
 .etiqueta--naranja { background: var(--naranja); color: var(--marino); }
-.etiqueta--ambar   { background: #fdecc8; color: #7a4a00; }
-.etiqueta--azul    { background: #dfe6f3; color: var(--marino); }
-.etiqueta--verde   { background: #d9f0e0; color: #14602c; }
-.etiqueta--gris    { background: #e8ecf3; color: #45546c; }
+.etiqueta--ambar   { background: var(--ambar-suave); color: var(--ambar-texto); }
+.etiqueta--azul    { background: var(--azul-suave); color: var(--marino); }
+.etiqueta--verde   { background: var(--verde-suave); color: var(--verde-texto); }
+.etiqueta--gris    { background: var(--fondo-hover); color: #45546c; }
 
 /* ---------- 7. Formularios ---------- */
 .campo { display: flex; flex-direction: column; gap: 6px; }
@@ -232,11 +282,11 @@ h3 { font-size: 1.25rem; }
   width: 100%;
   min-height: 46px;
   padding: 10px 14px;
-  border: 1px solid #c9d1dd;
+  border: 1px solid var(--borde-fuerte);
   border-radius: var(--radio);
   background: #fff;
 }
-.campo__control::placeholder { color: #8a96a8; }
+.campo__control::placeholder { color: var(--texto-claro); }
 .campo__control:focus { border-color: var(--marino); }
 
 .campo__ayuda { font-size: 0.8125rem; color: var(--texto-suave); }
@@ -254,6 +304,13 @@ h3 { font-size: 1.25rem; }
 
 /* Estados que pone la validación */
 .campo--error .campo__control { border-color: var(--rojo); border-width: 2px; }
+/* Al enviar con errores, cada campo mal rellenado da una pequeña sacudida
+   (la clase la pone y la quita js/validacion.js) */
+.campo--sacudir .campo__control { animation: sacudir 0.32s ease-in-out; }
+@keyframes sacudir {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
 .campo--correcto .campo__control { border-color: var(--verde); }
 
 /* Casillas y botones de opción */
@@ -279,8 +336,14 @@ h3 { font-size: 1.25rem; }
   gap: 10px;
   padding: 12px 14px;
   border-radius: var(--radio);
-  background: #d9f0e0;
-  color: #14602c;
+  background: var(--verde-suave);
+  color: var(--verde-texto);
   font-weight: 500;
+  animation: aparecer 0.25s ease-out;
 }
-.aviso--error { background: #fbe1e1; color: #8e1c1c; }
+.aviso--error { background: var(--rojo-suave); color: var(--rojo-texto); }
+/* El aviso entra deslizándose; js/validacion.js lo reinicia en cada envío */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}

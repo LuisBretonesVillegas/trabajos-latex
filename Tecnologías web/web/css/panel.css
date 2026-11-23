@@ -30,6 +30,7 @@ body { background: var(--fondo-suave); }
   text-transform: uppercase;
 }
 .barra__logo img { width: 30px; height: 30px; padding: 3px; border-radius: 6px; background: #fff; }
+.contador__texto { align-self: start; }
 .barra__titulo { display: none; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.25); font-weight: 500; }
 .barra__derecha { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .barra__enlace { display: none; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 500; }
@@ -138,7 +139,7 @@ body { background: var(--fondo-suave); }
   background: none;
   color: var(--texto-suave);
 }
-.lateral__desplegar:hover { background: #e8ecf3; color: var(--marino); }
+.lateral__desplegar:hover { background: var(--fondo-hover); color: var(--marino); }
 .lateral__desplegar .icono,
 .lateral__rotulo .icono { transition: transform 0.2s; }
 [aria-expanded="false"] > .icono-abajo { transform: rotate(-90deg); }
@@ -196,21 +197,21 @@ body { background: var(--fondo-suave); }
 .contador {
   display: grid;
   grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;   /* el enlace queda al fondo: alineado en los cuatro contadores */
   gap: 8px 12px;
   padding: 20px;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
   background: #fff;
-  box-shadow: var(--sombra);
 }
-.contador__numero { font-family: var(--fuente-titulos); font-size: 3rem; font-weight: 600; line-height: 1; }
+.contador__numero { font-family: var(--fuente-titulos); font-size: 3rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .contador__icono {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #dfe6f3;
+  background: var(--azul-suave);
   font-size: 1.1rem;
 }
 .contador__texto { grid-column: 1 / -1; font-weight: 600; line-height: 1.3; }
@@ -224,9 +225,8 @@ body { background: var(--fondo-suave); }
   margin-bottom: 24px;
   padding: 20px;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
   background: #fff;
-  box-shadow: var(--sombra);
 }
 .caja__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .caja__cabecera h2 { font-size: 1.5rem; }
@@ -283,6 +283,10 @@ body { background: var(--fondo-suave); }
 .panel__columnas > * { min-width: 0; }
 .panel__columnas .caja { margin-bottom: 0; }
 .panel__apilado { display: grid; gap: 24px; }
+/* Dos formularios lado a lado (Mi cuenta): misma altura y botón al fondo, alineados */
+.panel__columnas--igualar { align-items: stretch; }
+.panel__columnas--igualar > .formulario { display: flex; flex-direction: column; gap: 16px; }
+.panel__columnas--igualar > .formulario > button:last-child { margin-top: auto; }
 .caja > h2 { margin-bottom: 4px; font-size: 1.5rem; }
 .caja > h2 + .texto-suave { margin-bottom: 16px; font-size: 0.875rem; }
 .caja--destacada { border: 2px solid var(--marino); }
@@ -299,7 +303,7 @@ body { background: var(--fondo-suave); }
   margin-bottom: 16px;
   padding: 16px;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio-grande);
   background: #fff;
 }
 .barra-filtros .campo__control { min-height: 42px; }
@@ -326,7 +330,7 @@ body { background: var(--fondo-suave); }
   height: 24px;
   margin: 0;
   border-radius: 999px;
-  background: #c9d1dd;
+  background: var(--borde-fuerte);
   cursor: pointer;
   transition: background-color 0.15s;
 }
@@ -347,9 +351,10 @@ body { background: var(--fondo-suave); }
 .caracteristica { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .subir-fotos {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* el campo de fichero no ensancha la caja ni la página */
   gap: 8px;
   padding: 16px;
-  border: 2px dashed #c9d1dd;
+  border: 2px dashed var(--borde-fuerte);
   border-radius: var(--radio);
   background: var(--fondo-suave);
 }
@@ -367,7 +372,7 @@ body { background: var(--fondo-suave); }
 .lineas span { font-size: 0.875rem; color: var(--texto-suave); }
 .lineas b { font-weight: 600; white-space: nowrap; }
 .total-caja { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 16px 18px; border-radius: var(--radio); background: var(--fondo-suave); }
-.total-caja strong { font-family: var(--fuente-titulos); font-size: 2rem; }
+.total-caja strong { font-family: var(--fuente-titulos); font-size: 2rem; font-variant-numeric: tabular-nums; }
 .total-caja small { display: block; color: var(--texto-suave); }
 
 .mensaje { display: flex; gap: 14px; }

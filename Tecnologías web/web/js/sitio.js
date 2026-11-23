@@ -165,7 +165,7 @@ if (botonArriba) {
 /* Se enseña en la primera visita y bloquea la página hasta que se elige.
    La elección se guarda en el navegador (localStorage). */
 
-const avisoCookies = document.getElementById('cookies');
+const avisoCookies = document.getElementById('aviso-cookies');
 const CLAVE_COOKIES = 'hermagas-cookies';
 
 function leerPreferencia(clave) {
@@ -210,7 +210,7 @@ function precioMaquina(maquina) {
   } else if (venta !== null && alquiler !== null) {
     precio.append(euros(venta) + ' ', crear('small', {}, `o ${euros(alquiler)} / día`));
   } else if (venta !== null) {
-    precio.append(euros(venta) + ' ', crear('small', {}, 'IVA incluido'));
+    precio.append(euros(venta));   // «IVA incluido» ya lo dice la cabecera de la lista
   } else {
     precio.append(euros(alquiler) + ' ', crear('small', {}, '/ día'));
   }
@@ -245,7 +245,7 @@ function tarjetaMaquina(maquina, nivelTitulo = 'h3') {
   enlace.append(crear('span', { class: 'solo-lectores' }, ` de ${maquina.nombre}`), icono('flecha'));
   cuerpo.append(
     crear(nivelTitulo, {}, maquina.nombre),
-    crear('p', { class: 'tarjeta__dato' }, `${TIPOS_MAQUINA[maquina.tipo].singular} · ${maquina.anio}`),
+    crear('p', { class: 'tarjeta__dato' }, `${TIPOS_MAQUINA[maquina.tipo].singular}, ${maquina.anio}`),
     precioMaquina(maquina),
     enlace
   );

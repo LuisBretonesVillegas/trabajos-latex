@@ -111,11 +111,11 @@ function pintarMaquina() {
   }
 
   const tipo = TIPOS_MAQUINA[maquina.tipo].singular;
-  document.title = `${maquina.nombre} · ${MODALIDADES[maquina.modalidad]} · Hermagas SL`;
+  document.title = `${maquina.nombre} (${MODALIDADES[maquina.modalidad]}) | Hermagas SL`;
   document.getElementById('miga-maquina').textContent = maquina.nombre;
   document.getElementById('maquina-nombre').textContent = maquina.nombre;
   /* Marca y modelo solo si se conocen */
-  document.getElementById('maquina-dato').textContent = [tipo, maquina.marca, maquina.modelo, maquina.anio].filter(Boolean).join(' · ');
+  document.getElementById('maquina-dato').textContent = [tipo, maquina.marca, maquina.modelo, maquina.anio].filter(Boolean).join(', ');
   document.getElementById('maquina-descripcion').textContent = maquina.descripcion;
 
   const etiquetas = document.getElementById('maquina-etiquetas');

@@ -337,25 +337,50 @@ document.querySelectorAll('form[data-validar]').forEach((formulario) => {
     evento.preventDefault();
 
     const incorrectos = controles.filter((control) => !comprobarCampo(control));
-    aviso.hidden = false;
+
+    /* El aviso vuelve a entrar con su animación en cada envío, aunque ya se viera */
+    const mostrarAviso = () => {
+      aviso.hidden = true;
+      void aviso.offsetWidth;   // fuerza al navegador a «olvidar» la animación anterior
+      aviso.hidden = false;
+    };
 
     if (incorrectos.length > 0) {
       aviso.classList.add('aviso--error');
       aviso.textContent = incorrectos.length === 1
         ? 'Hay 1 campo por corregir.'
         : `Hay ${incorrectos.length} campos por corregir.`;
+      mostrarAviso();
+      /* Cada campo mal rellenado da una sacudida corta para que se vea dónde está */
+      incorrectos.forEach((control) => {
+        const campo = control.closest('.campo');
+        if (!campo) return;
+        campo.classList.remove('campo--sacudir');
+        void campo.offsetWidth;
+        campo.classList.add('campo--sacudir');
+        campo.addEventListener('animationend', () => campo.classList.remove('campo--sacudir'), { once: true });
+      });
       incorrectos[0].focus();   // el foco va al primer campo con error
       return;
     }
 
-    /* Con todo correcto: si el formulario indica la página siguiente
-       (data-destino) se pasa a ella; si no, se enseña el aviso de correcto.
-       Es solo navegación: los datos no se guardan hasta que haya servidor. */
-    if (formulario.dataset.destino) {
-      window.location.href = formulario.dataset.destino;
-      return;
-    }
-    aviso.classList.remove('aviso--error');
-    aviso.textContent = formulario.dataset.correcto;
+    /* Con todo correcto, el botón pasa a «cargando» mientras se envía. Ahora
+       es una espera corta simulada; con el servidor será la respuesta real. */
+    const boton = evento.submitter || formulario.querySelector('[type="submit"]');
+    if (boton) boton.setAttribute('aria-busy', 'true');
+
+    setTimeout(() => {
+      /* Si el formulario indica la página siguiente (data-destino) se pasa a
+         ella; si no, se enseña el aviso de correcto. Es solo navegación: los
+         datos no se guardan hasta que haya servidor. */
+      if (formulario.dataset.destino) {
+        window.location.href = formulario.dataset.destino;
+        return;
+      }
+      if (boton) boton.removeAttribute('aria-busy');
+      aviso.classList.remove('aviso--error');
+      aviso.textContent = formulario.dataset.correcto;
+      mostrarAviso();
+    }, 600);
   });
 });

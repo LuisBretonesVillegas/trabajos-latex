@@ -163,7 +163,7 @@ function actualizar() {
   lista.replaceChildren(...resultado.slice(inicio, inicio + POR_PAGINA).map((maquina) => tarjetaMaquina(maquina)));
 
   const total = resultado.length;
-  cuenta.textContent = `${total} ${total === 1 ? 'máquina' : 'máquinas'} · precios con IVA incluido`;
+  cuenta.textContent = `${total} ${total === 1 ? 'máquina' : 'máquinas'}. Precios con IVA incluido`;
   botonVer.textContent = `Ver ${total} ${total === 1 ? 'máquina' : 'máquinas'}`;
   vacio.hidden = total > 0;
   lista.hidden = total === 0;

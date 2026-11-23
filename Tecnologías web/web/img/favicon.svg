@@ -1,0 +1,9 @@
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Hermagas SL: isotipo del logotipo alternativo (Figma, sistema de diseño). Icono de la pestaña del navegador. -->
+<path d="M35 0H9C4.03 0 0 4.03 0 9V35C0 39.97 4.03 44 9 44H35C39.97 44 44 39.97 44 35V9C44 4.03 39.97 0 35 0Z" fill="#0B1F3A"/>
+<path d="M9 34H26" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M13 34V29H22V34" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M17 29L32 11" stroke="#F07D1A" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M32 11V20" stroke="#F07D1A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M29.5 20H34.5" stroke="#F07D1A" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
