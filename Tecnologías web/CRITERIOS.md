@@ -312,7 +312,10 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
 - [ ] «En su caso», contratar el hosting y alojar la web del cliente (y en entregables: «servicio de
       hosting comercial contratado y web publicada»). **Ambiguo: confirmar con el profesor si es
       obligatorio contratar (cuesta dinero) o vale un hosting gratuito.** Decisión del grupo mientras
-      tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12; falta crear la cuenta y publicar.
+      tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12. Estado a 23/11/2026: cuenta
+      creada (`hermagas.ct.ws`) y base de datos importada en utf8mb4. Falta: poner la contraseña en
+      `config.local.php` y subirlo a `htdocs/php/`, subir el contenido de `web/` a `htdocs`,
+      activar el SSL, comprobar la web y poner su dirección en el SP6 (apartado 12).
 
 ### Sesión 1: revisión de lo del SP5 por el profesor
 
