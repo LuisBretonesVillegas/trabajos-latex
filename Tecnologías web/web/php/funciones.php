@@ -47,8 +47,9 @@ function redirigir(string $direccion): void
   exit;
 }
 
-/* Idioma de la página: 'es' o 'en'. Lo elige el usuario con el selector
-   de idioma y se guarda en la sesión (ver php/idiomas/). */
+/* Idioma de la página: 'es' o 'en'. Lo elegirá el usuario con el selector
+   de idioma y se guardará en la sesión. PENDIENTE (23/11/2026): todavía no
+   hay selector ni carpeta php/idiomas/, así que siempre devuelve 'es'. */
 function idioma(): string
 {
   return $_SESSION['idioma'] ?? 'es';

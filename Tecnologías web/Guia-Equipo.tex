@@ -281,10 +281,10 @@ Esta guía es \textbf{para el equipo}, no para el profesor. El informe del SP5 (
 Se lee en este orden:
 
 \begin{enumerate}
-  \item \Cref{sec:guia-basico}: lo mínimo que hay que saber de HTML, CSS y JavaScript, con ejemplos sacados de nuestra web.
+  \item \Cref{sec:guia-basico}: lo mínimo que hay que saber de HTML, CSS, JavaScript, PHP y bases de datos (SQL), con ejemplos sacados de nuestra web, y qué pasa desde que se pulsa un enlace hasta que se ve la página.
   \item \Cref{sec:guia-mapa,sec:guia-montaje}: qué hay en cada carpeta y cómo se fabrican las páginas.
   \item \Cref{sec:guia-css,sec:guia-js,sec:guia-formularios}: cómo están hechos los estilos, el comportamiento y los formularios.
-  \item \Cref{sec:guia-servidor}: qué funciona hoy, qué no y qué falta (el \emph{backend}).
+  \item \Cref{sec:guia-servidor}: qué funciona hoy, el servidor (PHP, XAMPP, base de datos, usuarios) y la lista de lo que falta (\cref{sec:guia-pendiente}).
   \item \Cref{sec:guia-recetas}: recetas paso a paso para los cambios más habituales.
   \item \Cref{sec:guia-decisiones,sec:guia-cambios}: el registro de \textbf{todas} las decisiones y de todos los cambios, con fecha y motivo.
   \item \Cref{sec:guia-glosario}: glosario de palabras técnicas.
@@ -408,7 +408,95 @@ En Edge o Chrome, \textbf{F12} abre las herramientas de desarrollo:
   \item \textbf{Elementos}: el HTML de la página. Al pinchar en un elemento se ven a la derecha las reglas CSS que le afectan, y se pueden cambiar en vivo para probar (no se guarda).
   \item \textbf{Consola}: los errores de JavaScript salen en rojo con el fichero y la línea. Es lo primero que hay que mirar si algo no responde.
   \item \textbf{Modo dispositivo} (icono del móvil, o Ctrl+Mayús+M): ver la web con el ancho de un móvil (\qty{375}{\px}).
+  \item \textbf{Red}: cada fichero que pide la página y si llegó bien. Si una foto o un CSS no carga, aquí sale en rojo con el código 404.
 \end{itemize}
+
+\subsection{PHP: el código que se ejecuta en el servidor}
+\label{sec:guia-php-basico}
+
+HTML, CSS y JavaScript los ejecuta el \textbf{navegador}. PHP lo ejecuta el \textbf{servidor}, antes de mandar nada: el navegador nunca ve el código PHP, solo el HTML que PHP ha escrito. Sirve para lo que el navegador no puede o no debe hacer: leer la base de datos, comprobar una contraseña, saber quién ha entrado.
+
+Un fichero \texttt{.php} es HTML normal con trozos de PHP dentro. Lo que va entre \texttt{<?php} y \texttt{?>} se ejecuta; lo de fuera se manda tal cual. Ejemplo inventado, pero con nuestras funciones:
+
+\begin{lstlisting}[language=PHP,numbers=none]
+<?php
+// Variables: empiezan por $
+$nombre  = 'Plataforma de tijera 12 m';
+$precio  = 114.95;
+// Lista con nombres (array)
+$maquina = ['nombre' => $nombre, 'anio' => 2019];
+?>
+<!-- <?= ... ?> escribe un valor en el HTML -->
+<h2><?= e($maquina['nombre']) ?></h2>
+<p>Alquiler: <?= euros($precio) ?> / día</p>
+<!-- Solo se escribe si se cumple la condición -->
+<?php if ($maquina['anio'] < 2020): ?>
+  <p>Segunda mano revisada</p>
+<?php endif; ?>
+\end{lstlisting}
+
+El navegador recibe solo esto:
+
+\begin{lstlisting}[language=HTML,numbers=none]
+<h2>Plataforma de tijera 12 m</h2>
+<p>Alquiler: 114,95 € / día</p>
+  <p>Segunda mano revisada</p>
+\end{lstlisting}
+
+Lo que hay que saber leer:
+
+\begin{itemize}
+  \item \textbf{Variables con \texttt{\$}}: \texttt{\$nombre}, \texttt{\$pagina}, \texttt{\$base}. No se declaran: se usan.
+  \item \textbf{Arrays} \texttt{[\ldots]}: listas. Con nombres (\texttt{'titulo' => \ldots}) son como fichas; se leen con \texttt{\$pagina['titulo']}. Una fila de la base de datos llega así: \texttt{\$maquina['precio\_venta']}.
+  \item \textbf{El punto} une textos: \texttt{'Hola, ' . \$nombre}. (En JavaScript sería \texttt{+}.)
+  \item \textbf{\texttt{require}}: mete aquí el contenido de otro fichero PHP. Así se juntan los marcos con las páginas (\cref{sec:guia-montaje}) y así carga cada página el código común (\nolinkurl{php/arranque.php}).
+  \item \textbf{Funciones}: \texttt{function nombre(\$a, \$b) \{ \ldots\ return \ldots; \}}, igual que en JavaScript. Las nuestras más usadas están en \nolinkurl{php/funciones.php}: \texttt{e()} (escapar un texto antes de escribirlo), \texttt{euros()}, \texttt{campo()} (leer un campo de un formulario) y \texttt{redirigir()}.
+  \item \textbf{Lo que llega del navegador}: \texttt{\$\_GET} trae lo que va en la dirección después de \texttt{?} (\texttt{maquina.php?maquina=\ldots}); \texttt{\$\_POST}, los campos de un formulario enviado. \textbf{Todo lo que llega por ahí puede ser malicioso} y se filtra antes de usarlo (\cref{sec:guia-formularios-servidor}).
+  \item \textbf{\texttt{\$\_SESSION}}: lo que el servidor recuerda de cada visitante entre una página y otra (quién ha entrado, su idioma). Se guarda en el servidor; el navegador solo guarda una \emph{cookie} con un número que lo identifica.
+  \item \texttt{declare(strict\_types=1);} al principio de los ficheros: modo estricto, como el \texttt{'use strict'} de JavaScript.
+\end{itemize}
+
+\subsection{Qué pasa desde que se pulsa un enlace hasta que se ve la página}
+\label{sec:guia-peticion}
+
+Ejemplo: alguien pulsa «Ver ficha» de la plataforma de tijera.
+
+\begin{enumerate}
+  \item El navegador pide al servidor \nolinkurl{maquina.php?maquina=plataforma-de-tijera-12-m-1}.
+  \item \textbf{Apache} (el servidor web) ve que acaba en \texttt{.php} y se lo pasa a \textbf{PHP}.
+  \item PHP ejecuta \nolinkurl{maquina.php}: carga \nolinkurl{php/arranque.php} (configuración, sesión, funciones), lee el trozo de la dirección, pregunta a la \textbf{base de datos} por esa máquina y, si no existe o no está publicada, marca la respuesta con el código 404 («no existe», lo que entienden los buscadores) y la página enseña el aviso «Máquina no encontrada».
+  \item Si existe, rellena la ficha \texttt{\$pagina} con el nombre y la descripción de la máquina y junta el marco \texttt{sitio} (cabecera, menú, pie) con el contenido de la ficha.
+  \item El resultado, \textbf{HTML normal}, viaja al navegador.
+  \item El navegador lee el HTML, pide los CSS, las fotos y los JS que nombra, y los ejecuta. Entre ellos, \nolinkurl{js/maquinas.php}, que es otra petición a PHP que devuelve la lista de máquinas como JavaScript; con ella, \nolinkurl{ficha.js} pinta la galería, los precios y las características.
+  \item A partir de aquí, todo lo que hace el usuario sin cambiar de página (cambiar de foto, elegir fechas) lo resuelve JavaScript en el navegador, sin preguntar al servidor.
+\end{enumerate}
+
+Un formulario es lo mismo, pero el navegador \emph{envía} los campos (\texttt{\$\_POST}) y PHP decide: si están mal, devuelve la misma página con los errores; si están bien, guarda y \emph{redirige} a otra página.
+
+\subsection{Bases de datos y SQL}
+\label{sec:guia-sql-basico}
+
+Una \textbf{base de datos relacional} (la nuestra es MariaDB, compatible con MySQL) guarda la información en \textbf{tablas}, como hojas de Excel con reglas:
+
+\begin{itemize}
+  \item Cada \textbf{fila} es una cosa (una máquina, un cliente, un pedido) y cada \textbf{columna}, un dato suyo (\texttt{anio}, \texttt{precio\_venta}\ldots), con un tipo fijo: número, texto de como mucho N letras, fecha, o una lista cerrada de valores (\texttt{ENUM}, por ejemplo \texttt{'nueva'} o \texttt{'segunda\_mano\_revisada'}).
+  \item La \textbf{clave primaria} (\texttt{id}) es el número que identifica cada fila. Lo pone la base de datos sola (\texttt{AUTO\_INCREMENT}).
+  \item Una \textbf{clave ajena} une tablas: \texttt{maquina\_textos.maquina\_id} apunta a \texttt{maquinas.id}. La base de datos no deja poner un número que no exista, y si se borra la máquina se borran sus textos (\texttt{ON DELETE CASCADE}).
+  \item Las \textbf{restricciones} (\texttt{CHECK}) impiden datos sin sentido aunque el código falle: por ejemplo, una máquina debe tener algún precio o estar «a consultar».
+\end{itemize}
+
+\textbf{SQL} es el lenguaje para hablar con ella. Las cuatro órdenes que usamos:
+
+\begin{lstlisting}[language=SQL,numbers=none]
+SELECT id, anio, precio_venta FROM maquinas WHERE estado_publicacion = 'publicada';  -- leer
+INSERT INTO idiomas (codigo, nombre) VALUES ('it', 'Italiano');                    -- añadir
+UPDATE maquinas SET destacada = TRUE WHERE id = 5;                                 -- cambiar
+DELETE FROM mensajes_contacto WHERE id = 3;                                        -- borrar
+\end{lstlisting}
+
+\texttt{JOIN} junta filas de dos tablas que están unidas (por ejemplo, cada máquina con su nombre en \texttt{maquina\_textos}); hay un ejemplo comentado en \cref{sec:guia-catalogo}. Una \textbf{transacción} agrupa varias órdenes para que se hagan todas o ninguna (al crear una cuenta, la fila de \texttt{usuarios} y la de \texttt{clientes}).
+
+Para mirar la base de datos con ventanas, sin escribir SQL: \url{http://localhost/phpmyadmin} con XAMPP arrancado. Desde PHP se usa siempre con las funciones de \nolinkurl{php/bd.php} y \textbf{con interrogaciones en lugar de los valores} (\cref{sec:guia-php}).
 
 % ---------------------------------------------------------------
 \section{Mapa del proyecto}
@@ -591,13 +679,67 @@ Lo dice \texttt{'guiones'} en la ficha de cada página. El orden importa: \nolin
 
 \textbf{Dirección de cada ficha.} Es el nombre de la máquina en minúsculas y con guiones, más su número: \nolinkurl{maquina.php?maquina=plataforma-articulada-16-m-6}. El número va porque dos máquinas pueden llamarse igual (hay dos «Plataforma articulada 16 m», una en venta y otra en alquiler), y antes la segunda no se podía abrir.
 
-\textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.php?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.html?maquina=plataforma-de-tijera-12-m}). Ese trozo final es el \texttt{slug}: el nombre en minúsculas, sin tildes y con guiones.
+\textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.php?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.php?maquina=plataforma-de-tijera-12-m-1}). Ese trozo final es el \texttt{slug} (el nombre en minúsculas, sin tildes y con guiones) más el número de la máquina.
 
 \textbf{Todo lo que llega de fuera se filtra.} Lo que viene en la dirección lo puede escribir cualquiera, así que se trata como un formulario: solo se aceptan valores de una lista cerrada (los tipos y estados que existen) y longitudes limitadas. Lo mismo con \texttt{textContent} en lugar de \texttt{innerHTML}.
 
 \textbf{El navegador recuerda algunas cosas.} Con \texttt{localStorage} se guarda, en el propio navegador del usuario, si ya eligió las \emph{cookies} y cómo dejó plegado el menú lateral. Va siempre dentro de un \texttt{try}: en navegación privada puede fallar y la web debe seguir funcionando.
 
 \textbf{Teclado y lector de pantalla.} Todo lo que se abre se cierra con Escape, el foco entra en la capa al abrirla y vuelve al botón al cerrarla, y \texttt{aria-expanded} dice si algo está abierto. No es adorno: entra en la nota de accesibilidad.
+
+\subsection{Los atributos \texttt{data-}: cómo habla el HTML con el JavaScript}
+\label{sec:guia-data}
+
+Nuestro JavaScript casi nunca busca un elemento concreto de una página concreta: busca \textbf{atributos \texttt{data-}} y hace lo que dicen. Por eso se puede añadir un formulario, una galería o un listado nuevo \emph{solo con HTML}, poniendo los atributos de la tabla. Si un \texttt{data-} se escribe mal, no da error: simplemente no pasa nada, así que es lo primero que hay que revisar cuando algo «no hace caso».
+
+\filasazules
+\begin{longtable}{L{3.6cm}L{2.6cm}L{8.8cm}}
+  \caption{Atributos \texttt{data-} que entiende nuestro JavaScript.\label{tab:guia-data}}\\
+  \toprule
+  \rowcolor{white}\textbf{Atributo} & \textbf{Lo lee} & \textbf{Qué hace} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Atributo} & \textbf{Lo lee} & \textbf{Qué hace} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \multicolumn{3}{l}{\textbf{En la etiqueta \texttt{<body>} (los pone el marco)}} \\
+  \texttt{data-pagina} & \nolinkurl{sitio.js}, \nolinkurl{panel.js} & Qué página es; su opción del menú se marca como actual. \\
+  \texttt{data-seccion} & \nolinkurl{panel.js} & Sección del menú lateral a la que pertenece la página. \\
+  \texttt{data-area} & \nolinkurl{panel.js} & \texttt{admin} o \texttt{cliente}: cada panel recuerda por separado cómo se dejó el menú. \\
+  \multicolumn{3}{l}{\textbf{Formularios}} \\
+  \texttt{data-validar} & \nolinkurl{validacion.js} & En \texttt{<form>}: este formulario se valida (\cref{sec:guia-formularios}). \\
+  \texttt{data-filtro} & \nolinkurl{validacion.js} & En cada campo: nombre del filtro que se le aplica (\texttt{telefono}, \texttt{cif}\ldots). \\
+  \texttt{data-servidor} & \nolinkurl{validacion.js} & En \texttt{<form>}: si todo está bien, se envía de verdad al servidor. \\
+  \texttt{data-formulario} & \nolinkurl{validacion.js} & Nombre del formulario, para saber dónde poner los errores que devuelve el servidor si hay varios en la página. \\
+  \texttt{data-destino} & \nolinkurl{validacion.js} & Formularios aún sin servidor: página a la que se pasa si todo está bien. \\
+  \texttt{data-correcto} & \nolinkurl{validacion.js} & Formularios aún sin servidor: aviso que se enseña si todo está bien. \\
+  \texttt{data-falta} & \nolinkurl{validacion.js} & Mensaje propio cuando un texto se deja vacío. \\
+  \texttt{data-igual-a} & \nolinkurl{validacion.js} & En «Repetir contraseña»: \texttt{id} del campo que tiene que coincidir. \\
+  \texttt{data-desde} & \nolinkurl{validacion.js} & En una fecha final: \texttt{id} de la fecha inicial (no puede ser anterior). \\
+  \texttt{data-maximo} & \nolinkurl{validacion.js} & En un campo de fotos: cuántas se pueden subir. \\
+  \texttt{data-visible-si} & \nolinkurl{sitio.js} & \texttt{{\textquotedbl}entrega=transporte\_incluido{\textquotedbl}}: el bloque solo se ve con esa opción elegida (y lo oculto no se valida). \\
+  \multicolumn{3}{l}{\textbf{Fichas, cálculo de importes y cesta}} \\
+  \texttt{data-galeria} & \nolinkurl{ficha.js} & Galería de fotos: pulsar una miniatura la pone en grande. \\
+  \texttt{data-calculo} & \nolinkurl{ficha.js} & En \texttt{<form>}: calcula el importe según la opción y las fechas. \\
+  \texttt{data-precio}, \texttt{data-unidad}, \texttt{data-texto} & \nolinkurl{ficha.js} & En cada opción: su precio, si es por \texttt{dia} o \texttt{unico}, y el texto del total. \\
+  \texttt{data-fechas} & \nolinkurl{ficha.js} & Bloque de fechas: solo se ve (y solo es obligatorio) si se paga por días. \\
+  \texttt{data-total-texto}, \texttt{data-total-importe} & \nolinkurl{ficha.js} & Huecos donde se escribe el total calculado. \\
+  \texttt{data-quitar} & \nolinkurl{cesta.js} & Botón que quita un artículo de la cesta. \\
+  \texttt{data-recuento} & \nolinkurl{catalogo.js} & \texttt{{\textquotedbl}tipo:grua{\textquotedbl}}: escribe cuántas máquinas hay de ese tipo junto al filtro. \\
+  \multicolumn{3}{l}{\textbf{Paneles}} \\
+  \texttt{data-desplegar} & \nolinkurl{panel.js} & Botón que despliega o recoge un nivel del menú lateral (la lista es la de su \texttt{aria-controls}). \\
+  \texttt{data-tabla-filtrable} & \nolinkurl{panel.js} & Tabla de un listado cuyas filas se pueden filtrar. \\
+  \texttt{data-filtra} & \nolinkurl{panel.js} & En un control del listado: qué dato de las filas filtra (\texttt{q} busca en todo el texto). Cada fila lleva ese dato como \texttt{data-}\emph{loquesea}, por ejemplo \texttt{data-estado={\textquotedbl}pagado{\textquotedbl}}. \\
+  \texttt{data-elegir}, \texttt{data-etiqueta} & \nolinkurl{panel.js} & Lista para elegir el registro que se edita, de qué colección y qué campos se enseñan en cada opción. \\
+  \texttt{data-elegido} & \nolinkurl{panel.js} & Bloque que aparece y se rellena al elegir un registro. \\
+  \texttt{data-ruta}, \texttt{data-dato} & \nolinkurl{panel.js} & Qué dato del registro va en un campo (\texttt{data-ruta}) o en un texto (\texttt{data-dato}). \\
+  \multicolumn{3}{l}{\textbf{Otros}} \\
+  \texttt{data-cookies}, \texttt{data-abrir-cookies} & \nolinkurl{sitio.js} & Botones del aviso de \emph{cookies} y enlace «Configurar cookies» del pie. \\
+\end{longtable}
+\finfilasazules
 
 % ---------------------------------------------------------------
 \section{Los formularios y sus filtros}
@@ -696,6 +838,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 \textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo y los formularios del panel no guardan nada. Se irá conectando por fases.
 
+\subsection{Lo que falta por hacer}
+\label{sec:guia-pendiente}
+
+Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CRITERIOS.md}, que es la lista oficial; aquí se explica qué supone para el código. Cuando se haga algo, se tacha aquí y se anota en el registro de cambios.
+
+\filasazules
+\begin{longtable}{L{3.8cm}L{6.4cm}L{4.8cm}}
+  \caption{Pendiente en la web.\label{tab:guia-pendiente}}\\
+  \toprule
+  \rowcolor{white}\textbf{Qué} & \textbf{Qué supone} & \textbf{Por qué / quién lo pide} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Qué} & \textbf{Qué supone} & \textbf{Por qué / quién lo pide} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Cesta de verdad & Guardar en la sesión lo que se añade desde las fichas y pintar la cesta con eso; los pasos de entrega y datos, con lo guardado. Hoy la cesta tiene artículos escritos en el HTML. & SP7: lógica del carrito. \\
+  Pago con tarjeta & Pasarela simulada propia que imita a Redsys: pide la tarjeta, acepta o deniega y guarda el intento en \texttt{pagos} y el pedido en \texttt{datos} y \texttt{pedidos}. & SP7: pago, al menos con tarjeta. Decisión del grupo: simulada. \\
+  Presupuestos & Guardar la solicitud desde la cesta, responderla en el panel y la conversación en \texttt{presupuesto\_mensajes}. & SP7 y requisitos del cliente. \\
+  Formularios del panel & Altas, «Editar\ldots», «Responder presupuestos» y «Cambiar estado» guardando en la base de datos, incluida la subida de fotos. Hoy se rellenan con \nolinkurl{datos-panel.js}, que es de ejemplo. & SP7: dar de alta, editar y guardar. \\
+  Listados del panel & Que los listados del Administrador y del Cliente salgan de la base de datos. & SP7: listados. \\
+  Mi cuenta y contacto & Cambiar datos y contraseña del cliente; guardar el formulario de contacto en \texttt{mensajes\_contacto}. & Requisitos del cliente. \\
+  Selector de idioma & Botón ES/EN en la cabecera que guarde \texttt{\$\_SESSION['idioma']}, y los textos fijos de la interfaz en \nolinkurl{php/idiomas/es.php} y \nolinkurl{en.php}. La base de datos ya está preparada. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
+  XAMPP en los otros dos ordenadores & Seguir \cref{sec:guia-xampp} en el ordenador de Natalia y en el de Pablo. & SP6: servidor en el ordenador de cada miembro. \\
+  Servidor común y procedimiento & Publicar la web en un servidor común y escribir aquí cómo la actualiza cada uno. & SP6. \\
+  Hosting & Publicar en un hosting gratuito con PHP y MySQL (con \nolinkurl{config.local.php} propio). & SP6; decisión del grupo. \\
+  Datos reales de Hermagas & Teléfono, correo, dirección, horario, razón social y CIF. Hoy son de relleno. & Pendientes del cliente. \\
+  Borrar \nolinkurl{js/admin.js} & Fichero sin uso. & Limpieza. \\
+\end{longtable}
+\finfilasazules
+
 \subsection{El servidor (backend): PHP y MySQL}
 
 El 16/11/2026 el grupo eligió Node.js con Express, pero el 23/11/2026 los profesores indicaron que el \emph{backend} se haga en \textbf{PHP}. Manda lo que dicen los profesores, así que el servidor será \textbf{PHP + MySQL}. Para el equipo esto significa:
@@ -757,7 +932,43 @@ Está en \nolinkurl{bd/hermagas.sql}: primero crea las tablas y después mete lo
   \item \textbf{Mensajes del formulario de contacto} (\texttt{mensajes\_contacto}) e \textbf{idioma preferido} de cada usuario (\texttt{usuarios.idioma}).
 \end{itemize}
 
-Los textos fijos de la interfaz (menús, botones, avisos) no van en la base de datos sino en un fichero por idioma en \nolinkurl{web/php/idiomas/}: cambian solo cuando cambia la web, no cuando el administrador edita el catálogo.
+\textbf{Qué guarda cada tabla.} Las tablas que acaban en \texttt{\_textos} guardan los textos de la tabla de su nombre en cada idioma; las demás:
+
+\filasazules
+\begin{longtable}{L{4.4cm}L{10.6cm}}
+  \caption{Tablas de \nolinkurl{bd/hermagas.sql}.\label{tab:guia-tablas}}\\
+  \toprule
+  \rowcolor{white}\textbf{Tabla} & \textbf{Qué guarda} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Tabla} & \textbf{Qué guarda} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \texttt{idiomas} & Los idiomas de la web (\texttt{es}, \texttt{en}). \\
+  \texttt{usuarios} & Todo el que puede entrar: correo o usuario, \emph{hash} de la contraseña, rol, si está activo e idioma. \\
+  \texttt{clientes}, \texttt{administradores} & Los datos propios de cada rol: del cliente, razón social, CIF, contacto y teléfono; del administrador, su nombre. Cada fila tiene el mismo \texttt{id} que su fila de \texttt{usuarios}. \\
+  \texttt{maquina\_modelos} & Tipo, marca y modelo. Varias máquinas pueden ser del mismo modelo. \\
+  \texttt{maquinas} & Cada máquina concreta: año, estado, precios, si está destacada y si está publicada. \\
+  \texttt{maquina\_caracteristicas}, \texttt{maquina\_fotos} & Hasta 5 pares dato-valor y hasta 8 fotos por máquina. \\
+  \texttt{servicios}, \texttt{servicio\_tarifas} & Los tres servicios (elevación, transporte, reparación) y sus precios. \\
+  \texttt{trabajos}, \texttt{trabajo\_fotos} & Las obras que se enseñan en Inicio. \\
+  \texttt{datos} & \textbf{Presupuestos y pedidos en la misma tabla} (columna \texttt{tipo}), con los datos de contacto, la entrega y el importe. El \texttt{estado} sigue un orden: presupuesto \texttt{pendiente\_hermagas} $\to$ \texttt{pendiente\_cliente} $\to$ \texttt{aceptado} o \texttt{cerrado\_sin\_acuerdo}; pedido \texttt{pagado} $\to$ \texttt{en\_preparacion} $\to$ \texttt{entregado}. \\
+  \texttt{datos\_items} & Los artículos de cada presupuesto o pedido (una máquina o un servicio), con su precio del momento. \\
+  \texttt{presupuestos}, \texttt{presupuesto\_mensajes} & Lo propio de un presupuesto (vigencia\ldots) y su conversación. \\
+  \texttt{pedidos}, \texttt{pagos} & Lo propio de un pedido y cada intento de pago. \\
+  \texttt{alquileres} & Cada artículo de alquiler de un pedido, con sus fechas y su estado (\texttt{reservado}, \texttt{en\_curso}, \texttt{finalizado}). \\
+  \texttt{mensajes\_contacto} & Lo enviado desde el formulario de contacto. \\
+\end{longtable}
+\finfilasazules
+
+El esquema de la base de datos original está en \nolinkurl{figuras/bd-diagrama-original.png}.
+
+Los textos fijos de la interfaz (menús, botones, avisos) no irán en la base de datos sino en un fichero por idioma en \nolinkurl{web/php/idiomas/}: cambian solo cuando cambia la web, no cuando el administrador edita el catálogo.
+
+\textbf{Estado real a 23/11/2026:} la base de datos ya tiene los textos en inglés y las consultas ya saben elegir idioma (función \texttt{idioma()} de \nolinkurl{php/funciones.php}, que lee \texttt{\$\_SESSION['idioma']}), pero \textbf{todavía no hay selector de idioma} ni carpeta \nolinkurl{php/idiomas/}, así que la web sale siempre en español (\cref{sec:guia-pendiente}).
 
 \subsection{El código PHP común}
 \label{sec:guia-php}
@@ -849,7 +1060,7 @@ SELECT m.id, COALESCE(t.nombre, es.nombre) AS nombre
 \subsection{Cambiar un texto de una página}
 
 \begin{enumerate}
-  \item Abrir la página \texttt{.php} en \nolinkurl{web/}. Si el texto está en la cabecera, el menú o el pie, está en \nolinkurl{web/php/marcos/}. Si es un dato del catálogo (nombre o precio de una máquina\ldots), se cambia desde el panel del administrador, no en el código.
+  \item Abrir la página \texttt{.php} en \nolinkurl{web/}. Si el texto está en la cabecera, el menú o el pie, está en \nolinkurl{web/php/marcos/}. Si es un dato del catálogo (nombre o precio de una máquina, textos de un servicio\ldots), está en la base de datos, no en el código: hoy se cambia en \nolinkurl{bd/hermagas.sql} (\cref{sec:guia-receta-bd}), porque los formularios del panel todavía no guardan; cuando guarden, se hará desde el panel.
   \item Cambiar el texto y guardar.
   \item Recargar la página en \url{http://localhost/hermagas/} y comprobarla en escritorio y en móvil.
   \item Anotar el cambio en el registro (\cref{sec:guia-cambios}).
@@ -869,9 +1080,46 @@ Si es un color de la marca o de un estado, se cambia la variable en \nolinkurl{c
   \item Probarla, y anotarla en el registro y en la tabla de páginas del SP5.
 \end{enumerate}
 
+\subsection{Cambiar datos o tablas de la base de datos}
+\label{sec:guia-receta-bd}
+
+\nolinkurl{bd/hermagas.sql} es la \textbf{fuente de verdad}: lo que se cambie solo en phpMyAdmin se pierde la próxima vez que alguien importe el fichero.
+
+\begin{enumerate}
+  \item Abrir \nolinkurl{bd/hermagas.sql}. Arriba están las tablas (\texttt{CREATE TABLE}) y abajo los datos de ejemplo (\texttt{INSERT INTO}).
+  \item Para cambiar un dato (un precio, un texto en inglés), buscarlo y cambiarlo en su \texttt{INSERT}. Para una columna nueva, añadirla en su \texttt{CREATE TABLE} con un comentario que diga para qué sirve, y darle valor en los \texttt{INSERT} si hace falta.
+  \item Volver a importar (\cref{sec:guia-xampp}, paso 2). \textbf{Borra la base de datos entera y la crea de nuevo}: lo que se hubiera guardado a mano (cuentas creadas al probar\ldots) desaparece.
+  \item Si es una columna nueva, usarla en PHP (\nolinkurl{php/catalogo.php} u otro) y, si llega al navegador, en el JavaScript. Mismos nombres en los tres sitios.
+  \item Anotarlo en el registro de cambios y, si cambia una tabla, en \cref{tab:guia-tablas}.
+\end{enumerate}
+
+\subsection{Leer datos de la base de datos en una página}
+
+\begin{enumerate}
+  \item Escribir la consulta como función en \nolinkurl{php/catalogo.php} (parte pública) o en un fichero nuevo de \nolinkurl{php/} si es de otra parte, con su comentario. Siempre con \texttt{?} para los valores:
+\begin{lstlisting}[language=PHP,numbers=none]
+/* Clientes activos, ordenados por razón social */
+function clientes_activos(): array
+{
+  return consultar('SELECT c.id, c.razon_social, c.cif
+                      FROM clientes c JOIN usuarios u ON u.id = c.id
+                     WHERE u.activo = ? ORDER BY c.razon_social', [1]);
+}
+\end{lstlisting}
+  \item En la página, después de \texttt{arranque.php}: \texttt{\$clientes = clientes\_activos();}
+  \item En el HTML, recorrerlos y escribir cada valor con \texttt{e()}:
+\begin{lstlisting}[language=PHP,numbers=none]
+<?php foreach ($clientes as $cliente): ?>
+  <tr><td><?= e($cliente['razon_social']) ?></td><td><?= e($cliente['cif']) ?></td></tr>
+<?php endforeach; ?>
+\end{lstlisting}
+\end{enumerate}
+
 \subsection{Añadir un campo a un formulario}
 
 Copiar un bloque \texttt{<div class={\textquotedbl}campo{\textquotedbl}>} del mismo formulario y cambiar \texttt{id}, \texttt{name}, \texttt{for}, \texttt{aria-describedby} y el \texttt{id} del hueco de error (los cuatro deben coincidir). Elegir un \texttt{data-filtro} de los que existen. Si ninguno sirve, añadir uno nuevo a \texttt{FILTROS} en \nolinkurl{validacion.js}, con su comentario, y documentarlo aquí.
+
+Si el formulario ya está conectado al servidor (lleva \texttt{data-servidor}), además: añadir el campo a la lista de \texttt{validar([\ldots])} del bloque PHP de la página, y si el filtro es nuevo, escribirlo también en \nolinkurl{php/validacion.php} \textbf{con el mismo nombre y el mismo mensaje}. Si el campo se guarda, su \texttt{name} debe llamarse como la columna de la base de datos.
 
 \subsection{Si algo no funciona}
 
@@ -1033,6 +1281,17 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item Comprobado con capturas en Edge: Inicio, catálogo, ficha, servicios y ficha de servicio se ven igual que antes y sin errores de JavaScript.
 \end{itemize}
 
+\subsection{23/11/2026: repaso de la guía contra el código}
+
+Se revisa la guía apartado por apartado contra el código y se completa lo que faltaba:
+
+\begin{itemize}
+  \item \textbf{Nuevo}: lo mínimo de PHP (\cref{sec:guia-php-basico}), el recorrido de una petición (\cref{sec:guia-peticion}) y lo mínimo de bases de datos y SQL (\cref{sec:guia-sql-basico}), porque la guía explicaba HTML, CSS y JavaScript desde cero pero PHP y SQL no.
+  \item \textbf{Nuevo}: tabla de los atributos \texttt{data-} que entiende el JavaScript (\cref{tab:guia-data}), tabla de qué guarda cada tabla de la base de datos (\cref{tab:guia-tablas}) y lista de lo que falta por hacer (\cref{tab:guia-pendiente}).
+  \item \textbf{Nuevas recetas}: cambiar la base de datos y leer datos en una página; la de añadir un campo incluye ya los formularios conectados al servidor.
+  \item \textbf{Corregido}: la guía decía que los textos de la interfaz estaban en \nolinkurl{php/idiomas/}, pero esa carpeta no existe y no hay selector de idioma; ahora consta como pendiente (también en el comentario de \texttt{idioma()} en \nolinkurl{php/funciones.php}). La dirección de ejemplo de la ficha era la antigua (\texttt{.html} y sin número). La receta de cambiar un texto mandaba al panel para los datos del catálogo, pero el panel todavía no guarda.
+\end{itemize}
+
 % ---------------------------------------------------------------
 \section{Glosario}
 \label{sec:guia-glosario}
@@ -1056,6 +1315,9 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item[Media query] Bloque de CSS que solo se aplica a partir de cierto ancho de pantalla.
   \item[Node.js] Programa que ejecuta JavaScript fuera del navegador. Lo usaba \nolinkurl{montar.js}; desde el 23/11/2026 ya no hace falta.
   \item[PDO] La forma estándar de PHP de conectarse a una base de datos.
+  \item[Clave primaria / ajena] El número que identifica cada fila de una tabla (\texttt{id}) / una columna que apunta a la clave primaria de otra tabla (\cref{sec:guia-sql-basico}).
+  \item[SQL] El lenguaje para leer y cambiar la base de datos: \texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}.
+  \item[\texttt{\$\_GET}, \texttt{\$\_POST}] En PHP, lo que llega en la dirección y lo que llega de un formulario enviado.
   \item[PHP] Lenguaje que se ejecuta en el servidor y genera el HTML de cada página.
   \item[Redirección abierta] Fallo que permite usar un enlace de nuestra web para mandar al usuario a otra. Se evita aceptando solo direcciones propias en \texttt{?volver=}.
   \item[Sesión] Forma de que el servidor recuerde a un visitante de una página a otra (quién ha entrado, su cesta), con una cookie que solo lleva un identificador.
