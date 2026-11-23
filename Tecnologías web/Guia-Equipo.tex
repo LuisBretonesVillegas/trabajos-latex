@@ -1,0 +1,827 @@
+% Hermagas SL — Guía interna del equipo: cómo está hecha la web y por qué
+% Tecnologías Web · Grupo 12 · Documento para el equipo, no se entrega.
+% Preámbulo copiado de SP5-Frontend.tex (misma plantilla UAL).
+% Compilar: latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build Guia-Equipo.tex
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{locale = DE, per-mode = symbol}
+\DeclareSIUnit\px{px}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+% Separación entre columnas de las tablas, como en el SP4
+\setlength{\tabcolsep}{4pt}
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b,
+  % Los ficheros de la web están en UTF-8: listings necesita esta tabla
+  % para las letras con tilde y los signos que no son ASCII.
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+                     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+                     {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+                     {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {·}{{\textperiodcentered}}1
+                     {€}{{\texteuro}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1 {…}{{\ldots}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+% listings no trae JavaScript ni CSS: definición mínima de cada uno
+\lstdefinelanguage{JavaScript}{
+  keywords    = {const,let,var,function,return,if,else,for,of,in,new,true,false,null,typeof},
+  sensitive   = true,
+  comment     = [l]{//},
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]',
+  morestring  = [b]"
+}
+\lstdefinelanguage{CSS}{
+  sensitive   = true,
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]"
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+
+% ---- Capturas de la web programada ----
+% \captura{fichero}{pie}{etiqueta}: captura del navegador, de figuras/sp5/.
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{sp5/#1}}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+% ---- Huecos pendientes ----
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ---- Página ----
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+% Los nombres de código en \texttt no se parten: se deja estirar un poco la
+% línea para que no se salgan del margen.
+\emergencystretch=3em
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{Guía del equipo: la web de Hermagas por dentro}
+\newcommand{\subtitulo}{Cómo está hecha la web, por qué se decidió cada cosa y registro de todos los cambios. Documento interno: no se entrega}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Actualizada el 23 de noviembre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+\crefname{lstlisting}{Listado}{Listados}
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+% La portada se numera aparte (en romanos, invisible: va con estilo `empty`)
+% para que su ancla de hyperref no choque con la página 1 del índice.
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  % Triángulo azul de la esquina inferior derecha y barra superior
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+% A partir del índice, numeración arábiga desde 1.
+\pagenumbering{arabic}
+
+% ============================================================
+%  ÍNDICE
+% ============================================================
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Para qué sirve esta guía}
+\label{sec:guia-proposito}
+
+Esta guía es \textbf{para el equipo}, no para el profesor. El informe del SP5 (\nolinkurl{SP5-Frontend.tex}) cuenta \emph{qué} hemos hecho; esta guía cuenta \emph{cómo funciona por dentro} y \emph{por qué} se decidió cada cosa, para que cualquiera de los tres pueda abrir el código, entenderlo y cambiarlo sin miedo, aunque no sepa casi nada de HTML, CSS o JavaScript.
+
+Se lee en este orden:
+
+\begin{enumerate}
+  \item \Cref{sec:guia-basico}: lo mínimo que hay que saber de HTML, CSS y JavaScript, con ejemplos sacados de nuestra web.
+  \item \Cref{sec:guia-mapa,sec:guia-montaje}: qué hay en cada carpeta y cómo se fabrican las páginas.
+  \item \Cref{sec:guia-css,sec:guia-js,sec:guia-formularios}: cómo están hechos los estilos, el comportamiento y los formularios.
+  \item \Cref{sec:guia-servidor}: qué funciona hoy, qué no y qué falta (el \emph{backend}).
+  \item \Cref{sec:guia-recetas}: recetas paso a paso para los cambios más habituales.
+  \item \Cref{sec:guia-decisiones,sec:guia-cambios}: el registro de \textbf{todas} las decisiones y de todos los cambios, con fecha y motivo.
+  \item \Cref{sec:guia-glosario}: glosario de palabras técnicas.
+\end{enumerate}
+
+\textbf{Regla del equipo (desde el 23/11/2026):} cada cambio en la web o cada decisión nueva se anota en el registro (\cref{sec:guia-decisiones,sec:guia-cambios}) \emph{el mismo día}, con qué se hizo, por qué y en qué ficheros. Si un cambio introduce algo nuevo (una técnica, un fichero, un tipo de campo), se explica también en el apartado de la guía que le toque. Un cambio sin documentar se considera sin terminar.
+
+% ---------------------------------------------------------------
+\section{Lo mínimo que hay que saber}
+\label{sec:guia-basico}
+
+\subsection{Las tres piezas de una página web}
+
+Una página web son tres lenguajes que trabajan juntos. Una comparación útil es una casa:
+
+\filasazules
+\begin{longtable}{L{2.4cm}L{3.6cm}L{9cm}}
+  \caption{Los tres lenguajes del navegador.\label{tab:guia-tres}}\\
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{En la casa} & \textbf{Qué hace en nuestra web} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Lenguaje} & \textbf{En la casa} & \textbf{Qué hace en nuestra web} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  HTML & Paredes y habitaciones & Dice qué hay en la página: títulos, párrafos, enlaces, fotos, formularios. Ficheros \texttt{.html}. \\
+  CSS & Pintura y muebles & Dice cómo se ve: colores, letras, tamaños, qué va al lado de qué, cómo cambia en el móvil. Ficheros \texttt{.css} de \nolinkurl{web/css/}. \\
+  JavaScript & Electricidad & Dice qué pasa cuando el usuario hace algo: abrir un menú, filtrar el catálogo, comprobar un formulario. Ficheros \texttt{.js} de \nolinkurl{web/js/}. \\
+\end{longtable}
+\finfilasazules
+
+El navegador descarga el HTML, ve que pide unos CSS y unos JS, los descarga también y lo junta todo. No hace falta ningún programa especial: \textbf{para ver nuestra web basta con hacer doble clic en \nolinkurl{web/index.html}}.
+
+\subsection{HTML: etiquetas y atributos}
+
+HTML se escribe con \textbf{etiquetas} entre \texttt{< >}. Casi todas se abren y se cierran (\texttt{<p>} \ldots\ \texttt{</p>}) y lo de dentro es su contenido. Dentro de la etiqueta de apertura van los \textbf{atributos}, que dan datos extra. Ejemplo real de la cabecera:
+
+\begin{lstlisting}[language=HTML,numbers=none]
+<a class="boton boton--gris" href="acceso.html">
+  <span class="icono icono-usuario" aria-hidden="true"></span> Acceder
+</a>
+\end{lstlisting}
+
+\begin{itemize}
+  \item \texttt{<a>} es un enlace; \texttt{href} dice a dónde lleva.
+  \item \texttt{class} le pone nombres al elemento. El CSS usa esos nombres para darle aspecto (aquí, «botón gris») y el JavaScript para encontrarlo.
+  \item \texttt{<span class={\textquotedbl}icono icono-usuario{\textquotedbl}>} es el dibujito del usuario. \texttt{aria-hidden={\textquotedbl}true{\textquotedbl}} le dice al lector de pantalla de los ciegos que no lo lea (es decorativo).
+\end{itemize}
+
+Otros atributos que verás mucho en nuestro código:
+
+\begin{itemize}
+  \item \texttt{id={\textquotedbl}algo{\textquotedbl}}: nombre \textbf{único} en la página. Sirve para que el JavaScript encuentre ese elemento exacto o para enlazar a él (\texttt{\#algo}). Si dos elementos tienen el mismo \texttt{id}, algo falla (nos pasó con las \emph{cookies}, \cref{sec:guia-cambios}).
+  \item \texttt{hidden}: el elemento está oculto. El JavaScript lo quita o lo pone para enseñar u ocultar cosas.
+  \item \texttt{data-loquesea={\textquotedbl}valor{\textquotedbl}}: atributos inventados por nosotros para pasarle datos al JavaScript. Por ejemplo, \texttt{data-filtro={\textquotedbl}telefono{\textquotedbl}} le dice a \nolinkurl{validacion.js} qué comprobación hacer en ese campo.
+  \item \texttt{aria-\ldots}: información para lectores de pantalla (accesibilidad). \texttt{aria-expanded={\textquotedbl}true{\textquotedbl}} significa «este menú está abierto».
+\end{itemize}
+
+Las etiquetas \textbf{semánticas} (\texttt{<header>}, \texttt{<nav>}, \texttt{<main>}, \texttt{<section>}, \texttt{<article>}, \texttt{<footer>}) no cambian el aspecto: dicen \emph{qué es} cada parte. Las usamos porque ayudan a los buscadores (SEO) y a la accesibilidad, que puntúan en los criterios del profesor.
+
+\subsection{CSS: selectores y propiedades}
+
+Una regla de CSS dice «a \emph{estos} elementos, ponles \emph{este} aspecto»:
+
+\begin{lstlisting}[language=CSS,numbers=none]
+.boton--gris:hover { background: var(--fondo-hover); color: var(--marino); }
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Selector} (\texttt{.boton-{}-gris:hover}): a quién se aplica. El punto significa «elementos con esta clase»; \texttt{:hover}, «cuando el ratón está encima».
+  \item \textbf{Propiedades} entre llaves: \texttt{background} (fondo), \texttt{color} (color del texto)\ldots
+  \item \texttt{var(-{}-marino)} es una \textbf{variable}: el color está definido una sola vez en \nolinkurl{css/base.css}. Si mañana Hermagas cambia de azul, se cambia en un sitio.
+\end{itemize}
+
+Para adaptar la web al móvil se usan \textbf{media queries}: bloques que solo se aplican a partir de cierto ancho de pantalla, por ejemplo \texttt{@media (min-width: 1000px) \{ \ldots\ \}} para escritorio.
+
+\subsection{JavaScript: buscar, escuchar y cambiar}
+
+Casi todo nuestro JavaScript sigue el mismo patrón de tres pasos:
+
+\begin{enumerate}
+  \item \textbf{Buscar} un elemento de la página: \texttt{document.getElementById('abrir-busqueda')} o \texttt{document.querySelectorAll('.menu\_\_desplegar')}.
+  \item \textbf{Escuchar} un evento (algo que hace el usuario): \texttt{boton.addEventListener('click', \ldots)}.
+  \item \textbf{Cambiar} la página cuando ocurre: quitar \texttt{hidden}, poner una clase, escribir un texto.
+\end{enumerate}
+
+Ejemplo real de \nolinkurl{js/sitio.js}, el botón de la lupa:
+
+\begin{lstlisting}[language=JavaScript,numbers=none]
+const botonBuscar = document.getElementById('abrir-busqueda');   // 1. buscar
+const capaBusqueda = document.getElementById('capa-busqueda');
+
+function mostrarBusqueda(abierta) {
+  capaBusqueda.hidden = !abierta;                               // 3. cambiar
+  botonBuscar.setAttribute('aria-expanded', String(abierta));
+  if (abierta) capaBusqueda.querySelector('input').focus();
+}
+
+botonBuscar.addEventListener('click', () => mostrarBusqueda(capaBusqueda.hidden));  // 2. escuchar
+\end{lstlisting}
+
+Al conjunto de elementos de la página, tal como los ve el JavaScript, se le llama \textbf{DOM}. «Pintar» en nuestros comentarios significa crear elementos del DOM con JavaScript (por ejemplo, las tarjetas de las máquinas del catálogo).
+
+Palabras que salen en todos los ficheros:
+
+\begin{itemize}
+  \item \texttt{const} y \texttt{let}: guardan un valor con nombre (\texttt{const} no cambia; \texttt{let} sí).
+  \item \texttt{function nombre(\ldots) \{ \ldots\ \}} y \texttt{(\ldots) => \{ \ldots\ \}}: dos formas de escribir una función.
+  \item \texttt{'use strict';} al principio: modo estricto, que convierte en error algunos descuidos.
+  \item \texttt{textContent}: escribe texto en un elemento. \textbf{Nunca usamos \texttt{innerHTML}} con datos, porque interpretaría el texto como HTML y alguien podría colar código (ataque XSS).
+\end{itemize}
+
+\subsection{Cómo mirar qué está pasando: las herramientas del navegador}
+
+En Edge o Chrome, \textbf{F12} abre las herramientas de desarrollo:
+
+\begin{itemize}
+  \item \textbf{Elementos}: el HTML de la página. Al pinchar en un elemento se ven a la derecha las reglas CSS que le afectan, y se pueden cambiar en vivo para probar (no se guarda).
+  \item \textbf{Consola}: los errores de JavaScript salen en rojo con el fichero y la línea. Es lo primero que hay que mirar si algo no responde.
+  \item \textbf{Modo dispositivo} (icono del móvil, o Ctrl+Mayús+M): ver la web con el ancho de un móvil (\qty{375}{\px}).
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Mapa del proyecto}
+\label{sec:guia-mapa}
+
+\filasazules
+\begin{longtable}{L{4.6cm}L{10.4cm}}
+  \caption{Qué hay en cada sitio de la carpeta \texttt{Tecnologías web/}.\label{tab:guia-mapa}}\\
+  \toprule
+  \rowcolor{white}\textbf{Sitio} & \textbf{Qué es y si se toca} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Sitio} & \textbf{Qué es y si se toca} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \nolinkurl{*.tex} & Los informes de cada subproblema (SP4, diagramas, wireframe, mockup, SP5) y esta guía. \\
+  \nolinkurl{CRITERIOS.md} & Lo que pide el profesor y lo que ha decidido el grupo, como lista de comprobación. \\
+  \nolinkurl{build/} & PDFs generados al compilar. \textbf{No se toca.} \\
+  \nolinkurl{figuras/} & Imágenes de los informes (mockups, capturas). \\
+  \nolinkurl{web/plantillas/paginas/} & \textbf{El contenido de cada página. Aquí se editan las páginas.} \\
+  \nolinkurl{web/plantillas/marcos/} & Lo común a varias páginas (cabecera, menú, pie, menú lateral). Se edita aquí. \\
+  \nolinkurl{web/*.html}, \nolinkurl{web/admin/}, \nolinkurl{web/cliente/} & Las páginas ya montadas. \textbf{No se editan a mano}: se generan con \nolinkurl{montar.js} (\cref{sec:guia-montaje}). Cada una lo avisa en su segunda línea. \\
+  \nolinkurl{web/herramientas/montar.js} & El programa que monta las páginas. \\
+  \nolinkurl{web/css/} & Los estilos (\cref{sec:guia-css}). \\
+  \nolinkurl{web/js/} & El comportamiento (\cref{sec:guia-js}). \\
+  \nolinkurl{web/img/} & Fotos, logotipo (\nolinkurl{marca.svg}) e icono de la pestaña (\nolinkurl{favicon.svg}). \\
+\end{longtable}
+\finfilasazules
+
+Las páginas siguen la numeración de los árboles de contenidos del SP4: \nolinkurl{index.html} es \O\ del Visitante, \nolinkurl{maquinaria.html} es 1, \nolinkurl{maquina.html} es 1.1, etc. La tabla completa está en el apartado «Páginas programadas» del SP5.
+
+% ---------------------------------------------------------------
+\section{Cómo se fabrican las páginas}
+\label{sec:guia-montaje}
+
+\subsection{El problema}
+
+Las 46 páginas tienen la misma cabecera, el mismo menú y el mismo pie. HTML no sabe «incluir» un trozo de otro fichero, así que, escritas a mano, habría que copiar esos trozos 46 veces; y para añadir una opción al menú habría que cambiar 46 ficheros sin olvidarse ninguno.
+
+\subsection{La solución: marcos y páginas}
+
+Cada página se escribe \textbf{una sola vez y solo con lo suyo}, en \nolinkurl{web/plantillas/paginas/}. Lo común está en un \textbf{marco}, en \nolinkurl{web/plantillas/marcos/}. Un programita, \nolinkurl{web/herramientas/montar.js}, mete cada página dentro de su marco y escribe el \texttt{.html} final. Hay cuatro marcos:
+
+\begin{itemize}
+  \item \nolinkurl{sitio.html}: la web pública (cabecera con menú, pie, aviso de \emph{cookies}, «Ir arriba»).
+  \item \nolinkurl{suelta.html}: páginas sin cabecera ni pie (los accesos).
+  \item \nolinkurl{panel-admin.html} y \nolinkurl{panel-cliente.html}: barra superior y menú lateral de cada panel.
+\end{itemize}
+
+Cada página empieza con una \textbf{ficha} entre \texttt{<!-{}-} y \texttt{-{}->} que dice su título, su descripción para Google, qué marco usa, qué opción del menú se marca y qué ficheros JavaScript carga:
+
+\begin{lstlisting}[language=HTML,numbers=none]
+<!--
+titulo: Venta y alquiler de maquinaria en Almería | Hermagas SL
+descripcion: Catálogo de maquinaria de Hermagas: plataformas elevadoras, ...
+marco: sitio
+pagina: maquinaria
+guiones: datos.js sitio.js catalogo.js
+-->
+  <main id="contenido">
+    ... contenido propio de la página ...
+\end{lstlisting}
+
+En el marco hay huecos como \texttt{\{\{titulo\}\}}, \texttt{\{\{contenido\}\}} o \texttt{\{\{guiones\}\}}, y \nolinkurl{montar.js} los rellena con lo de la ficha. \texttt{\{\{base\}\}} es la ruta hasta la carpeta \nolinkurl{web/}: vacía para las páginas de la raíz y \texttt{../} para las de \nolinkurl{admin/} y \nolinkurl{cliente/}, para que las rutas a \nolinkurl{css/} y \nolinkurl{img/} funcionen desde cualquier carpeta.
+
+\subsection{Cómo se ejecuta}
+
+Hace falta tener instalado \textbf{Node.js} (\url{https://nodejs.org}, versión LTS). Desde una terminal en la carpeta \nolinkurl{web/}:
+
+\begin{lstlisting}[language=bash,numbers=none]
+node herramientas/montar.js
+\end{lstlisting}
+
+Responde «46 páginas montadas» (o las que haya). \textbf{Hay que ejecutarlo después de cada cambio en \nolinkurl{plantillas/}}; si no, el \texttt{.html} que abre el navegador sigue siendo el viejo. Los cambios en \nolinkurl{css/}, \nolinkurl{js/} e \nolinkurl{img/} no necesitan montar: basta con recargar el navegador (Ctrl+F5).
+
+\textbf{Por qué así y no de otra forma:} no usa ninguna librería (solo Node.js, que necesitaremos de todas formas para el \emph{backend}); el resultado son páginas HTML normales que se abren sin servidor; y cuando exista el servidor, los marcos y las páginas pasarán a ser sus plantillas sin rehacerlas.
+
+% ---------------------------------------------------------------
+\section{Los estilos (CSS)}
+\label{sec:guia-css}
+
+\subsection{Qué hay en cada fichero}
+
+Todas las páginas cargan los CSS en este orden; lo que va después puede ajustar lo de antes.
+
+\filasazules
+\begin{longtable}{L{3.2cm}L{11.8cm}}
+  \caption{Ficheros de estilos.\label{tab:guia-css}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Contenido} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Contenido} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \nolinkurl{base.css} & \textbf{Variables de diseño} (colores, letras, radios, sombras, orden de capas), reinicio de estilos del navegador, tipografía y piezas comunes: botones, etiquetas, campos de formulario, avisos. \\
+  \nolinkurl{iconos.css} & Los iconos, cada uno un dibujo SVG dentro del CSS. \\
+  \nolinkurl{sitio.css} & Web pública: logotipo, cabecera, menú, búsqueda, pie, capas, portada de Inicio, tarjetas, catálogo con filtros, acceso. \\
+  \nolinkurl{paginas.css} & Páginas interiores: fichas de máquina y servicio, servicios, contacto, cesta, textos legales, 404. \\
+  \nolinkurl{panel.css} & Paneles del Administrador y del Cliente: barra superior, menú lateral, contadores, tablas, formularios. Solo lo cargan los paneles. \\
+\end{longtable}
+\finfilasazules
+
+Cada fichero empieza con un comentario que dice qué contiene y está dividido en apartados numerados (\texttt{/* -{}-{}-{}- 5. Botones -{}-{}-{}- */}). Para encontrar algo, busca en el fichero el nombre de la clase que ves en el HTML (Ctrl+F).
+
+\subsection{Las convenciones que seguimos}
+
+\textbf{Variables primero.} Ningún color, radio o sombra se escribe a pelo: se usa la variable de \nolinkurl{base.css}. Las principales:
+
+\begin{itemize}
+  \item Marca: \texttt{-{}-marino} (azul oscuro), \texttt{-{}-naranja} (botón de acción), \texttt{-{}-verde} (WhatsApp y correcto), \texttt{-{}-rojo} (errores). Son los del mockup de Figma.
+  \item Texto: \texttt{-{}-texto}, \texttt{-{}-texto-suave} (secundario) y \texttt{-{}-texto-claro} (ejemplos dentro de los campos). Cada uno lleva anotado su \textbf{contraste}, porque la accesibilidad (WCAG) pide como mínimo 4,5 a 1 entre texto y fondo.
+  \item Estados: \texttt{-{}-verde-suave} / \texttt{-{}-verde-texto}, \texttt{-{}-ambar-\ldots}, \texttt{-{}-rojo-\ldots}, \texttt{-{}-azul-suave}: fondo claro y texto oscuro de etiquetas, notas y avisos.
+  \item Radios: \texttt{-{}-radio} (\qty{8}{\px}: botones y campos), \texttt{-{}-radio-grande} (\qty{12}{\px}: cajas que contienen otras) y \texttt{-{}-radio-pequeno} (\qty{4}{\px}: etiquetas y cosas metidas en una caja). Regla: lo de dentro lleva un radio igual al de fuera menos el hueco entre ambos, para que las esquinas queden paralelas.
+  \item Capas: \texttt{-{}-capa-cabecera} (100), \texttt{-{}-capa-velo} (200), \texttt{-{}-capa-panel} (300), \texttt{-{}-capa-aviso} (400). Es el orden de qué queda encima de qué (\texttt{z-index}).
+\end{itemize}
+
+\textbf{Nombres de clase con BEM.} \texttt{bloque\_\_elemento-{}-variante}: \texttt{tarjeta} es el bloque, \texttt{tarjeta\_\_foto} una parte suya, \texttt{boton-{}-naranja} una variante del botón. Así se sabe a qué pieza pertenece cada clase y los estilos de una pieza no estropean otra.
+
+\textbf{Primero el móvil.} Las reglas sin \texttt{@media} son las del móvil. Luego se amplían con dos saltos: \texttt{@media (min-width: 600px)} (dos columnas) y \texttt{@media (min-width: 1000px)} (escritorio). Si algo se ve mal solo en escritorio, el arreglo va dentro del bloque de \qty{1000}{\px}.
+
+\textbf{Iconos con máscara.} Cada icono es un SVG guardado en la variable \texttt{-{}-i} y usado como máscara sobre un fondo del color del texto. Por eso un icono toma solo el color y el tamaño del texto que lo rodea. Para usar uno: \texttt{<span class={\textquotedbl}icono icono-telefono{\textquotedbl} aria-hidden={\textquotedbl}true{\textquotedbl}></span>}.
+
+\subsection{Capas: lo que hay que saber}
+
+Llamamos \textbf{capa} a todo lo que flota sobre la página: el menú del móvil, los filtros del móvil, la búsqueda, el aviso de \emph{cookies}, el botón «Ir arriba» y el \textbf{velo} (el fondo oscuro semitransparente que tapa la página cuando hay un panel abierto).
+
+Lección aprendida: el \texttt{z-index} no es global. Un elemento con \texttt{z-index} crea un «grupo» y sus hijos solo compiten dentro de él. El menú del móvil (300) salía \emph{debajo} del velo (200) porque el menú está dentro de la cabecera (100) y el velo estaba fuera. Se arregló metiendo el velo dentro de la cabecera. Si alguna vez una capa sale por debajo de otra, la causa casi siempre es esta.
+
+% ---------------------------------------------------------------
+\section{El comportamiento (JavaScript)}
+\label{sec:guia-js}
+
+\subsection{Qué fichero carga cada página}
+
+Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden importa: \nolinkurl{datos.js} va primero porque los demás usan sus datos, y \nolinkurl{sitio.js} antes que \nolinkurl{catalogo.js} porque este usa funciones de aquel.
+
+\filasazules
+\begin{longtable}{L{3.2cm}L{3.4cm}L{8.4cm}}
+  \caption{Ficheros de JavaScript.\label{tab:guia-js}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Lo cargan} & \textbf{Qué hace} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Lo cargan} & \textbf{Qué hace} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \nolinkurl{datos.js} & Web pública y panel & Las 13 máquinas de ejemplo (una es un borrador que no debe salir nunca) y los textos de cada tipo, estado y modalidad. Los campos se llaman como las columnas de la base de datos. \\
+  \nolinkurl{datos-panel.js} & Páginas «Editar\ldots» del panel & Clientes, presupuestos, pedidos, alquileres, trabajos y servicios de ejemplo. Ninguno es real. \\
+  \nolinkurl{sitio.js} & Toda la web pública & Herramientas comunes (\texttt{euros()}, \texttt{slug()}, \texttt{crear()}), paneles laterales con velo, menú y submenú de Servicios, búsqueda, «Ir arriba», aviso de \emph{cookies}, tarjeta de máquina, opción actual del menú y bloques que dependen de una opción. \\
+  \nolinkurl{inicio.js} & Inicio & Llena el carrusel con las máquinas marcadas como destacadas y lo mueve con las flechas. \\
+  \nolinkurl{catalogo.js} & Catálogo (1) & Filtra, ordena y pagina las máquinas sin recargar. \\
+  \nolinkurl{ficha.js} & Ficha de máquina y de servicio & Galería de fotos, cálculo del importe según opción y fechas, y relleno de la ficha con la máquina que dice la dirección. \\
+  \nolinkurl{cesta.js} & Cesta (4) & Quitar artículos, recalcular el resumen y cambiar los botones según lo que quede. \\
+  \nolinkurl{validacion.js} & Todas las páginas con formulario & Los filtros de los formularios (\cref{sec:guia-formularios}). \\
+  \nolinkurl{panel.js} & Los dos paneles & Menú lateral desplegable que recuerda cómo se dejó, opción actual, menú lateral como capa en el móvil, fecha de hoy, filtros de los listados y formularios «Editar\ldots». \\
+  \nolinkurl{admin.js} & \textbf{Ninguna} & Versión antigua de \nolinkurl{panel.js}. Sin uso desde el 16/11/2026; se puede borrar. \\
+\end{longtable}
+\finfilasazules
+
+\subsection{Ideas que se repiten}
+
+\textbf{Los datos van separados de la página.} Las máquinas no están escritas en el HTML del catálogo: están en \nolinkurl{datos.js} y \nolinkurl{catalogo.js} crea una tarjeta por máquina con \texttt{tarjetaMaquina()} (en \nolinkurl{sitio.js}). Para añadir una máquina de ejemplo se añade una línea a \texttt{MAQUINAS}; no se toca el HTML. Cuando haya servidor, \texttt{MAQUINAS} se sustituirá por una consulta a la base de datos y lo demás seguirá igual.
+
+\textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.html?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.html?maquina=plataforma-de-tijera-12-m}). Ese trozo final es el \texttt{slug}: el nombre en minúsculas, sin tildes y con guiones.
+
+\textbf{Todo lo que llega de fuera se filtra.} Lo que viene en la dirección lo puede escribir cualquiera, así que se trata como un formulario: solo se aceptan valores de una lista cerrada (los tipos y estados que existen) y longitudes limitadas. Lo mismo con \texttt{textContent} en lugar de \texttt{innerHTML}.
+
+\textbf{El navegador recuerda algunas cosas.} Con \texttt{localStorage} se guarda, en el propio navegador del usuario, si ya eligió las \emph{cookies} y cómo dejó plegado el menú lateral. Va siempre dentro de un \texttt{try}: en navegación privada puede fallar y la web debe seguir funcionando.
+
+\textbf{Teclado y lector de pantalla.} Todo lo que se abre se cierra con Escape, el foco entra en la capa al abrirla y vuelve al botón al cerrarla, y \texttt{aria-expanded} dice si algo está abierto. No es adorno: entra en la nota de accesibilidad.
+
+% ---------------------------------------------------------------
+\section{Los formularios y sus filtros}
+\label{sec:guia-formularios}
+
+\subsection{Cómo se marca un formulario}
+
+En el HTML, el formulario lleva \texttt{data-validar} y cada campo lleva \texttt{data-filtro} con el nombre de su filtro, más un hueco para el mensaje de error con el mismo \texttt{id} acabado en \texttt{-error}:
+
+\begin{lstlisting}[language=HTML,numbers=none]
+<form data-validar data-destino="cesta-gracias.html">
+  <div class="campo">
+    <label for="telefono">Teléfono</label>
+    <input class="campo__control" id="telefono" name="telefono" required
+           data-filtro="telefono" aria-describedby="telefono-error">
+    <p class="campo__error" id="telefono-error"></p>
+  </div>
+  ...
+\end{lstlisting}
+
+\nolinkurl{validacion.js} se encarga de todo lo demás. No hay que escribir JavaScript para cada formulario.
+
+\subsection{Qué pasa por dentro}
+
+\begin{enumerate}
+  \item Al \textbf{salir de un campo}, se \emph{limpia} lo escrito (quitar espacios, poner mayúsculas al CIF, agrupar el teléfono como \texttt{600 12 34 56}) y se \emph{valida}. Si está mal, el campo se pone en rojo y sale el mensaje debajo.
+  \item Si el campo ya estaba en rojo, se vuelve a comprobar \textbf{mientras se escribe}, para que se ponga verde en cuanto esté bien.
+  \item Al \textbf{enviar}, se comprueban todos. Si hay errores: aviso «Hay N campos por corregir», cada campo mal rellenado da una pequeña sacudida y el cursor va al primero.
+  \item Si todo está bien, el botón enseña una rueda de carga, y después se pasa a la página de \texttt{data-destino} o se enseña el mensaje de \texttt{data-correcto}. Hoy es una espera simulada de 0,6 segundos: \textbf{no se guarda nada} porque no hay servidor.
+\end{enumerate}
+
+Los campos ocultos (por ejemplo, las fechas cuando se elige «Compra») y los opcionales vacíos no se comprueban.
+
+\subsection{Los filtros que existen}
+
+Están todos en el objeto \texttt{FILTROS} de \nolinkurl{validacion.js}, cada uno con su comentario: \texttt{razon}, \texttt{cif} (comprueba la letra de control de NIF, NIE y CIF), \texttt{persona}, \texttt{telefono}, \texttt{correo}, \texttt{clave}, \texttt{clave-nueva} (de 8 a 72 caracteres, con letra y número), \texttt{repetir}, \texttt{texto} y \texttt{mensaje} (sin \texttt{<} ni \texttt{>}), \texttt{nombre}, \texttt{cp}, \texttt{fecha}, \texttt{fecha-cualquiera}, \texttt{precio}, \texttt{anio}, \texttt{usuario}, \texttt{fotos}, \texttt{lista} y \texttt{casilla}. Las longitudes máximas son las de las columnas de la base de datos.
+
+\textbf{Muy importante:} esta validación \emph{ayuda al usuario} pero \textbf{no protege}. Cualquiera puede desactivar JavaScript o enviar datos sin pasar por el formulario. El servidor tendrá que repetir todos los filtros antes de guardar nada. Esto lo pregunta el profesor (filtros en el cliente o en el servidor) y está en el apartado 6 del SP5.
+
+% ---------------------------------------------------------------
+\section{Qué funciona hoy y qué falta}
+\label{sec:guia-servidor}
+
+\textbf{Funciona} todo lo que pasa en el navegador: la navegación entre las 46 páginas sin enlaces rotos, menús y capas, filtros del catálogo y de los listados, galería, cálculo de importes, validación de todos los formularios y el relleno de los formularios «Editar\ldots» con datos de ejemplo.
+
+\textbf{No funciona}, a propósito, lo que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo, «Entrar» pasa al panel sin mirar la contraseña y ningún formulario guarda nada. Se decidió no simularlo (16/11/2026): se hará de verdad con el servidor.
+
+\subsection{El servidor (backend): PHP y MySQL}
+
+El 16/11/2026 el grupo eligió Node.js con Express, pero el 23/11/2026 los profesores indicaron que el \emph{backend} se haga en \textbf{PHP}. Manda lo que dicen los profesores, así que el servidor será \textbf{PHP + MySQL}. Para el equipo esto significa:
+
+\begin{itemize}
+  \item \textbf{PHP} es un lenguaje que se ejecuta en el servidor: el navegador nunca lo ve, solo recibe el HTML que PHP genera. Un fichero \texttt{.php} es HTML normal con trozos de código entre \texttt{<?php} y \texttt{?>}.
+  \item \textbf{Lo que ya tenemos se aprovecha.} Los marcos y páginas de \nolinkurl{plantillas/} pasan a ser ficheros PHP que se juntan con \texttt{include}, que hace lo mismo que hoy hace \nolinkurl{montar.js}. El HTML, el CSS y el JavaScript del navegador no cambian.
+  \item \textbf{MySQL} es la base de datos, ya diseñada en \nolinkurl{HermagasSLTW.sql}. Por eso los campos de nuestros datos de ejemplo y de los formularios se llaman igual que sus columnas.
+  \item \textbf{Para probarlo en el ordenador} hace falta un servidor con PHP y MySQL; lo más sencillo es instalar XAMPP, que trae los dos.
+\end{itemize}
+
+Cuando empiece esa fase, esta guía tendrá que crecer con un apartado del servidor, explicado al mismo nivel.
+
+% ---------------------------------------------------------------
+\section{Recetas}
+\label{sec:guia-recetas}
+
+\subsection{Cambiar un texto de una página}
+
+\begin{enumerate}
+  \item Abrir la página en \nolinkurl{web/plantillas/paginas/} (no la de \nolinkurl{web/}).
+  \item Cambiar el texto. Si está en la cabecera, el menú o el pie, está en \nolinkurl{web/plantillas/marcos/}.
+  \item En la carpeta \nolinkurl{web/}: \texttt{node herramientas/montar.js}.
+  \item Abrir la página en el navegador y comprobarla en escritorio y en móvil.
+  \item Anotar el cambio en el registro (\cref{sec:guia-cambios}).
+\end{enumerate}
+
+\subsection{Cambiar un color o un tamaño}
+
+Si es un color de la marca o de un estado, se cambia la variable en \nolinkurl{css/base.css} y afecta a toda la web. Si es solo de una pieza, se busca su clase en el CSS que toque (\cref{tab:guia-css}). Antes de cambiar un color de texto, comprobar el contraste (por ejemplo con \url{https://webaim.org/resources/contrastchecker/}): mínimo 4,5 a 1.
+
+\subsection{Añadir una página nueva}
+
+\begin{enumerate}
+  \item Copiar en \nolinkurl{web/plantillas/paginas/} una página parecida y renombrarla.
+  \item Cambiar su ficha: título único (acabado en «\texttt{| Hermagas SL}»), descripción, marco y guiones.
+  \item Escribir el contenido dentro de \texttt{<main id={\textquotedbl}contenido{\textquotedbl}>}.
+  \item Enlazarla desde donde toque (menú en el marco, mapa del sitio, pie).
+  \item Montar, probar, y anotarla en el registro y en la tabla de páginas del SP5.
+\end{enumerate}
+
+\subsection{Añadir un campo a un formulario}
+
+Copiar un bloque \texttt{<div class={\textquotedbl}campo{\textquotedbl}>} del mismo formulario y cambiar \texttt{id}, \texttt{name}, \texttt{for}, \texttt{aria-describedby} y el \texttt{id} del hueco de error (los cuatro deben coincidir). Elegir un \texttt{data-filtro} de los que existen. Si ninguno sirve, añadir uno nuevo a \texttt{FILTROS} en \nolinkurl{validacion.js}, con su comentario, y documentarlo aquí.
+
+\subsection{Si algo no funciona}
+
+\begin{enumerate}
+  \item ¿He montado después de cambiar \nolinkurl{plantillas/}? ¿He recargado con Ctrl+F5?
+  \item F12 $\to$ Consola: ¿hay un error en rojo? Dice fichero y línea.
+  \item ¿El \texttt{id} que busca el JavaScript existe en la página y no está repetido?
+  \item ¿La página carga el JavaScript que necesita (línea \texttt{guiones:})?
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Registro de decisiones}
+\label{sec:guia-decisiones}
+
+Aquí están todas las decisiones que afectan a la web, con su motivo. Las que vienen del profesor son obligatorias (están también en \nolinkurl{CRITERIOS.md}); las del grupo se pueden revisar, pero hay que anotar el cambio.
+
+\filasazules
+\begin{longtable}{L{1.8cm}L{1.5cm}L{5.4cm}L{6.3cm}}
+  \caption{Decisiones sobre la web de Hermagas.\label{tab:guia-decisiones}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fecha} & \textbf{Quién} & \textbf{Decisión} & \textbf{Por qué / dónde} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fecha} & \textbf{Quién} & \textbf{Decisión} & \textbf{Por qué / dónde} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  SP4 & Profesor & La web tiene compra online: «Comprar» en la cesta junto a «Solicitar presupuesto». & Lo pidió el profesor por encima de las respuestas del cliente. \nolinkurl{cesta.html}. \\
+  SP4 & Profesor y grupo & Los precios se muestran. Las máquinas con precio a medida enseñan «Precio: consultar», y si hay alguna en la cesta solo se puede pedir presupuesto. & El profesor exige precio visible; la excepción es del grupo. \texttt{precioMaquina()} en \nolinkurl{sitio.js} y \nolinkurl{cesta.js}. \\
+  08/11/2026 & Grupo & Para pedir presupuesto hay que tener cuenta; el presupuesto se acepta, se negocia o se paga en el área del Cliente. & Elimina la «fase 2». \nolinkurl{acceso-cesta.html}, \nolinkurl{cliente/presupuesto.html}. \\
+  16/11/2026 & Grupo & HTML, CSS y JavaScript nativos, sin \emph{frameworks} ni librerías. & Lo pide el SP5; web pequeña; carga rápida (criterio de \qty{2}{\second}); nada que actualizar. \\
+  16/11/2026 & Grupo & \emph{Backend} con Node.js + Express + MySQL, no PHP. & Un solo lenguaje (JavaScript) en navegador y servidor. \Cref{sec:guia-servidor}. \\
+  16/11/2026 & Grupo & Las páginas se montan con \nolinkurl{montar.js} a partir de marcos y páginas. & No repetir cabecera, menú y pie en 46 ficheros. \Cref{sec:guia-montaje}. \\
+  16/11/2026 & Grupo & Todas las operaciones del Administrador van en el submenú lateral; los listados son solo de consulta. & Menú más claro (criterio del perfil de administrador). Cambia respecto al mockup. \nolinkurl{admin/}. \\
+  16/11/2026 & Grupo & Compra en cuatro pasos (Cesta, Entrega, Datos, Pago); se añade \nolinkurl{cesta-datos.html}. & Así lo dicen la barra de pasos y el diagrama de flujo; el mockup se saltaba «Datos». Pendiente de confirmar. \\
+  16/11/2026 & Grupo & La cesta y el inicio de sesión no se simulan. & Se harán de verdad con el servidor. \\
+  16/11/2026 & Grupo & «Servicios» tiene segundo nivel en el menú; el buscador de la cabecera funciona; mapa del sitio y 404 añadidos. & Criterios de evaluación de páginas web (menú de dos niveles, búsqueda, mapa, 404). \\
+  16/11/2026 & Grupo & Primero el móvil; variables CSS; clases BEM; nombres en español; iconos SVG con máscara; fotos a \qty{960}{\px} con carga diferida. & \Cref{sec:guia-css}. \\
+  16/11/2026 & Grupo & Datos de ejemplo con los nombres de las columnas de la base de datos. & Para que conectar el servidor sea cambiar el origen de los datos y poco más. \\
+  23/11/2026 & Grupo & Contraste de todos los textos de al menos 4,5 a 1. & Accesibilidad WCAG (criterio del profesor). Variables \texttt{-{}-texto-suave} y \texttt{-{}-texto-claro}. \\
+  23/11/2026 & Grupo & Ningún color, radio o sombra a pelo: todos son variables de \nolinkurl{base.css}. & Coherencia de estilos (criterio de usabilidad) y cambios en un solo sitio. \\
+  23/11/2026 & Grupo & WhatsApp como botón secundario (con borde, sin relleno verde). & No compite con el botón principal de cada página. \\
+  23/11/2026 & Grupo & En los textos, coma en lugar del punto medio («·»); en los títulos de página, «\texttt{|}». & Más legible y más habitual en buscadores. \\
+  23/11/2026 & Grupo & Documentar cada cambio el mismo día en esta guía. & Que todo el equipo entienda lo que se ha hecho. \Cref{sec:guia-proposito}. \\
+  23/11/2026 & Profesores & \emph{Backend} en PHP + MySQL. \textbf{Cambia la decisión del 16/11/2026} (Node.js con Express). & Lo han indicado los profesores. \Cref{sec:guia-servidor}. \\
+  23/11/2026 & Grupo & Sin etiquetas de relleno («Servicio», «Todo en una sola empresa», «Más solicitado») ni sombra fija en cajas y tarjetas. & Solo se deja lo que da información; menos ruido visual. \\
+\end{longtable}
+\finfilasazules
+
+% ---------------------------------------------------------------
+\section{Registro de cambios}
+\label{sec:guia-cambios}
+
+Lo que se ha cambiado en la web, por fecha. Lo de antes del 23/11/2026 está más detallado en el registro de trabajo del SP5. Desde el 23/11/2026, cada cambio se anota aquí con detalle y en el registro del SP5 en resumen.
+
+\subsection{16/11/2026: primera versión completa}
+
+Estructura de \nolinkurl{web/}, estilos base y las 46 páginas de los tres perfiles en cuatro tandas (Visitante principal, resto del Visitante, Cliente registrado y Administrador), con sus formularios y filtros. Problemas corregidos: el velo tapaba el menú del móvil (\cref{sec:guia-css}); en el móvil, el logotipo se montaba con los botones de la cabecera y las cajas de la cesta y del panel se salían por la derecha. \nolinkurl{panel.js} sustituye a \nolinkurl{admin.js}.
+
+\subsection{23/11/2026: repaso visual, accesibilidad y pulido}
+
+Cambios en unos 100 ficheros (las 46 plantillas, los 46 \texttt{.html} montados, los cinco CSS, cinco JS y los cuatro marcos). Ninguno cambia lo que hace la web; cambian el aspecto, la accesibilidad y los textos.
+
+\textbf{Colores y accesibilidad} (\nolinkurl{base.css}):
+\begin{itemize}
+  \item \texttt{-{}-texto-suave} pasa de \texttt{\#55657e} a \texttt{\#4a5a73}, más oscuro: contraste 6,7 a 1 sobre blanco.
+  \item Los ejemplos dentro de los campos (\emph{placeholder}) pasan a \texttt{-{}-texto-claro}, \texttt{\#67758b} (4,6 a 1); antes eran demasiado claros.
+  \item Variables nuevas para fondos y textos de estado, bordes fuertes, fondo al pasar el ratón y texto sobre fondo marino. Se sustituyen por ellas todos los colores escritos a mano en los cinco CSS.
+  \item Variables nuevas \texttt{-{}-radio-grande} y \texttt{-{}-radio-pequeno} en lugar de \qty{12}{\px} y \qty{4}{\px} sueltos.
+\end{itemize}
+
+\textbf{Tipografía y cifras:}
+\begin{itemize}
+  \item Los títulos se reparten en líneas de largo parecido y los párrafos evitan una palabra sola en la última línea (\texttt{text-wrap}).
+  \item Precios, fechas, importes, números de pedido y tablas usan cifras de ancho fijo (\texttt{tabular-nums}), para que las columnas de números queden alineadas.
+  \item Los títulos grandes en Oswald se desplazan un poco a la izquierda para que parezcan alineados con el texto de debajo.
+\end{itemize}
+
+\textbf{Botones y formularios:}
+\begin{itemize}
+  \item Variante nueva \texttt{boton-{}-verde-borde} para WhatsApp (cabecera, menú del móvil, contacto) y \texttt{boton-{}-transparente} para el botón secundario sobre la foto de Inicio.
+  \item Al enviar un formulario correcto, el botón enseña una rueda de carga y no se puede volver a pulsar (\texttt{aria-busy}).
+  \item Al enviar con errores, los campos mal rellenados dan una sacudida corta y el aviso entra con una animación en cada intento (\nolinkurl{validacion.js}).
+  \item La marca de paso hecho en la barra de la cesta es un dibujo SVG en lugar del carácter «$\checkmark$», que se veía distinto según el ordenador.
+\end{itemize}
+
+\textbf{Distribución:}
+\begin{itemize}
+  \item Las tarjetas ya no tienen sombra fija: solo al pasar el ratón por encima de las que son enlaces. Mientras carga una foto, la tarjeta tiene fondo gris en lugar de blanco.
+  \item En las tarjetas de servicio, el precio y los botones van al fondo, alineados aunque las descripciones tengan distinta longitud. Lo mismo con el enlace de los contadores del panel y con el botón de los dos formularios de «Mi cuenta».
+  \item Filtros del catálogo con más aire y sin líneas de separación. El campo de subir fotos ya no ensancha la página.
+  \item Las cajas del panel, los contadores y las cajas blancas de las páginas interiores pierden la sombra: el borde ya las separa del fondo.
+  \item Radio interior = radio exterior menos el relleno: si una caja redondeada tiene otra dentro, la de dentro se redondea menos, para que las dos curvas vayan paralelas. Se aplica al submenú de Servicios, al selector «Ordenar por» y a las miniaturas de la galería.
+\end{itemize}
+
+\textbf{Inicio:}
+\begin{itemize}
+  \item Portada más alta y titular más grande (es lo principal de la página). Se quita el antetítulo «Venta · Alquiler · Transporte · Taller».
+  \item Se quita la franja naranja «Segunda mano revisada\ldots» bajo la portada.
+  \item Las máquinas destacadas suben antes que los servicios y pasan a llamarse «Máquinas disponibles esta semana»; los servicios, «Máquina, transporte, operador y taller»; los trabajos, «Obras recientes de nuestros clientes».
+\end{itemize}
+
+\textbf{Textos y detalles:}
+\begin{itemize}
+  \item El punto medio «·» se cambia por coma en todos los textos, y por «\texttt{|}» en los títulos de página (también los que pone \nolinkurl{ficha.js}).
+  \item Se quitan los iconos decorativos de las entradillas de las ocho cabeceras de página (escudo y otros) y la etiqueta «Más solicitado» de Servicios.
+  \item En las fichas de servicio se quitan las etiquetas «Servicio» y «Todo en una sola empresa», y WhatsApp pasa también a botón con borde.
+  \item En las tarjetas de máquina en venta se quita «IVA incluido»: ya lo dicen la cabecera de Inicio y el contador del catálogo.
+  \item El bloque marino de Servicios pasa a titularse «Del alquiler a la reparación sin cambiar de empresa».
+  \item Los «check» de «Qué incluye», en las fichas de servicio, casi no se veían: el fondo verde claro tapaba el propio icono. Ahora es solo el trazo, en verde.
+  \item El icono «check» tenía un trazo más grueso que los demás; ahora todos tienen el mismo grosor.
+  \item Icono de la pestaña nuevo: \nolinkurl{img/favicon.svg}, el isotipo del logotipo del sistema de diseño de Figma, en lugar del logotipo completo, que a ese tamaño no se distinguía.
+  \item El aviso de \emph{cookies} pasa de \texttt{id={\textquotedbl}cookies{\textquotedbl}} a \texttt{id={\textquotedbl}aviso-cookies{\textquotedbl}}: en \nolinkurl{legal.html} ya había un apartado con \texttt{id={\textquotedbl}cookies{\textquotedbl}} y dos elementos con el mismo \texttt{id} en una página es un error.
+\end{itemize}
+
+\subsection{23/11/2026: documentación}
+
+Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio de \nolinkurl{js/admin.js}. Regla de documentar cada cambio añadida al \nolinkurl{CLAUDE.md} de la carpeta. Los cambios del 23/11/2026 se añaden también, resumidos en cuatro filas, al registro de trabajo del informe SP5 (el que lee el profesor).
+
+% ---------------------------------------------------------------
+\section{Glosario}
+\label{sec:guia-glosario}
+
+\begin{description}[leftmargin=0pt]
+  \item[Accesibilidad (WCAG)] Que la web se pueda usar con lector de pantalla, solo con teclado o con poca vista. WCAG son las normas que la miden; el profesor usará una herramienta que las comprueba.
+  \item[Atributo] Dato extra dentro de una etiqueta HTML: \texttt{href}, \texttt{class}, \texttt{id}, \texttt{hidden}, \texttt{data-\ldots}
+  \item[Backend / frontend] El \emph{frontend} es lo que se ejecuta en el navegador (lo que tenemos). El \emph{backend} es el servidor que guarda y lee los datos (lo que falta).
+  \item[BEM] Forma de nombrar clases: \texttt{bloque\_\_elemento-{}-variante}.
+  \item[Capa] Elemento que flota sobre la página (menú del móvil, búsqueda, \emph{cookies}\ldots).
+  \item[Clase] Nombre que se le pone a un elemento HTML con \texttt{class} para darle estilo o encontrarlo desde JavaScript.
+  \item[DOM] La página tal como la ve y la cambia JavaScript.
+  \item[Evento] Algo que pasa en la página (un clic, escribir, salir de un campo) y que JavaScript puede escuchar.
+  \item[Express] Librería de Node.js para hacer servidores web.
+  \item[Marco] En nuestro proyecto, la parte común de varias páginas (\cref{sec:guia-montaje}).
+  \item[Media query] Bloque de CSS que solo se aplica a partir de cierto ancho de pantalla.
+  \item[Node.js] Programa que ejecuta JavaScript fuera del navegador.
+  \item[Slug] Nombre convertido en trozo de dirección: «Grúa 40 t» $\to$ \texttt{grua-40-t}.
+  \item[Variable CSS] Valor con nombre (\texttt{-{}-marino}) que se define una vez y se usa en muchas reglas.
+  \item[XSS] Ataque que consiste en colar código en una página a través de un dato. Lo evitamos escribiendo los datos con \texttt{textContent}.
+  \item[z-index] Número que decide qué capa queda encima de cuál.
+\end{description}
+
+\end{document}

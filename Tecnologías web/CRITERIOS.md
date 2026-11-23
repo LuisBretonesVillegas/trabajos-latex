@@ -254,7 +254,11 @@ El código de la web está en `web/`; el informe, en `SP5-Frontend.tex`.
       área del Cliente → resto del Administrador.
 - [x] La cesta y el inicio de sesión **no funcionan por ahora** (sin simularlos): se programan las
       páginas, y la lógica llega con el backend.
-- [x] Backend decidido: **Node.js (con Express) + MySQL**, no PHP (cambio del 16/11/2026).
+- [x] ~~Backend decidido: Node.js (con Express) + MySQL, no PHP (cambio del 16/11/2026).~~
+      Sustituido por el requisito del 23/11/2026 (siguiente punto).
+- [ ] **Backend en PHP** (lo han indicado los profesores, 23/11/2026): PHP + MySQL (LAMP).
+      Prevalece sobre la decisión del grupo del 16/11/2026. Pendiente: adaptar el SP5
+      (apartado del stack de Hermagas, puntos débiles y estado del 16/11, que dicen Node.js con Express).
 - [ ] Datos reales de Hermagas (teléfono, correo, dirección, horario, razón social y CIF):
       llegarán más adelante. Mientras tanto se usan los de relleno del mockup.
 - [ ] El profesor no ha dado todavía rúbrica de la fase de implementación. Cuando la dé, añadirla aquí.
