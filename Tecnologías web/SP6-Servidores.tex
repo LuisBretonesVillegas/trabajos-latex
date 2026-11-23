@@ -754,7 +754,7 @@ Pasos para alojarla:
 
 \begin{enumerate}
   \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace un miembro del equipo: es una cuenta a su nombre).
-  \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. Antes hay que quitar de una copia del fichero las tres líneas del principio (\texttt{DROP DATABASE}, \texttt{CREATE DATABASE} y \texttt{USE hermagas}): en un hosting compartido la base de datos la crea el panel, con el nombre que él decide, y no se tiene permiso para crearla ni borrarla.
+  \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. No se importa el fichero tal cual, sino la copia que escribe \nolinkurl{bd/preparar-hosting.js}: sin las líneas que crean y borran la base de datos (en un hosting compartido la crea el panel, con el nombre que él decide, y no hay permiso para crearla ni borrarla) y borrando antes las tablas, para poder importarla de nuevo encima. Cada tabla declara su codificación (\texttt{utf8mb4}), porque la base de datos de InfinityFree viene en \texttt{latin1}.
   \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, y con la depuración apagada.
   \item Subir el contenido de \nolinkurl{web/} por FTP a la carpeta \nolinkurl{htdocs} de la cuenta.
   \item Activar el certificado SSL gratuito y comprobar la web: catálogo, entrar con un usuario de prueba y la cesta.

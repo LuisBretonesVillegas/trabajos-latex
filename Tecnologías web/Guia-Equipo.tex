@@ -931,7 +931,7 @@ Cada uno trabaja en su XAMPP; la versión \textbf{común}, la que ven los demás
   \item \texttt{git commit} con un mensaje que diga qué y por qué, y \texttt{git push}.
   \item Avisar en el grupo de que se va a publicar (nunca dos a la vez).
   \item Subir con FileZilla los ficheros cambiados de \nolinkurl{web/}. \textbf{Nunca} \nolinkurl{php/config.local.php}: el del hosting lleva sus contraseñas y solo se toca allí.
-  \item Si cambió \nolinkurl{bd/hermagas.sql}, importarlo en el phpMyAdmin del hosting \textbf{sin} sus tres primeras líneas (\texttt{DROP DATABASE}, \texttt{CREATE DATABASE} y \texttt{USE}). Borra los datos que hubiera: avisar antes.
+  \item Si cambió \nolinkurl{bd/hermagas.sql}: \texttt{node bd/preparar-hosting.js}, que escribe \nolinkurl{bd/hermagas-hosting.sql} (sin \texttt{DROP DATABASE}, \texttt{CREATE DATABASE} ni \texttt{USE}, y borrando antes las tablas que hubiera), e importar esa copia en el phpMyAdmin del hosting con su base de datos seleccionada. Borra los datos que hubiera: avisar antes.
   \item Comprobar la web publicada y escribir «publicado» en el grupo.
 \end{enumerate}
 
@@ -1411,6 +1411,16 @@ Se revisa la guía apartado por apartado contra el código y se completa lo que 
   \item Nuevos \nolinkurl{presentaciones/SP6-1-Lenguajes-y-servidores.pptx} (12 diapositivas: lenguajes, \emph{frameworks}, servidores web y XAMPP) y \nolinkurl{SP6-2-Hosting.pptx} (11 diapositivas: tipos de hosting, servicios, comparativa, recomendación, costes, mantenimiento y publicación), con notas del orador.
   \item Los genera \nolinkurl{codigo/sp6-presentaciones.js} (\cref{sec:guia-presentaciones}). Comprobados abriéndolos en PowerPoint y revisando cada diapositiva.
   \item Problema encontrado al generarlos: al quitar las carpetas vacías del fichero (que dan problemas al abrirlo desde OneDrive) con \texttt{zip.remove()}, se borraba también todo su contenido y PowerPoint no lo abría. Se quitan ahora solo las entradas de carpeta; está comentado en el programa.
+\end{itemize}
+
+\subsection{23/11/2026: la web en InfinityFree y codificación de la base de datos}
+
+\begin{itemize}
+  \item Cuenta de InfinityFree creada (\nolinkurl{hermagas.ct.ws}) y base de datos \texttt{if0\_43516472\_hermagas} importada.
+  \item Problema encontrado al importar: las 24 tablas quedaron en \texttt{latin1\_swedish\_ci} en lugar de \texttt{utf8mb4}. La codificación solo la decía el \texttt{CREATE DATABASE}, que hay que quitar para el hosting, y las tablas cogieron la del proveedor. Con \texttt{latin1} se pueden estropear caracteres que no existen en esa codificación y los textos de otros idiomas.
+  \item Arreglo en \nolinkurl{bd/hermagas.sql}: \texttt{SET NAMES utf8mb4} al principio y \texttt{DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4\_unicode\_ci} en cada \texttt{CREATE TABLE}. El comentario del principio ya no dice que exista \nolinkurl{web/php/idiomas/}.
+  \item Nuevo \nolinkurl{bd/preparar-hosting.js}: escribe \nolinkurl{bd/hermagas-hosting.sql}, la copia para el hosting, sin las líneas de la base de datos y borrando antes las tablas, para poder importarla otra vez encima. Esa copia no se sube a git (\nolinkurl{bd/.gitignore}).
+  \item Probado en XAMPP con una base de datos de prueba en \texttt{latin1}, como la del hosting: dos importaciones seguidas sin error y las 24 tablas en \texttt{utf8mb4\_unicode\_ci}.
 \end{itemize}
 
 % ---------------------------------------------------------------

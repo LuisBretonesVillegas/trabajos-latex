@@ -16,9 +16,18 @@
 --
 -- Se carga entero con:  mysql -u root < bd/hermagas.sql
 -- (o desde phpMyAdmin: Importar). BORRA la base de datos si ya existía.
--- Los textos de la interfaz (menús, botones, avisos) no van aquí: están en
--- web/php/idiomas/es.php y en.php.
+-- Para el hosting no se usa este fichero tal cual: se prepara una copia con
+-- bd/preparar-hosting.js (ver la guía del equipo).
+-- Los textos de la interfaz (menús, botones, avisos) no van aquí: irán en
+-- web/php/idiomas/ (pendiente: todavía no hay selector de idioma).
+--
+-- Codificación: utf8mb4 en la conexión y en cada tabla. Se dice en cada
+-- CREATE TABLE y no solo en el CREATE DATABASE porque en un hosting la base
+-- de datos ya existe con la codificación del proveedor (en InfinityFree,
+-- latin1) y las tablas cogerían esa si no dijeran la suya.
 -- =====================================================================
+
+SET NAMES utf8mb4;
 
 DROP DATABASE IF EXISTS hermagas;
 CREATE DATABASE hermagas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -33,7 +42,7 @@ CREATE TABLE idiomas (
   nombre  VARCHAR(30) NOT NULL,             -- nombre en su propio idioma
   activo  BOOLEAN     NOT NULL DEFAULT TRUE,
   orden   TINYINT UNSIGNED NOT NULL DEFAULT 1
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 1. USUARIOS (tabla general; clientes y administradores «heredan» de ella)
@@ -49,7 +58,7 @@ CREATE TABLE usuarios (
   creado_en      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_usuarios_login (login),
   FOREIGN KEY (idioma) REFERENCES idiomas(codigo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Clientes registrados
 CREATE TABLE clientes (
@@ -61,14 +70,14 @@ CREATE TABLE clientes (
   como_nos_conocio  ENUM('google','recomendacion','otro') NULL,
   UNIQUE KEY uq_clientes_cif (cif),
   FOREIGN KEY (id) REFERENCES usuarios(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Personal de administración
 CREATE TABLE administradores (
   id      INT UNSIGNED PRIMARY KEY,                -- = usuarios.id
   nombre  VARCHAR(100) NOT NULL,
   FOREIGN KEY (id) REFERENCES usuarios(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 2. CATÁLOGO: MÁQUINAS
@@ -81,7 +90,7 @@ CREATE TABLE maquina_modelos (
   tipo       ENUM('plataforma_elevadora','manipulador_telescopico','grua','vehiculo_transporte') NOT NULL,
   modalidad  ENUM('venta','alquiler','ambas') NOT NULL,
   UNIQUE KEY uq_modelo (marca, modelo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Lo que no depende del idioma. El nombre y la descripción están en maquina_textos.
 CREATE TABLE maquinas (
@@ -105,7 +114,7 @@ CREATE TABLE maquinas (
   ),
   CONSTRAINT ck_maq_anio CHECK (anio BETWEEN 1950 AND 2100),
   INDEX ix_maq_publicacion (estado_publicacion, destacada)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE maquina_textos (
   maquina_id   INT UNSIGNED NOT NULL,
@@ -115,7 +124,7 @@ CREATE TABLE maquina_textos (
   PRIMARY KEY (maquina_id, idioma),
   FOREIGN KEY (maquina_id) REFERENCES maquinas(id) ON DELETE CASCADE,
   FOREIGN KEY (idioma)     REFERENCES idiomas(codigo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Hasta 5 pares dato-valor por máquina (el límite se valida en la aplicación)
 CREATE TABLE maquina_caracteristicas (
@@ -124,7 +133,7 @@ CREATE TABLE maquina_caracteristicas (
   orden       TINYINT UNSIGNED NOT NULL DEFAULT 1,
   UNIQUE KEY uq_carac_orden (maquina_id, orden),
   FOREIGN KEY (maquina_id) REFERENCES maquinas(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE caracteristica_textos (
   caracteristica_id  INT UNSIGNED NOT NULL,
@@ -134,7 +143,7 @@ CREATE TABLE caracteristica_textos (
   PRIMARY KEY (caracteristica_id, idioma),
   FOREIGN KEY (caracteristica_id) REFERENCES maquina_caracteristicas(id) ON DELETE CASCADE,
   FOREIGN KEY (idioma)            REFERENCES idiomas(codigo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Hasta 8 fotos por máquina; la de orden 1 es la principal. Ruta desde web/.
 CREATE TABLE maquina_fotos (
@@ -144,7 +153,7 @@ CREATE TABLE maquina_fotos (
   orden       TINYINT UNSIGNED NOT NULL DEFAULT 1,
   UNIQUE KEY uq_foto_orden (maquina_id, orden),
   FOREIGN KEY (maquina_id) REFERENCES maquinas(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 3. CATÁLOGO: SERVICIOS
@@ -156,7 +165,7 @@ CREATE TABLE servicios (
   precio_consultar    BOOLEAN NOT NULL DEFAULT FALSE,
   estado_publicacion  ENUM('borrador','publicada','oculta') NOT NULL DEFAULT 'borrador',
   UNIQUE KEY uq_servicio_tipo (tipo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE servicio_textos (
   servicio_id     INT UNSIGNED NOT NULL,
@@ -169,7 +178,7 @@ CREATE TABLE servicio_textos (
   PRIMARY KEY (servicio_id, idioma),
   FOREIGN KEY (servicio_id) REFERENCES servicios(id) ON DELETE CASCADE,
   FOREIGN KEY (idioma)      REFERENCES idiomas(codigo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Cada servicio puede tener varias tarifas. «clave» dice cuál es; el texto
 -- que se enseña («Con operador», «With operator») sale del fichero de idioma.
@@ -184,7 +193,7 @@ CREATE TABLE servicio_tarifas (
   UNIQUE KEY uq_tarifa (servicio_id, clave, unidad),
   FOREIGN KEY (servicio_id) REFERENCES servicios(id) ON DELETE CASCADE,
   CONSTRAINT ck_tarifa CHECK (tarifa >= 0)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 4. TRABAJOS DESTACADOS (bloque de Inicio)
@@ -199,7 +208,7 @@ CREATE TABLE trabajos (
   autoriza_nombre    BOOLEAN NOT NULL DEFAULT FALSE,  -- sin permiso, el nombre no se publica
   visible_inicio     BOOLEAN NOT NULL DEFAULT TRUE,
   FOREIGN KEY (servicio_id) REFERENCES servicios(id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE trabajo_textos (
   trabajo_id   INT UNSIGNED NOT NULL,
@@ -209,7 +218,7 @@ CREATE TABLE trabajo_textos (
   PRIMARY KEY (trabajo_id, idioma),
   FOREIGN KEY (trabajo_id) REFERENCES trabajos(id) ON DELETE CASCADE,
   FOREIGN KEY (idioma)     REFERENCES idiomas(codigo)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- De 1 a 4 fotos por trabajo
 CREATE TABLE trabajo_fotos (
@@ -218,7 +227,7 @@ CREATE TABLE trabajo_fotos (
   ruta        VARCHAR(255) NOT NULL,
   orden       TINYINT UNSIGNED NOT NULL DEFAULT 1,
   FOREIGN KEY (trabajo_id) REFERENCES trabajos(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 5. DATOS: tabla general de PRESUPUESTOS y PEDIDOS (igual que la original)
@@ -255,7 +264,7 @@ CREATE TABLE datos (
   CONSTRAINT ck_datos_importe CHECK (importe IS NULL OR importe >= 0),
   INDEX ix_datos_tipo_estado (tipo, estado),
   INDEX ix_datos_fecha (creado_en)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Artículos: máquina XOR servicio. Se guarda el precio de cada línea en el
 -- momento de comprar (importe_linea): si luego cambia la tarifa, el pedido no cambia.
@@ -280,7 +289,7 @@ CREATE TABLE datos_items (
     OR (maquina_id IS NULL AND servicio_id IS NOT NULL)
   ),
   CONSTRAINT ck_ditem_fechas CHECK (fecha_fin IS NULL OR fecha_inicio IS NULL OR fecha_fin >= fecha_inicio)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE presupuestos (
   id             INT UNSIGNED PRIMARY KEY,         -- = datos.id
@@ -290,7 +299,7 @@ CREATE TABLE presupuestos (
   nota_interna   TEXT,                             -- solo la ve administración
   validez_hasta  DATE NULL,
   FOREIGN KEY (id) REFERENCES datos(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Conversación del presupuesto: cada respuesta de Hermagas y cada
 -- contraoferta del cliente (área del cliente, «Pedir otro»).
@@ -302,7 +311,7 @@ CREATE TABLE presupuesto_mensajes (
   importe_propuesto  DECIMAL(10,2) NULL,
   creado_en          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (presupuesto_id) REFERENCES presupuestos(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE pedidos (
   id                     INT UNSIGNED PRIMARY KEY, -- = datos.id
@@ -319,7 +328,7 @@ CREATE TABLE pedidos (
     (origen = 'presupuesto' AND presupuesto_id IS NOT NULL)
     OR (origen = 'compra' AND presupuesto_id IS NULL)
   )
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Cada intento de pago en la pasarela (simulada), aceptado o denegado.
 -- De la tarjeta solo se guardan los 4 últimos dígitos: nunca el número
@@ -336,7 +345,7 @@ CREATE TABLE pagos (
   creado_en     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (dato_id)    REFERENCES datos(id) ON DELETE SET NULL,
   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 6. ALQUILERES (los registra el administrador; los ve el cliente)
@@ -350,7 +359,7 @@ CREATE TABLE alquileres (
   UNIQUE KEY uq_alquiler_item (item_id),
   FOREIGN KEY (pedido_id) REFERENCES pedidos(id),
   FOREIGN KEY (item_id)   REFERENCES datos_items(id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 7. CONTACTO
@@ -364,7 +373,7 @@ CREATE TABLE mensajes_contacto (
   mensaje    TEXT         NOT NULL,
   leido      BOOLEAN      NOT NULL DEFAULT FALSE,
   creado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
 -- DATOS DE EJEMPLO (los mismos que enseñaba la web; ninguno es real)
