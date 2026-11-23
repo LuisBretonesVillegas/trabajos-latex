@@ -323,9 +323,12 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
 
 ### Entregables
 
-- [ ] PowerPoint: comparativa de tecnologías de programación en servidor y comparativa de
+- [x] PowerPoint: comparativa de tecnologías de programación en servidor y comparativa de
       servidores web y sus características (en negrita en el PDF).
-- [ ] PowerPoint: comparativa de tipos de hosting comercial y servicios que suelen ofrecer.
+      `presentaciones/SP6-1-Lenguajes-y-servidores.pptx` (12 diapositivas, con notas del orador).
+- [x] PowerPoint: comparativa de tipos de hosting comercial y servicios que suelen ofrecer.
+      `presentaciones/SP6-2-Hosting.pptx` (11 diapositivas, con notas del orador).
+      Los dos se generan con `codigo/sp6-presentaciones.js` (ver la guía del equipo).
 - [x] Informe: hostings comerciales disponibles para la tecnología de la web, coste de contratación,
       crecimiento y mantenimiento. (SP6, apartados 10 y 11)
 - [ ] Servidor web de desarrollo instalado en el ordenador de cada miembro y un servidor común para

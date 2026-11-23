@@ -519,6 +519,8 @@ Para mirar la base de datos con ventanas, sin escribir SQL: \url{http://localhos
   \nolinkurl{CRITERIOS.md} & Lo que pide el profesor y lo que ha decidido el grupo, como lista de comprobación. \\
   \nolinkurl{build/} & PDFs generados al compilar. \textbf{No se toca.} \\
   \nolinkurl{figuras/} & Imágenes de los informes (mockups, capturas). \\
+  \nolinkurl{presentaciones/} & Los PowerPoint (los del SP6, de momento). \textbf{No se editan a mano}: se generan con el programa de \nolinkurl{codigo/} (\cref{sec:guia-presentaciones}). \\
+  \nolinkurl{codigo/sp6-presentaciones.js} & El programa que genera los dos PowerPoint del SP6. \\
   \nolinkurl{bd/hermagas.sql} & \textbf{La base de datos}: tablas y datos de ejemplo (\cref{sec:guia-bd}). Se carga entera en MariaDB. \\
   \nolinkurl{bd/hermagas-original.sql} & La base de datos tal como la diseñó el grupo, antes del SP7. Solo de consulta. \\
   \nolinkurl{web/*.php}, \nolinkurl{web/admin/}, \nolinkurl{web/cliente/} & \textbf{Las páginas. Aquí se editan.} Cada una solo con su contenido (\cref{sec:guia-montaje}). \\
@@ -1185,6 +1187,20 @@ function clientes_activos(): array
 \end{lstlisting}
 \end{enumerate}
 
+\subsection{Cambiar o regenerar los PowerPoint del SP6}
+\label{sec:guia-presentaciones}
+
+Los dos PowerPoint del SP6 (\nolinkurl{presentaciones/SP6-1-Lenguajes-y-servidores.pptx} y \nolinkurl{SP6-2-Hosting.pptx}) no se hicieron a mano: los escribe un programa de Node.js, \nolinkurl{codigo/sp6-presentaciones.js}, con la librería \texttt{pptxgenjs}. Así los datos salen del informe sin copiarlos a mano diapositiva a diapositiva, y todas las diapositivas tienen el mismo aspecto (colores de la web, títulos en el mismo sitio).
+
+\begin{enumerate}
+  \item Cambiar el texto o el dato en \nolinkurl{codigo/sp6-presentaciones.js}: cada diapositiva está en un bloque con un comentario numerado (\texttt{/* 5. Frameworks */}).
+  \item La primera vez, instalar la librería en una carpeta cualquiera: \texttt{npm install pptxgenjs@3.12.0}.
+  \item Desde la carpeta \nolinkurl{Tecnologías web}: \texttt{node codigo/sp6-presentaciones.js}. Si la librería está en otra carpeta, antes hay que decirle a Node dónde (variable \texttt{NODE\_PATH} con la ruta de su \nolinkurl{node_modules}).
+  \item Abrir los dos ficheros en PowerPoint y comprobar que ningún texto se sale de su caja.
+\end{enumerate}
+
+Si se prefiere retocar algo directamente en PowerPoint, se puede, pero el cambio se pierde la próxima vez que alguien los genere: hay que llevarlo también al programa. Las notas del orador de cada diapositiva dicen qué contar, porque presenta uno del grupo elegido al azar.
+
 \subsection{Añadir un campo a un formulario}
 
 Copiar un bloque \texttt{<div class={\textquotedbl}campo{\textquotedbl}>} del mismo formulario y cambiar \texttt{id}, \texttt{name}, \texttt{for}, \texttt{aria-describedby} y el \texttt{id} del hueco de error (los cuatro deben coincidir). Elegir un \texttt{data-filtro} de los que existen. Si ninguno sirve, añadir uno nuevo a \texttt{FILTROS} en \nolinkurl{validacion.js}, con su comentario, y documentarlo aquí.
@@ -1387,6 +1403,14 @@ Se revisa la guía apartado por apartado contra el código y se completa lo que 
   \item Nuevo informe \nolinkurl{SP6-Servidores.tex}: lenguajes de servidor y \emph{frameworks}, correspondencia con sistema y servidor web, cómo funciona un servidor web, comparativa de servidores, por qué XAMPP, tipos de hosting, comparativa de hostings con precios oficiales del 23/11/2026 y recomendación para Hermagas.
   \item Nuevo apartado \cref{sec:guia-publicar} con el procedimiento para publicar y actualizar la versión común.
   \item Ningún cambio en el código de la web.
+\end{itemize}
+
+\subsection{23/11/2026: PowerPoint del SP6}
+
+\begin{itemize}
+  \item Nuevos \nolinkurl{presentaciones/SP6-1-Lenguajes-y-servidores.pptx} (12 diapositivas: lenguajes, \emph{frameworks}, servidores web y XAMPP) y \nolinkurl{SP6-2-Hosting.pptx} (11 diapositivas: tipos de hosting, servicios, comparativa, recomendación, costes, mantenimiento y publicación), con notas del orador.
+  \item Los genera \nolinkurl{codigo/sp6-presentaciones.js} (\cref{sec:guia-presentaciones}). Comprobados abriéndolos en PowerPoint y revisando cada diapositiva.
+  \item Problema encontrado al generarlos: al quitar las carpetas vacías del fichero (que dan problemas al abrirlo desde OneDrive) con \texttt{zip.remove()}, se borraba también todo su contenido y PowerPoint no lo abría. Se quitan ahora solo las entradas de carpeta; está comentado en el programa.
 \end{itemize}
 
 % ---------------------------------------------------------------
