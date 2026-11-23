@@ -4,6 +4,81 @@
 require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Para pedir presupuesto hay que tener cuenta (decisión del 08/11/2026).
+   Si no ha entrado como cliente, va al acceso desde la cesta, que le
+   devuelve aquí al entrar o al crear la cuenta. La cesta no se pierde. */
+$u = usuario();
+if (!$u || $u['rol'] !== 'cliente') redirigir('acceso-cesta.php');
+
+require __DIR__ . '/php/catalogo.php';
+$lineas = cesta_lineas(idioma());
+if (!$lineas) {
+  avisar('Su cesta está vacía: añada algo antes de pedir presupuesto.', 'error');
+  redirigir('cesta.php');
+}
+
+/* Datos del cliente para dejar el formulario ya relleno */
+$cliente = consultar_una(
+  'SELECT c.razon_social, c.contacto, c.telefono, c.como_nos_conocio, u.login
+     FROM clientes c JOIN usuarios u ON u.id = c.id WHERE c.id = ?', [$u['id']]);
+
+const COMO_NOS_CONOCIO = ['google', 'recomendacion', 'otro'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (!token_valido()) {
+    rechazar('presupuesto', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+  } else {
+    [$datos, $errores] = validar([
+      'nombre_contacto' => 'nombre',
+      'empresa'         => ['razon', 'opcional' => true],
+      'telefono'        => 'telefono',
+      'email'           => 'correo',
+      'municipio_obra'  => ['texto', 'opcional' => true],
+      'mensaje'         => ['mensaje', 'opcional' => true],
+      'privacidad'      => 'casilla',
+    ]);
+    /* Longitudes de las columnas de la tabla datos y presupuestos */
+    if (!isset($errores['nombre_contacto']) && mb_strlen($datos['nombre_contacto']) > 100) $errores['nombre_contacto'] = 'El nombre no puede tener más de 100 caracteres.';
+    if (!isset($errores['municipio_obra']) && mb_strlen($datos['municipio_obra']) > 80) $errores['municipio_obra'] = 'El municipio no puede tener más de 80 caracteres.';
+    if (!isset($errores['mensaje']) && mb_strlen($datos['mensaje']) > 1000) $errores['mensaje'] = 'El mensaje no puede tener más de 1000 caracteres.';
+    $conocio = campo('como_nos_conocio');
+    if (!in_array($conocio, COMO_NOS_CONOCIO, true)) $conocio = '';   // solo valores de la lista
+
+    if ($errores) {
+      rechazar('presupuesto', $datos, $errores);
+    } else {
+      /* Todo o nada: la solicitud (datos), su parte de presupuesto y un
+         artículo por cada línea de la cesta, con el precio de ahora */
+      $id = en_transaccion(function (PDO $pdo) use ($datos, $lineas, $u) {
+        ejecutar(
+          "INSERT INTO datos (tipo, cliente_id, estado, nombre_contacto, empresa, telefono, email, municipio_obra)
+           VALUES ('presupuesto', ?, 'pendiente_hermagas', ?, ?, ?, ?, ?)",
+          [$u['id'], $datos['nombre_contacto'], $datos['empresa'] ?: null, $datos['telefono'], $datos['email'], $datos['municipio_obra'] ?: null]);
+        $id = (int) $pdo->lastInsertId();
+        ejecutar('INSERT INTO presupuestos (id, mensaje) VALUES (?, ?)', [$id, $datos['mensaje'] ?: null]);
+        foreach ($lineas as $l) {
+          ejecutar(
+            'INSERT INTO datos_items (dato_id, maquina_id, servicio_id, tarifa_id, fecha_inicio, fecha_fin, origen, destino, detalle, importe_linea)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$id, $l['maquina_id'], $l['servicio_id'], $l['tarifa_id'], $l['fecha_inicio'], $l['fecha_fin'],
+             $l['origen'], $l['destino'], $l['detalle'], $l['importe']]);
+        }
+        return $id;
+      });
+      /* «¿Cómo nos ha conocido?» se guarda en el cliente, solo si no lo había dicho */
+      if ($conocio !== '' && empty($cliente['como_nos_conocio'])) {
+        ejecutar('UPDATE clientes SET como_nos_conocio = ? WHERE id = ?', [$conocio, $u['id']]);
+      }
+      cesta_vaciar();
+      $_SESSION['ultima_solicitud'] = $id;   // para enseñar el número en la página siguiente
+      redirigir('cesta-solicitud.php');
+    }
+  }
+}
+
+$total = cesta_total($lineas);
+$consultar = cesta_hay_consultar($lineas);
+
 $pagina = [
   'titulo'      => 'Solicitar presupuesto | Hermagas SL',
   'descripcion' => 'Solicite presupuesto de los artículos de su cesta, sin compromiso.',
@@ -17,7 +92,10 @@ require RAIZ . '/php/marcos/abrir.php';
   <main class="interior" id="contenido">
     <div class="contenedor">
 
-      <form class="cesta" action="#" method="post" data-validar data-destino="acceso-cesta.php">
+      <!-- data-servidor: si todo está bien en el navegador, se envía a esta misma
+           página; PHP lo vuelve a comprobar y guarda la solicitud. -->
+      <form class="cesta" method="post" data-validar data-servidor data-formulario="presupuesto">
+        <?= campo_token() ?>
         <div class="caja-blanca formulario">
           <div>
             <h1 class="titulo-caja">Solicitar presupuesto</h1>
@@ -28,13 +106,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <div class="formulario__fila">
               <div class="campo">
                 <label class="campo__etiqueta" for="pre-nombre">Nombre y apellidos*</label>
-                <input class="campo__control" id="pre-nombre" name="nombre_contacto" type="text" required
+                <input class="campo__control" id="pre-nombre" name="nombre_contacto" value="<?= e($cliente['contacto']) ?>" type="text" required
                        data-filtro="nombre" aria-describedby="pre-nombre-error" maxlength="100" autocomplete="name">
                 <p class="campo__error" id="pre-nombre-error"></p>
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="pre-empresa">Empresa</label>
-                <input class="campo__control" id="pre-empresa" name="empresa" type="text"
+                <input class="campo__control" id="pre-empresa" name="empresa" value="<?= e($cliente['razon_social']) ?>" type="text"
                        data-filtro="razon" aria-describedby="pre-empresa-error" maxlength="150" autocomplete="organization">
                 <p class="campo__error" id="pre-empresa-error"></p>
               </div>
@@ -42,13 +120,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <div class="formulario__fila">
               <div class="campo">
                 <label class="campo__etiqueta" for="pre-telefono">Teléfono*</label>
-                <input class="campo__control" id="pre-telefono" name="telefono" type="tel" required
+                <input class="campo__control" id="pre-telefono" name="telefono" value="<?= e($cliente['telefono']) ?>" type="tel" required
                        data-filtro="telefono" aria-describedby="pre-telefono-error" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="600 12 34 56">
                 <p class="campo__error" id="pre-telefono-error"></p>
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="pre-correo">Correo electrónico*</label>
-                <input class="campo__control" id="pre-correo" name="email" type="email" required
+                <input class="campo__control" id="pre-correo" name="email" value="<?= e($cliente['login']) ?>" type="email" required
                        data-filtro="correo" aria-describedby="pre-correo-error" maxlength="120" inputmode="email" autocomplete="email">
                 <p class="campo__error" id="pre-correo-error"></p>
               </div>
@@ -92,12 +170,13 @@ require RAIZ . '/php/marcos/abrir.php';
             <section class="caja-blanca resumen" aria-labelledby="titulo-resumen">
               <h2 id="titulo-resumen">Resumen</h2>
               <dl class="resumen__lineas">
-                <div><dt>Plataforma de tijera 12 m</dt><dd>574,75 €</dd></div>
-                <div><dt>Elevación con operador</dt><dd>774,40 €</dd></div>
+<?php foreach ($lineas as $l): ?>
+                <div><dt><?= e($l['nombre']) ?></dt><dd<?= $l['importe'] === null ? ' class="resumen__consultar"' : '' ?>><?= $l['importe'] === null ? 'A consultar' : euros($l['importe']) ?></dd></div>
+<?php endforeach; ?>
                 <div><dt>Transporte a la obra</dt><dd class="resumen__incluido">Incluido</dd></div>
               </dl>
-              <p class="resumen__total">Total <strong>1.349,15 €</strong></p>
-              <p class="resumen__nota">IVA incluido (1.115 € sin IVA).</p>
+              <p class="resumen__total">Total <strong><?= euros($total) ?></strong></p>
+              <p class="resumen__nota">IVA incluido<?= $consultar ? '. Los artículos a consultar se añadirán en el presupuesto.' : '.' ?></p>
             </section>
           <div class="caja-blanca cesta__botones">
             <button class="boton boton--naranja" type="submit">Enviar solicitud de presupuesto</button>

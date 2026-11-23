@@ -56,7 +56,11 @@ require RAIZ . '/php/marcos/abrir.php';
             </div>
           </div>
 
-          <form class="caja-blanca compra" action="#" method="post" data-validar data-calculo data-destino="cesta.php">
+          <!-- Se envía a cesta-anadir.php, que guarda el artículo en la cesta (php/cesta.php) -->
+          <form class="caja-blanca compra" action="cesta-anadir.php" method="post" data-validar data-calculo data-servidor data-formulario="anadir">
+            <?= campo_token() ?>
+            <input type="hidden" name="tipo" value="servicio">
+            <input type="hidden" name="servicio" value="elevacion_operador">
             <div class="precio">
               <strong><?= euros($t['con_operador_dia']['tarifa']) ?> / día</strong>
               <span>IVA incl., o <?= euros($t['con_operador_hora']['tarifa']) ?> / hora</span>

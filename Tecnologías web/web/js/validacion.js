@@ -272,7 +272,7 @@ const FILTROS = {
   /* Casilla obligatoria (política de privacidad) */
   casilla: {
     limpiar: (valor) => valor,
-    validar: (valor, control) => (control.checked ? '' : 'Debe aceptar la política de privacidad para crear la cuenta.')
+    validar: (valor, control) => (control.checked ? '' : 'Debe aceptar la política de privacidad para continuar.')
   }
 };
 
@@ -437,7 +437,8 @@ function aplicarRespuestaServidor(respuesta) {
   if (!aviso) {
     aviso = Object.assign(document.createElement('p'), { className: 'aviso aviso--suelto' });
     aviso.setAttribute('role', 'alert');
-    const principal = document.querySelector('main') || document.body;
+    /* Dentro del contenedor de la página, para que quede alineado con el contenido */
+    const principal = document.querySelector('main .contenedor') || document.querySelector('main') || document.body;
     principal.prepend(aviso);
   }
   aviso.classList.toggle('aviso--error', respuesta.tipo === 'error');

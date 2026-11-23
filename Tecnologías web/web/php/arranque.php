@@ -21,6 +21,7 @@ require __DIR__ . '/sesion.php';
 require __DIR__ . '/respuesta.php';
 require __DIR__ . '/validacion.php';
 require __DIR__ . '/usuarios.php';
+require __DIR__ . '/cesta.php';
 
 /* En el ordenador de desarrollo se ven los errores de PHP en la página;
    en el hosting, no (se guardan en el registro del servidor). */

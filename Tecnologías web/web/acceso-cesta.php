@@ -30,7 +30,7 @@ require RAIZ . '/php/marcos/abrir.php';
   <main class="acceso" id="contenido">
     <div class="acceso__columnas">
 
-      <p class="nota nota--azul acceso__aviso"><span class="icono icono-aviso" aria-hidden="true"></span> Para enviar su solicitud de presupuesto entre en su cuenta o cree una. Así podrá seguir el presupuesto, aceptarlo y pagarlo desde «Mis presupuestos». Los datos que ha escrito no se pierden.</p>
+      <p class="nota nota--azul acceso__aviso"><span class="icono icono-aviso" aria-hidden="true"></span> Para enviar su solicitud de presupuesto entre en su cuenta o cree una. Así podrá seguir el presupuesto, aceptarlo y pagarlo desde «Mis presupuestos». Su cesta no se pierde.</p>
 
 
       <!-- Entrar con una cuenta que ya existe -->

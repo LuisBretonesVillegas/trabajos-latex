@@ -91,9 +91,10 @@ if ($usuario && $usuario['rol'] === 'administrador') {
         <a class="boton boton--gris boton--acceder" href="<?= e($enlace_cuenta) ?>">
           <span class="icono icono-usuario" aria-hidden="true"></span> <?= e($texto_cuenta) ?>
         </a>
-        <a class="boton" href="cesta.php" aria-label="Cesta: 0 artículos">
+        <?php $en_cesta = cesta_cuenta();   // artículos guardados en la sesión (php/cesta.php) ?>
+        <a class="boton" href="cesta.php" aria-label="Cesta: <?= $en_cesta ?> <?= $en_cesta === 1 ? 'artículo' : 'artículos' ?>">
           <span class="icono icono-cesta" aria-hidden="true"></span>
-          <span class="boton__texto">Cesta (0)</span>
+          <span class="boton__texto">Cesta (<?= $en_cesta ?>)</span>
         </a>
       </div>
     </div>

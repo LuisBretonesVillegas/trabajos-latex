@@ -154,7 +154,7 @@ function filtrar(string $filtro, string $valor, array $regla, array $todos): arr
       return [$valor, ''];
 
     case 'casilla':
-      return [$valor, $valor !== '' ? '' : ($regla['falta'] ?? 'Debe aceptar la política de privacidad para crear la cuenta.')];
+      return [$valor, $valor !== '' ? '' : ($regla['falta'] ?? 'Debe aceptar la política de privacidad para continuar.')];
   }
   throw new InvalidArgumentException("Filtro desconocido: $filtro");
 }
@@ -166,7 +166,15 @@ function validar(array $reglas): array
   $errores = [];
   foreach ($reglas as $nombre => $regla) {
     $regla = is_array($regla) ? $regla : [$regla];
-    $valor = (string) ($_POST[$nombre] ?? '');
+    /* Solo se acepta texto: si alguien manda una lista (campo[]=...) se trata como vacío */
+    $valor = is_string($_POST[$nombre] ?? null) ? $_POST[$nombre] : '';
+    /* Texto que no es UTF-8 válido (lo manda un programa, no nuestro formulario):
+       se rechaza aquí, porque las funciones de texto de PHP lo convertirían en vacío */
+    if (!mb_check_encoding($valor, 'UTF-8')) {
+      $datos[$nombre] = '';
+      $errores[$nombre] = 'El texto tiene caracteres no válidos. Vuelva a escribirlo.';
+      continue;
+    }
     $opcional = !empty($regla['opcional']);
     if ($opcional && trim($valor) === '') {
       $datos[$nombre] = '';

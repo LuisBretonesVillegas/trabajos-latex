@@ -348,7 +348,10 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
       `HermagasSLTW.sql` contra las 46 páginas).
 - [x] Diseñar la base de datos para una web **en varios idiomas**: tabla `idiomas` y tablas
       `*_textos` por idioma en `bd/hermagas.sql` (23/11/2026). Idiomas: español e inglés.
-- [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**.
+- [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**. Fase 4
+      (23/11/2026): cesta en la sesión (`php/cesta.php`, `cesta-anadir.php`, `cesta.php`) y
+      solicitud de presupuesto guardada en `datos`, `presupuestos` y `datos_items`
+      (`cesta-presupuesto.php`). Falta la compra (fase 5) y contarlo en el PowerPoint.
 - [ ] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**.
 - [x] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**:
       la lista llega entera con `js/maquinas.php` y `catalogo.js` ordena y filtra en el navegador
@@ -365,6 +368,9 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 - [x] Publicar en un **hosting gratuito** con PHP y MySQL; el informe recomienda el de pago.
 - [x] Web en **español e inglés**.
 - [x] Base de datos v2 en `bd/hermagas.sql` (la original del grupo, en `bd/hermagas-original.sql`).
+- [ ] **Pendiente de confirmar por el grupo** (fase 4, 23/11/2026): el transporte entra en la
+      cesta **sin precio** («según los km, desde» el mínimo), porque la web no calcula distancias;
+      con un transporte en la cesta solo se puede pedir presupuesto. Alternativa: cobrar el mínimo.
 
 ### Plan de trabajo
 

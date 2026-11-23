@@ -55,7 +55,11 @@ require RAIZ . '/php/marcos/abrir.php';
             <div class="galeria__miniaturas"></div>
           </div>
 
-          <form class="caja-blanca compra" action="#" method="post" data-validar data-calculo data-destino="cesta.php">
+          <!-- Se envía a cesta-anadir.php, que guarda el artículo en la cesta (php/cesta.php) -->
+          <form class="caja-blanca compra" action="cesta-anadir.php" method="post" data-validar data-calculo data-servidor data-formulario="anadir">
+            <?= campo_token() ?>
+            <input type="hidden" name="tipo" value="maquina">
+            <input type="hidden" name="maquina_id" value="<?= $maquina ? (int) $maquina['id'] : '' ?>">
             <div class="compra__etiquetas" id="maquina-etiquetas"></div>
             <h1 id="maquina-nombre">Ficha de la máquina</h1>
             <p class="texto-suave" id="maquina-dato"></p>

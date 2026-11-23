@@ -56,7 +56,11 @@ require RAIZ . '/php/marcos/abrir.php';
             </div>
           </div>
 
-          <form class="caja-blanca compra" action="#" method="post" data-validar data-destino="cesta.php">
+          <!-- Se envía a cesta-anadir.php, que guarda el artículo en la cesta (php/cesta.php) -->
+          <form class="caja-blanca compra" action="cesta-anadir.php" method="post" data-validar data-servidor data-formulario="anadir">
+            <?= campo_token() ?>
+            <input type="hidden" name="tipo" value="servicio">
+            <input type="hidden" name="servicio" value="transporte">
             <div class="precio">
               <strong><?= euros($t['km_km']['tarifa']) ?> / km</strong>
               <span>IVA incl., mínimo <?= euros($t['minimo_trayecto']['tarifa']) ?></span>

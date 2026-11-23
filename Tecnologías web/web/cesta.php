@@ -4,6 +4,23 @@
 require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Quitar un artículo: cada botón «Quitar» es un formulario con la clave
+   del artículo. Después se vuelve a esta misma página (y al recargar no
+   se repite). */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (token_valido() && campo('formulario') === 'quitar') {
+    cesta_quitar(campo('clave'));
+    avisar('Artículo quitado de la cesta.');
+  }
+  redirigir('cesta.php');
+}
+
+require __DIR__ . '/php/catalogo.php';
+$lineas = cesta_lineas(idioma());   // artículos con su precio calculado ahora
+$total = cesta_total($lineas);
+$consultar = cesta_hay_consultar($lineas);
+$n = count($lineas);
+
 $pagina = [
   'titulo'      => 'Su cesta | Hermagas SL',
   'descripcion' => 'Cesta de Hermagas: artículos, resumen y siguiente paso.',
@@ -27,52 +44,39 @@ require RAIZ . '/php/marcos/abrir.php';
 
       <div class="cesta__titulo">
         <h1>Su cesta</h1>
-        <p id="cesta-cuenta">3 artículos</p>
+        <p id="cesta-cuenta"><?= $n ?> <?= $n === 1 ? 'artículo' : 'artículos' ?></p>
       </div>
 
-      <!-- Artículos de ejemplo: la cesta real llegará con el servidor (ver js/cesta.js).
-           data-importe vacío = artículo con «Precio: consultar». -->
-      <div class="cesta" id="cesta-llena">
+      <!-- Los artículos salen de la sesión (php/cesta.php) con el precio calculado
+           ahora con la base de datos. data-importe vacío = «Precio: consultar»:
+           js/cesta.js lo usa para decidir qué botones se ven. -->
+      <div class="cesta" id="cesta-llena"<?= $n ? '' : ' hidden' ?>>
         <div>
           <div class="caja-blanca" id="articulos">
-            <article class="articulo" data-importe="574.75">
-              <img src="img/tijera-12m.jpg" alt="" width="960" height="640">
+<?php foreach ($lineas as $l): ?>
+            <article class="articulo" data-importe="<?= $l['importe'] === null ? '' : e($l['importe']) ?>">
+              <img src="img/<?= e($l['foto']) ?>" alt="" width="960" height="640">
               <div>
-                <span class="etiqueta etiqueta--naranja">Alquiler</span>
-                <h2>Plataforma de tijera 12 m</h2>
-                <p class="articulo__dato">Alquiler, del 10/11/2026 al 14/11/2026 (5 días)</p>
-                <p class="articulo__acciones">
-                  <a href="maquina.php?maquina=plataforma-de-tijera-12-m">Cambiar fechas</a>
-                  <button type="button" data-quitar>Quitar<span class="solo-lectores"> Plataforma de tijera 12 m</span></button>
-                </p>
+                <span class="etiqueta <?= e($l['etiqueta'][1]) ?>"><?= e($l['etiqueta'][0]) ?></span>
+                <h2><?= e($l['nombre']) ?></h2>
+                <p class="articulo__dato"><?= e($l['dato']) ?></p>
+                <div class="articulo__acciones">
+                  <a href="<?= e($l['enlace']) ?>">Ver ficha<span class="solo-lectores"> de <?= e($l['nombre']) ?></span></a>
+                  <form method="post">
+                    <?= campo_token() ?>
+                    <input type="hidden" name="formulario" value="quitar">
+                    <input type="hidden" name="clave" value="<?= e($l['clave']) ?>">
+                    <button type="submit">Quitar<span class="solo-lectores"> <?= e($l['nombre']) ?></span></button>
+                  </form>
+                </div>
               </div>
-              <p class="articulo__precio"><strong>574,75 €</strong> <span>114,95 € / día IVA incl.</span></p>
+<?php if ($l['importe'] === null): ?>
+              <p class="articulo__precio articulo__precio--consultar"><strong>Consultar</strong> <span><?= e($l['consultar']) ?></span></p>
+<?php else: ?>
+              <p class="articulo__precio"><strong><?= euros($l['importe']) ?></strong> <span><?= e($l['unitario']) ?></span></p>
+<?php endif; ?>
             </article>
-            <article class="articulo" data-importe="774.40">
-              <img src="img/grua-con-operador.jpg" alt="" width="960" height="640">
-              <div>
-                <span class="etiqueta etiqueta--azul">Servicio</span>
-                <h2>Elevación con operador</h2>
-                <p class="articulo__dato">Con operador, del 17/11/2026 al 18/11/2026 (2 días)</p>
-                <p class="articulo__acciones">
-                  <a href="servicio-elevacion.php">Cambiar fechas</a>
-                  <button type="button" data-quitar>Quitar<span class="solo-lectores"> Elevación con operador</span></button>
-                </p>
-              </div>
-              <p class="articulo__precio"><strong>774,40 €</strong> <span>387,20 € / día IVA incl.</span></p>
-            </article>
-            <article class="articulo" data-importe="">
-              <img src="img/grua.jpg" alt="" width="960" height="640">
-              <div>
-                <span class="etiqueta etiqueta--marino">Compra</span>
-                <h2>Grúa autopropulsada 40 t</h2>
-                <p class="articulo__dato">Compra, Segunda mano revisada, 2015</p>
-                <p class="articulo__acciones">
-                  <button type="button" data-quitar>Quitar<span class="solo-lectores"> Grúa autopropulsada 40 t</span></button>
-                </p>
-              </div>
-              <p class="articulo__precio articulo__precio--consultar"><strong>Consultar</strong> <span>Precio a medida</span></p>
-            </article>
+<?php endforeach; ?>
           </div>
           <p class="con-margen-arriba"><a class="enlace-flecha" href="maquinaria.php"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Seguir mirando</a></p>
         </div>
@@ -81,19 +85,19 @@ require RAIZ . '/php/marcos/abrir.php';
           <section class="caja-blanca resumen" aria-labelledby="titulo-resumen">
             <h2 id="titulo-resumen">Resumen</h2>
             <dl class="resumen__lineas">
-              <div><dt id="resumen-articulos">Artículos (3)</dt><dd id="resumen-importe">1.349,15 €</dd></div>
+              <div><dt id="resumen-articulos">Artículos (<?= $n ?>)</dt><dd id="resumen-importe"><?= euros($total) ?></dd></div>
               <div><dt>Transporte a la obra</dt><dd class="resumen__incluido">Incluido</dd></div>
-              <div id="resumen-consultar"><dt class="texto-suave">Artículos con precio a medida</dt><dd class="resumen__consultar">A consultar</dd></div>
+              <div id="resumen-consultar"<?= $consultar ? '' : ' hidden' ?>><dt class="texto-suave">Artículos con precio a medida</dt><dd class="resumen__consultar">A consultar</dd></div>
             </dl>
-            <p class="resumen__total">Total <strong id="resumen-total" aria-live="polite">1.349,15 €</strong></p>
-            <p class="resumen__nota" id="resumen-nota">IVA incluido. Más 1 artículo con precio a consultar.</p>
+            <p class="resumen__total">Total <strong id="resumen-total" aria-live="polite"><?= euros($total) ?></strong></p>
+            <p class="resumen__nota" id="resumen-nota">IVA incluido.</p>
           </section>
 
-          <p class="nota nota--ambar" id="aviso-consultar"><span class="icono icono-alerta" aria-hidden="true"></span> Hay un artículo con precio a consultar: al final solo podrá solicitar presupuesto. Le responderemos por correo en 24 h laborables. Si lo quita de la cesta, podrá comprar el resto ahora.</p>
+          <p class="nota nota--ambar" id="aviso-consultar"<?= $consultar ? '' : ' hidden' ?>><span class="icono icono-alerta" aria-hidden="true"></span> Hay artículos con precio a consultar: solo podrá solicitar presupuesto. Le responderemos por correo en 24 h laborables. Si los quita de la cesta, podrá comprar el resto ahora.</p>
 
           <div class="cesta__botones">
-            <a class="boton boton--naranja" id="boton-comprar" href="cesta-entrega.php" hidden>Continuar con la compra</a>
-            <a class="boton boton--naranja" id="boton-presupuesto" href="cesta-presupuesto.php">Solicitar presupuesto</a>
+            <a class="boton boton--naranja" id="boton-comprar" href="cesta-entrega.php"<?= $consultar ? ' hidden' : '' ?>>Continuar con la compra</a>
+            <a class="boton <?= $consultar ? 'boton--naranja' : 'boton--borde' ?>" id="boton-presupuesto" href="cesta-presupuesto.php">Solicitar presupuesto</a>
           </div>
           <ul class="cesta__garantias">
             <li><span class="icono icono-candado" aria-hidden="true"></span> Pago seguro con tarjeta en la pasarela del banco</li>
@@ -102,7 +106,7 @@ require RAIZ . '/php/marcos/abrir.php';
         </aside>
       </div>
 
-      <section class="caja-blanca provisional" id="cesta-vacia" hidden>
+      <section class="caja-blanca provisional" id="cesta-vacia"<?= $n ? ' hidden' : '' ?>>
         <h2>Su cesta está vacía</h2>
         <p>Añada una máquina o un servicio para comprarlo o para pedir presupuesto.</p>
         <a class="boton boton--naranja" href="maquinaria.php">Ver maquinaria</a>

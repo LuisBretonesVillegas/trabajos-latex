@@ -1,9 +1,10 @@
 /* =====================================================================
    Hermagas SL · Cesta (4), paso 1
-   La cesta todavía no funciona de verdad: sus artículos son un ejemplo
-   escrito en el HTML. Este guion solo hace lo que se puede hacer sin
-   servidor: quitar artículos de la página, recalcular el resumen y
-   cambiar los botones según lo que quede.
+   Desde el 23/11/2026 la cesta la escribe el servidor (cesta.php, con los
+   artículos de la sesión y sus precios calculados) y «Quitar» es un
+   formulario que va al servidor. Este guion solo repasa el resumen y los
+   botones con lo que hay en la página (data-importe de cada artículo), para
+   que la regla de abajo se cumpla igual en el navegador que en el servidor.
 
    Regla del diseño: si queda algún artículo con «Precio: consultar», no
    se puede comprar, solo solicitar presupuesto. Si todos tienen precio,
@@ -44,12 +45,5 @@ function actualizarCesta() {
   document.getElementById('cesta-llena').hidden = articulos.length === 0;
   document.getElementById('cesta-vacia').hidden = articulos.length > 0;
 }
-
-listaArticulos.addEventListener('click', (evento) => {
-  const boton = evento.target.closest('[data-quitar]');
-  if (!boton) return;
-  boton.closest('.articulo').remove();
-  actualizarCesta();
-});
 
 actualizarCesta();

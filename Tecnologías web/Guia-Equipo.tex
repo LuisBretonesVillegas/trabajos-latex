@@ -664,7 +664,7 @@ Lo dice \texttt{'guiones'} en la ficha de cada página. El orden importa: \nolin
   \nolinkurl{inicio.js} & Inicio & Llena el carrusel con las máquinas marcadas como destacadas y lo mueve con las flechas. \\
   \nolinkurl{catalogo.js} & Catálogo (1) & Filtra, ordena y pagina las máquinas sin recargar. \\
   \nolinkurl{ficha.js} & Ficha de máquina y de servicio & Galería de fotos, cálculo del importe según opción y fechas, y relleno de la ficha con la máquina que dice la dirección. \\
-  \nolinkurl{cesta.js} & Cesta (4) & Quitar artículos, recalcular el resumen y cambiar los botones según lo que quede. \\
+  \nolinkurl{cesta.js} & Cesta (4) & Repasa el resumen y los botones según los artículos que hay (los escribe el servidor desde el 23/11/2026). \\
   \nolinkurl{validacion.js} & Todas las páginas con formulario & Los filtros de los formularios (\cref{sec:guia-formularios}). \\
   \nolinkurl{panel.js} & Los dos paneles & Menú lateral desplegable que recuerda cómo se dejó, opción actual, menú lateral como capa en el móvil, fecha de hoy, filtros de los listados y formularios «Editar\ldots». \\
   \nolinkurl{admin.js} & \textbf{Ninguna} & Versión antigua de \nolinkurl{panel.js}. Sin uso desde el 16/11/2026; se puede borrar. \\
@@ -727,7 +727,6 @@ Nuestro JavaScript casi nunca busca un elemento concreto de una página concreta
   \texttt{data-precio}, \texttt{data-unidad}, \texttt{data-texto} & \nolinkurl{ficha.js} & En cada opción: su precio, si es por \texttt{dia} o \texttt{unico}, y el texto del total. \\
   \texttt{data-fechas} & \nolinkurl{ficha.js} & Bloque de fechas: solo se ve (y solo es obligatorio) si se paga por días. \\
   \texttt{data-total-texto}, \texttt{data-total-importe} & \nolinkurl{ficha.js} & Huecos donde se escribe el total calculado. \\
-  \texttt{data-quitar} & \nolinkurl{cesta.js} & Botón que quita un artículo de la cesta. \\
   \texttt{data-recuento} & \nolinkurl{catalogo.js} & \texttt{{\textquotedbl}tipo:grua{\textquotedbl}}: escribe cuántas máquinas hay de ese tipo junto al filtro. \\
   \multicolumn{3}{l}{\textbf{Paneles}} \\
   \texttt{data-desplegar} & \nolinkurl{panel.js} & Botón que despliega o recoge un nivel del menú lateral (la lista es la de su \texttt{aria-controls}). \\
@@ -834,9 +833,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 \textbf{Sale de la base de datos} (desde el 23/11/2026): el catálogo, las máquinas destacadas de Inicio, la ficha de cada máquina, los trabajos de Inicio, y los textos y tarifas de los servicios (\cref{sec:guia-catalogo}).
 
-\textbf{Funciona con el servidor} (desde el 23/11/2026): entrar como cliente o como administrador, crear una cuenta de cliente, cerrar la sesión, y que los paneles solo los vea quien tiene permiso (\cref{sec:guia-usuarios}).
+\textbf{Funciona con el servidor} (desde el 23/11/2026): entrar como cliente o como administrador, crear una cuenta de cliente, cerrar la sesión, y que los paneles solo los vea quien tiene permiso (\cref{sec:guia-usuarios}). También la \textbf{cesta} (añadir desde las fichas, quitar, precios calculados) y la \textbf{solicitud de presupuesto}, que se guarda en la base de datos (\cref{sec:guia-cesta}).
 
-\textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo y los formularios del panel no guardan nada. Se irá conectando por fases.
+\textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la compra (pasos de entrega, datos y pago), los listados y formularios del panel y del área del cliente, y el formulario de contacto. Se irá conectando por fases.
 
 \subsection{Lo que falta por hacer}
 \label{sec:guia-pendiente}
@@ -856,9 +855,9 @@ Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CR
   \endhead
   \bottomrule
   \endlastfoot
-  Cesta de verdad & Guardar en la sesión lo que se añade desde las fichas y pintar la cesta con eso; los pasos de entrega y datos, con lo guardado. Hoy la cesta tiene artículos escritos en el HTML. & SP7: lógica del carrito. \\
+  Cesta de verdad & \textbf{Hecho el 23/11/2026} (fase 4, \cref{sec:guia-cesta}). Falta usarla en los pasos de entrega y datos de la compra (fase 5). & SP7: lógica del carrito. \\
   Pago con tarjeta & Pasarela simulada propia que imita a Redsys: pide la tarjeta, acepta o deniega y guarda el intento en \texttt{pagos} y el pedido en \texttt{datos} y \texttt{pedidos}. & SP7: pago, al menos con tarjeta. Decisión del grupo: simulada. \\
-  Presupuestos & Guardar la solicitud desde la cesta, responderla en el panel y la conversación en \texttt{presupuesto\_mensajes}. & SP7 y requisitos del cliente. \\
+  Presupuestos & \textbf{Guardar la solicitud: hecho el 23/11/2026} (fase 4). Falta verla en «Mis presupuestos» y en el panel, responderla y la conversación en \texttt{presupuesto\_mensajes}. & SP7 y requisitos del cliente. \\
   Formularios del panel & Altas, «Editar\ldots», «Responder presupuestos» y «Cambiar estado» guardando en la base de datos, incluida la subida de fotos. Hoy se rellenan con \nolinkurl{datos-panel.js}, que es de ejemplo. & SP7: dar de alta, editar y guardar. \\
   Listados del panel & Que los listados del Administrador y del Cliente salgan de la base de datos. & SP7: listados. \\
   Mi cuenta y contacto & Cambiar datos y contraseña del cliente; guardar el formulario de contacto en \texttt{mensajes\_contacto}. & Requisitos del cliente. \\
@@ -995,6 +994,7 @@ Los textos fijos de la interfaz (menús, botones, avisos) no irán en la base de
   \nolinkurl{respuesta.php} & Devolver al navegador los errores de un formulario (\texttt{rechazar()}) y dejar avisos para la página siguiente (\texttt{avisar()}). \\
   \nolinkurl{usuarios.php} & Entrar, crear cuenta, salir y permisos (\cref{sec:guia-usuarios}). \\
   \nolinkurl{catalogo.php} & Consultas de máquinas, servicios y trabajos para la parte pública (\cref{sec:guia-catalogo}). \\
+  \nolinkurl{cesta.php} & La cesta en la sesión: añadir, quitar, vaciar y calcular el precio de cada línea (\cref{sec:guia-cesta}). \\
   \nolinkurl{marcos/} & Los cuatro marcos, y \nolinkurl{abrir.php} y \nolinkurl{cerrar.php}, que eligen el de cada página. \\
 \end{longtable}
 \finfilasazules
@@ -1052,6 +1052,56 @@ SELECT m.id, COALESCE(t.nombre, es.nombre) AS nombre
 \end{lstlisting}
 
 \texttt{LEFT JOIN} porque puede no haber traducción, y entonces \texttt{t.nombre} es \texttt{NULL} y \texttt{COALESCE} se queda con el español.
+
+\subsection{La cesta y la solicitud de presupuesto}
+\label{sec:guia-cesta}
+
+Programado el 23/11/2026 (fase 4 del SP7). Ficheros: \nolinkurl{php/cesta.php} (el módulo), \nolinkurl{cesta-anadir.php} (recibe «Añadir a la cesta»), \nolinkurl{cesta.php}, \nolinkurl{cesta-presupuesto.php} y \nolinkurl{cesta-solicitud.php}.
+
+\textbf{Dónde vive la cesta.} En la \textbf{sesión} (\texttt{\$\_SESSION['cesta']}), no en la base de datos. Así se puede llenar sin tener cuenta, sobrevive al entrar o salir, y no se llena la base de datos de cestas abandonadas. Solo pasa a la base de datos cuando se \emph{envía}: hoy, como solicitud de presupuesto; en la fase 5, como compra.
+
+\textbf{Qué se guarda de cada artículo: lo elegido, nunca el precio.} Por ejemplo, «máquina 1, alquiler, del 26 al 30 de noviembre». El precio se calcula \textbf{cada vez} que se enseña la cesta, con los precios de la base de datos (función \texttt{cesta\_lineas()}). Dos motivos: nadie puede cambiar el precio mandando otro número desde el navegador, y si el administrador cambia una tarifa, la cesta ya enseña la nueva. Si una máquina deja de estar publicada, desaparece sola de la cesta.
+
+\textbf{Cómo se calcula cada línea.}
+
+\filasazules
+\begin{longtable}{L{4.2cm}L{10.8cm}}
+  \caption{Precio de cada tipo de artículo en la cesta.\label{tab:guia-cesta}}\\
+  \toprule
+  \rowcolor{white}\textbf{Artículo} & \textbf{Precio} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Artículo} & \textbf{Precio} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Máquina, compra & \texttt{precio\_venta}. \\
+  Máquina, alquiler & \texttt{precio\_alquiler\_dia} por los días, contando el primero y el último (del 1 al 5 son 5 días). \\
+  Máquina «a consultar» & Sin precio. No se elige compra ni alquiler: se habla en el presupuesto. \\
+  Elevación con operador & Tarifa por día con operador o sin él, por los días. \\
+  Transporte & \textbf{Sin precio}: depende de los kilómetros, que la web no calcula. Se enseña «Según los km, desde» el mínimo, y se cierra en el presupuesto. \todo{Decisión pendiente de confirmar por el grupo} \\
+  Reparación y montaje & Sin precio («Precio: consultar» en la base de datos). \\
+\end{longtable}
+\finfilasazules
+
+Si hay alguna línea sin precio, solo se puede \textbf{solicitar presupuesto}; si todas tienen precio, se puede comprar o pedir presupuesto (regla del SP4). La cesta admite 20 artículos como mucho.
+
+\textbf{Añadir a la cesta.} Los formularios de las cuatro fichas (\nolinkurl{maquina.php} y las tres de servicio) llevan \texttt{action={\textquotedbl}cesta-anadir.php{\textquotedbl}}, \texttt{data-servidor} y unos campos ocultos que dicen qué es (\texttt{tipo}, \texttt{maquina\_id} o \texttt{servicio}). \nolinkurl{cesta-anadir.php} no se ve nunca: comprueba el \emph{token}, que la máquina o el servicio estén publicados, que la opción exista para esa máquina (no se puede alquilar una que solo se vende) y las fechas o textos; guarda el artículo y redirige a la cesta. Si algo está mal, vuelve a la ficha con el aviso.
+
+\textbf{Quitar.} Cada «Quitar» es un pequeño formulario con la \texttt{clave} del artículo (un código al azar que se le da al añadirlo) y el \emph{token}. Se usa la clave y no la posición para que no se quite otro artículo si la cesta ha cambiado en otra pestaña.
+
+\textbf{Solicitar presupuesto} (\nolinkurl{cesta-presupuesto.php}):
+
+\begin{enumerate}
+  \item Si no ha entrado como cliente, va a \nolinkurl{acceso-cesta.php}, que al entrar o crear la cuenta le devuelve aquí. La cesta no se pierde.
+  \item El formulario sale ya relleno con los datos del cliente (nombre, empresa, teléfono y correo), que puede cambiar para esta solicitud.
+  \item Al enviarlo, el servidor repite los filtros y, en una transacción, crea una fila en \texttt{datos} (\texttt{tipo = 'presupuesto'}, estado \texttt{pendiente\_hermagas}), otra en \texttt{presupuestos} con el mensaje y una en \texttt{datos\_items} por cada línea, con su precio de ahora en \texttt{importe\_linea} (vacío si es «a consultar»). Si el cliente no había dicho cómo nos conoció, se guarda en \texttt{clientes}.
+  \item Se vacía la cesta y se pasa a \nolinkurl{cesta-solicitud.php}, que enseña el número de la solicitud.
+\end{enumerate}
+
+\textbf{Lo que falta de esto} (\cref{tab:guia-pendiente}): que la solicitud salga en «Mis presupuestos» del cliente y en el panel del Administrador, y que este pueda responderla.
 
 % ---------------------------------------------------------------
 \section{Recetas}
@@ -1171,6 +1221,8 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   23/11/2026 & Grupo & Las páginas pasan a ser \texttt{.php} con marcos incluidos con \texttt{require}; se retiran \nolinkurl{montar.js} y \nolinkurl{plantillas/}. \textbf{Sustituye} a la decisión de montar las páginas con Node.js. & El servidor junta marco y contenido en cada visita y puede meter los datos y el idioma. \Cref{sec:guia-montaje}. \\
   23/11/2026 & Grupo & Servidor de desarrollo: XAMPP (Apache, PHP 8.2 y MariaDB). & Trae todo lo necesario en un instalador, para Windows, y es lo que piden la mayoría de hostings con PHP. \Cref{sec:guia-xampp}. \\
   23/11/2026 & Grupo & Web en español e inglés; la base de datos admite más idiomas sin cambiar tablas. & Lo pide el SP7 (web multiidioma) y el criterio «selector de idioma». \Cref{sec:guia-bd}. \\
+  23/11/2026 & Grupo (fase 4) & La cesta se guarda en la sesión y solo pasa a la base de datos al enviarla. Guarda lo elegido, no el precio: el precio se calcula siempre con la base de datos. & Se puede llenar sin cuenta; nadie puede cambiar un precio desde el navegador; los precios siempre al día. \Cref{sec:guia-cesta}. \\
+  23/11/2026 & \todo{Pendiente de confirmar} & El transporte va en la cesta \textbf{sin precio} (a consultar), porque depende de los kilómetros. & La web no calcula distancias; mejor no cobrar un importe equivocado. Alternativa: cobrar el mínimo y ajustar después. \\
   23/11/2026 & Grupo & Pago con tarjeta mediante una \textbf{pasarela simulada} propia que imita a Redsys. & El SP7 pide programar el pago con tarjeta; así no hace falta abrir cuentas en ninguna pasarela real. \\
   23/11/2026 & Grupo & Publicar la web en un hosting \textbf{gratuito} con PHP y MySQL; el informe del SP6 recomienda el de pago. & El SP6 pide «en su caso» contratar hosting; gratis se cumple sin gastar dinero. \\
   23/11/2026 & Grupo & La lista de máquinas llega entera al navegador (\nolinkurl{js/maquinas.php}) y el catálogo ordena y filtra en JavaScript, sin consultar la base de datos. & Lo pide el SP7; es lo más rápido con pocas máquinas y no hubo que cambiar \nolinkurl{catalogo.js}. \Cref{sec:guia-js}. \\
@@ -1290,6 +1342,20 @@ Se revisa la guía apartado por apartado contra el código y se completa lo que 
   \item \textbf{Nuevo}: tabla de los atributos \texttt{data-} que entiende el JavaScript (\cref{tab:guia-data}), tabla de qué guarda cada tabla de la base de datos (\cref{tab:guia-tablas}) y lista de lo que falta por hacer (\cref{tab:guia-pendiente}).
   \item \textbf{Nuevas recetas}: cambiar la base de datos y leer datos en una página; la de añadir un campo incluye ya los formularios conectados al servidor.
   \item \textbf{Corregido}: la guía decía que los textos de la interfaz estaban en \nolinkurl{php/idiomas/}, pero esa carpeta no existe y no hay selector de idioma; ahora consta como pendiente (también en el comentario de \texttt{idioma()} en \nolinkurl{php/funciones.php}). La dirección de ejemplo de la ficha era la antigua (\texttt{.html} y sin número). La receta de cambiar un texto mandaba al panel para los datos del catálogo, pero el panel todavía no guarda.
+\end{itemize}
+
+\subsection{23/11/2026: backend en PHP, fase 4 (cesta y solicitud de presupuesto)}
+
+\begin{itemize}
+  \item Nuevo \nolinkurl{php/cesta.php} (cesta en la sesión y cálculo de precios) y nueva \nolinkurl{cesta-anadir.php}. Explicado en \cref{sec:guia-cesta}.
+  \item Las cuatro fichas (\nolinkurl{maquina.php}, \nolinkurl{servicio-elevacion.php}, \nolinkurl{servicio-transporte.php} y \nolinkurl{servicio-reparacion.php}) envían «Añadir a la cesta» al servidor.
+  \item \nolinkurl{cesta.php} enseña los artículos de la sesión en lugar de los de ejemplo; «Quitar» va al servidor. \nolinkurl{js/cesta.js} ya no quita artículos: solo repasa el resumen y los botones.
+  \item La cabecera enseña el número real de artículos («Cesta (2)»).
+  \item \nolinkurl{cesta-presupuesto.php} pide haber entrado como cliente, sale relleno con sus datos y guarda la solicitud en \texttt{datos}, \texttt{presupuestos} y \texttt{datos\_items}. \nolinkurl{cesta-solicitud.php} enseña el número real. En \nolinkurl{acceso-cesta.php}, «Los datos que ha escrito no se pierden» pasa a «Su cesta no se pierde» (ya no hay nada escrito antes de entrar).
+  \item \nolinkurl{php/validacion.php}: rechaza con un mensaje claro el texto que no es UTF-8 válido y los campos enviados como lista. Antes, un nombre mal codificado se convertía en vacío con un aviso de PHP. Lo destapó la prueba con \texttt{curl} desde la terminal de Windows.
+  \item El mensaje de la casilla de privacidad decía «para crear la cuenta» también en el presupuesto y en la compra: ahora dice «para continuar» (en \nolinkurl{validacion.js} y en \nolinkurl{validacion.php}).
+  \item Los avisos del servidor en páginas sin formulario («Añadido a la cesta») salían pegados al borde izquierdo: ahora van dentro del contenedor de la página (\nolinkurl{validacion.js}).
+  \item Probado contra XAMPP: añadir máquinas en compra, alquiler y a consultar y los tres servicios; errores (opción que no existe, fecha pasada, máquina en borrador, \emph{token} malo); quitar; contador; acceso obligatorio; formulario relleno; errores del servidor; envío correcto (solicitud 0016 en la base de datos con sus artículos y precios) y cesta vacía después. En Edge, añadir desde la ficha y desde la reparación, en escritorio y en móvil.
 \end{itemize}
 
 % ---------------------------------------------------------------
