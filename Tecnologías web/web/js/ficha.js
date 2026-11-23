@@ -3,7 +3,7 @@
    1. Galería de fotos: la miniatura pulsada pasa a ser la foto grande.
    2. Cálculo del importe según la opción elegida y las fechas.
    3. Ficha de máquina: se pinta con los datos de la máquina que indica
-      la dirección (maquina.php?maquina=plataforma-de-tijera-12-m).
+      la dirección (maquina.php?maquina=plataforma-de-tijera-12-m-1).
    ===================================================================== */
 
 'use strict';
@@ -102,7 +102,8 @@ function pintarMaquina() {
   /* El nombre llega por la dirección: se limita a letras, números y guiones
      y se busca entre las máquinas publicadas. Si no existe, se avisa. */
   const pedido = (new URLSearchParams(window.location.search).get('maquina') || '').replace(/[^a-z0-9-]/g, '');
-  const maquina = maquinasPublicadas().find((candidata) => slug(candidata.nombre) === pedido);
+  /* La dirección lleva el número de la máquina al final (dos pueden llamarse igual) */
+  const maquina = maquinasPublicadas().find((candidata) => candidata.direccion === pedido);
 
   if (!maquina) {
     ficha.hidden = true;

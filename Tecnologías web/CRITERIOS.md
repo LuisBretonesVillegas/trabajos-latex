@@ -336,7 +336,8 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 - [x] Guardar los usuarios nuevos que se registren (`acceso.php` y `acceso-cesta.php`, 23/11/2026).
 - [ ] Dar de alta productos (máquinas, servicios, trabajos…).
 - [ ] Recuperar información para editarla y volver a guardarla.
-- [ ] Recuperar información para hacer listados (productos, clientes, etc.).
+- [ ] Recuperar información para hacer listados (productos, clientes, etc.). Hecho en la parte
+      pública (catálogo, servicios, trabajos: `php/catalogo.php`, 23/11/2026); faltan los del panel.
 
 ### Acciones que pide el enunciado
 
@@ -349,8 +350,9 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
       `*_textos` por idioma en `bd/hermagas.sql` (23/11/2026). Idiomas: español e inglés.
 - [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**.
 - [ ] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**.
-- [ ] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**
-      (el catálogo ya ordena en JavaScript: comprobar y documentarlo).
+- [x] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**:
+      la lista llega entera con `js/maquinas.php` y `catalogo.js` ordena y filtra en el navegador
+      (comprobado y documentado en la guía, 23/11/2026). Falta contarlo en el PowerPoint.
 - [x] Buscar cómo abrir una sesión para comunicar la capa lógica con la base de datos: PDO con
       consultas preparadas, en `web/php/bd.php` (23/11/2026). Falta explicarlo en el PowerPoint.
 - [ ] Programar toda la capa lógica para cumplir todos los requisitos del cliente.

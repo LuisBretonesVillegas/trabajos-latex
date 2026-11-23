@@ -4,13 +4,23 @@
 require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+require RAIZ . '/php/catalogo.php';
+
+/* La máquina de la dirección. El contenido de la ficha lo pinta js/ficha.js,
+   pero el título y la descripción para los buscadores los pone ya el
+   servidor; y si la máquina no existe, la respuesta es un 404 de verdad. */
+$maquina = maquina_por_direccion((string) ($_GET['maquina'] ?? ''), idioma());
+if (!$maquina) http_response_code(404);
+
 $pagina = [
-  'titulo'      => 'Ficha de la máquina | Hermagas SL',
-  'descripcion' => 'Ficha de la máquina: fotos, precio de venta y de alquiler con IVA incluido, características y descripción.',
+  'titulo'      => $maquina ? $maquina['nombre'] . ' | Hermagas SL' : 'Máquina no encontrada | Hermagas SL',
+  'descripcion' => $maquina
+    ? mb_strimwidth($maquina['nombre'] . ' ' . $maquina['anio'] . ', ' . $maquina['marca'] . ' ' . $maquina['modelo'] . '. ' . $maquina['descripcion'], 0, 160, '…')
+    : 'Ficha de la máquina: fotos, precio de venta y de alquiler con IVA incluido, características y descripción.',
   'marco'       => 'sitio',
   'pagina'      => 'maquinaria',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'ficha.js', 'validacion.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'ficha.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>

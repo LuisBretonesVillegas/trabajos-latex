@@ -2,15 +2,21 @@
 /* Página: servicio-reparacion.php
    La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
 require __DIR__ . '/php/arranque.php';
+require __DIR__ . '/php/catalogo.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Textos y tarifas del servicio, de la base de datos (php/catalogo.php).
+   Si el administrador lo ha ocultado, se vuelve al listado de servicios. */
+$servicio = servicios(idioma())['reparacion_montaje'] ?? null;
+if (!$servicio) redirigir('servicios.php');
+
 $pagina = [
-  'titulo'      => 'Reparación y montaje de maquinaria en Almería | Hermagas SL',
-  'descripcion' => 'Reparación y montaje de maquinaria de obra en nuestro taller de Almería: hidráulica, motor, frenos y seguridad. Presupuesto sin compromiso.',
+  'titulo'      => $servicio['titulo_seo'] . ' | Hermagas SL',
+  'descripcion' => $servicio['resumen'],
   'marco'       => 'sitio',
   'pagina'      => 'servicios',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'ficha.js', 'validacion.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'ficha.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,8 +33,8 @@ require RAIZ . '/php/marcos/abrir.php';
             <li aria-current="page">Reparación y montaje</li>
           </ol>
         </nav>
-        <h1>Reparación y montaje de maquinaria en Almería</h1>
-        <p>Reparamos y montamos maquinaria en nuestro taller del Pol. Ind. La Juaida.</p>
+        <h1><?= e($servicio['titulo_seo']) ?></h1>
+        <p><?= e($servicio['resumen']) ?></p>
       </div>
     </section>
 
@@ -74,15 +80,14 @@ require RAIZ . '/php/marcos/abrir.php';
           <section class="ficha__datos" aria-labelledby="titulo-incluye">
             <h2 id="titulo-incluye">Qué incluye</h2>
             <ul class="incluye">
-            <li><span class="icono icono-check" aria-hidden="true"></span> Diagnóstico de la avería en el taller</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Hidráulica, motor, frenos y seguridad</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Presupuesto antes de empezar</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Recogida y entrega con nuestro camión, si lo necesita</li>
+<?php foreach ($servicio['puntos'] as $punto): ?>
+              <li><span class="icono icono-check" aria-hidden="true"></span> <?= e($punto) ?></li>
+<?php endforeach; ?>
             </ul>
           </section>
           <section class="ficha__texto" aria-labelledby="titulo-descripcion">
             <h2 id="titulo-descripcion">Descripción</h2>
-            <p>Reparamos maquinaria de obra y elevación de cualquier marca, y montamos equipos y accesorios. Como el precio depende de la avería, este servicio no se compra directamente: se añade a la cesta y le enviamos un presupuesto sin compromiso. Si prefiere traer la máquina o verla con nosotros, le atendemos en el taller.</p>
+            <p><?= e($servicio['descripcion']) ?></p>
             <p class="nota"><span class="icono icono-escudo" aria-hidden="true"></span> Taller en el Pol. Ind. La Juaida, Almería. Lunes a viernes, de 8:00 a 14:00 y de 16:00 a 18:00.</p>
             <a class="enlace-flecha" href="servicios.php"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Volver a Servicios</a>
           </section>

@@ -475,7 +475,7 @@ $pagina = [
   'marco'       => 'sitio',              // qué marco usa
   'pagina'      => 'maquinaria',         // qué opción del menú se marca
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'catalogo.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'catalogo.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';   // escribe el <head>, la cabecera y el menú
 ?>
@@ -554,7 +554,7 @@ Lección aprendida: el \texttt{z-index} no es global. Un elemento con \texttt{z-
 
 \subsection{Qué fichero carga cada página}
 
-Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden importa: \nolinkurl{datos.js} va primero porque los demás usan sus datos, y \nolinkurl{sitio.js} antes que \nolinkurl{catalogo.js} porque este usa funciones de aquel.
+Lo dice \texttt{'guiones'} en la ficha de cada página. El orden importa: \nolinkurl{datos.js} y \nolinkurl{maquinas.php} van primero porque los demás usan sus datos, y \nolinkurl{sitio.js} antes que \nolinkurl{catalogo.js} porque este usa funciones de aquel.
 
 \filasazules
 \begin{longtable}{L{3.2cm}L{3.4cm}L{8.4cm}}
@@ -569,7 +569,8 @@ Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden import
   \endhead
   \bottomrule
   \endlastfoot
-  \nolinkurl{datos.js} & Web pública y panel & Las 13 máquinas de ejemplo (una es un borrador que no debe salir nunca) y los textos de cada tipo, estado y modalidad. Los campos se llaman como las columnas de la base de datos. \\
+  \nolinkurl{datos.js} & Web pública y panel & Los textos de cada tipo, estado y modalidad de máquina (los valores de los ENUM de la base de datos). \\
+  \nolinkurl{maquinas.php} & Web pública y panel & Aunque está en \nolinkurl{js/}, es PHP: escribe la lista \texttt{MAQUINAS} sacada de la base de datos, en el idioma de la página. Al público solo le llegan las publicadas; al administrador, todas. Hasta el 23/11/2026 la lista era de ejemplo y estaba en \nolinkurl{datos.js}. \\
   \nolinkurl{datos-panel.js} & Páginas «Editar\ldots» del panel & Clientes, presupuestos, pedidos, alquileres, trabajos y servicios de ejemplo. Ninguno es real. \\
   \nolinkurl{sitio.js} & Toda la web pública & Herramientas comunes (\texttt{euros()}, \texttt{slug()}, \texttt{crear()}), paneles laterales con velo, menú y submenú de Servicios, búsqueda, «Ir arriba», aviso de \emph{cookies}, tarjeta de máquina, opción actual del menú y bloques que dependen de una opción. \\
   \nolinkurl{inicio.js} & Inicio & Llena el carrusel con las máquinas marcadas como destacadas y lo mueve con las flechas. \\
@@ -584,7 +585,11 @@ Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden import
 
 \subsection{Ideas que se repiten}
 
-\textbf{Los datos van separados de la página.} Las máquinas no están escritas en el HTML del catálogo: están en \nolinkurl{datos.js} y \nolinkurl{catalogo.js} crea una tarjeta por máquina con \texttt{tarjetaMaquina()} (en \nolinkurl{sitio.js}). Para añadir una máquina de ejemplo se añade una línea a \texttt{MAQUINAS}; no se toca el HTML. Cuando haya servidor, \texttt{MAQUINAS} se sustituirá por una consulta a la base de datos y lo demás seguirá igual.
+\textbf{Los datos van separados de la página.} Las máquinas no están escritas en el HTML del catálogo: llegan en la lista \texttt{MAQUINAS}, que escribe \nolinkurl{js/maquinas.php} desde la base de datos, y \nolinkurl{catalogo.js} crea una tarjeta por máquina con \texttt{tarjetaMaquina()} (en \nolinkurl{sitio.js}). Para añadir una máquina, se da de alta en el panel (o en la base de datos); no se toca el HTML. Al cambiar la lista de ejemplo por la base de datos no hubo que cambiar \nolinkurl{catalogo.js}: los campos se llaman igual.
+
+\textbf{Ordenar y filtrar sin preguntar a la base de datos.} El SP7 pide reordenar una lista de productos por varios criterios sin consultar la base de datos. Es lo que hace el catálogo: la lista completa llega una vez con la página y, al cambiar «Ordenar por» o un filtro, \nolinkurl{catalogo.js} ordena y filtra esa lista en el navegador (con \texttt{sort()} y \texttt{filter()} de JavaScript) y vuelve a pintar las tarjetas. No se recarga la página ni se hace ninguna consulta nueva. Con 12 máquinas es lo más rápido; si un día fueran miles, convendría paginar en el servidor.
+
+\textbf{Dirección de cada ficha.} Es el nombre de la máquina en minúsculas y con guiones, más su número: \nolinkurl{maquina.php?maquina=plataforma-articulada-16-m-6}. El número va porque dos máquinas pueden llamarse igual (hay dos «Plataforma articulada 16 m», una en venta y otra en alquiler), y antes la segunda no se podía abrir.
 
 \textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.php?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.html?maquina=plataforma-de-tijera-12-m}). Ese trozo final es el \texttt{slug}: el nombre en minúsculas, sin tildes y con guiones.
 
@@ -685,9 +690,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 \textbf{Funciona} todo lo que pasa en el navegador: la navegación entre las 46 páginas sin enlaces rotos, menús y capas, filtros del catálogo y de los listados, galería, cálculo de importes, validación de todos los formularios y el relleno de los formularios «Editar\ldots» con datos de ejemplo.
 
+\textbf{Sale de la base de datos} (desde el 23/11/2026): el catálogo, las máquinas destacadas de Inicio, la ficha de cada máquina, los trabajos de Inicio, y los textos y tarifas de los servicios (\cref{sec:guia-catalogo}).
+
 \textbf{Funciona con el servidor} (desde el 23/11/2026): entrar como cliente o como administrador, crear una cuenta de cliente, cerrar la sesión, y que los paneles solo los vea quien tiene permiso (\cref{sec:guia-usuarios}).
 
-\textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo, el catálogo sale de \nolinkurl{js/datos.js} y los formularios del panel no guardan nada. Se irá conectando por fases.
+\textbf{Todavía no funciona}, a propósito, lo demás que necesita guardar o leer datos de verdad: la cesta enseña siempre los mismos artículos de ejemplo y los formularios del panel no guardan nada. Se irá conectando por fases.
 
 \subsection{El servidor (backend): PHP y MySQL}
 
@@ -696,7 +703,7 @@ El 16/11/2026 el grupo eligió Node.js con Express, pero el 23/11/2026 los profe
 \begin{itemize}
   \item \textbf{PHP} es un lenguaje que se ejecuta en el servidor: el navegador nunca lo ve, solo recibe el HTML que PHP genera. Un fichero \texttt{.php} es HTML normal con trozos de código entre \texttt{<?php} y \texttt{?>}.
   \item \textbf{Lo que ya teníamos se ha aprovechado.} Los marcos y las páginas pasaron a ser ficheros PHP que se juntan con \texttt{require} (\cref{sec:guia-montaje}). El HTML, el CSS y el JavaScript del navegador no cambian.
-  \item \textbf{MySQL} es la base de datos, ya diseñada en \nolinkurl{HermagasSLTW.sql}. Por eso los campos de nuestros datos de ejemplo y de los formularios se llaman igual que sus columnas.
+  \item \textbf{MySQL} es la base de datos (\nolinkurl{bd/hermagas.sql}). Por eso los campos de nuestros datos y de los formularios se llaman igual que sus columnas.
   \item \textbf{Para probarlo en el ordenador} hace falta un servidor con PHP y MySQL: usamos XAMPP, que trae los dos (\cref{sec:guia-xampp}).
 \end{itemize}
 
@@ -776,6 +783,7 @@ Los textos fijos de la interfaz (menús, botones, avisos) no van en la base de d
   \nolinkurl{validacion.php} & Los filtros de los formularios en el servidor, iguales que los de \nolinkurl{validacion.js} (\cref{sec:guia-formularios-servidor}). \\
   \nolinkurl{respuesta.php} & Devolver al navegador los errores de un formulario (\texttt{rechazar()}) y dejar avisos para la página siguiente (\texttt{avisar()}). \\
   \nolinkurl{usuarios.php} & Entrar, crear cuenta, salir y permisos (\cref{sec:guia-usuarios}). \\
+  \nolinkurl{catalogo.php} & Consultas de máquinas, servicios y trabajos para la parte pública (\cref{sec:guia-catalogo}). \\
   \nolinkurl{marcos/} & Los cuatro marcos, y \nolinkurl{abrir.php} y \nolinkurl{cerrar.php}, que eligen el de cada página. \\
 \end{longtable}
 \finfilasazules
@@ -810,6 +818,29 @@ Está en \nolinkurl{php/usuarios.php}. Hay tres perfiles: \textbf{visitante} (no
 \end{itemize}
 
 En la cabecera de la web, el botón «Acceder» pasa a «Mi área» si ha entrado un cliente, o a «Panel» si es el administrador. En la barra de los paneles salen el nombre y el correo de quien ha entrado.
+
+\subsection{El catálogo desde la base de datos}
+\label{sec:guia-catalogo}
+
+Las consultas de la parte pública están en \nolinkurl{php/catalogo.php}:
+
+\begin{itemize}
+  \item \texttt{maquinas(\$idioma)}: las máquinas publicadas con sus características y fotos, con los mismos campos que usa el JavaScript. La usa \nolinkurl{js/maquinas.php} (\cref{sec:guia-js}).
+  \item \texttt{maquina\_por\_direccion()}: la máquina de una ficha. \nolinkurl{maquina.php} la usa para poner ya desde el servidor el título y la descripción de la página (que es lo que leen los buscadores) y para responder con un error 404 de verdad si la máquina no existe o no está publicada. El resto de la ficha lo sigue pintando \nolinkurl{ficha.js}.
+  \item \texttt{servicios(\$idioma)}: los servicios publicados con sus textos y sus tarifas. Las fichas de servicio y las tarjetas de \nolinkurl{servicios.php} escriben con ellos el título, el resumen, los precios, los puntos de «Qué incluye» y la descripción. Los botones de opción de la ficha llevan su tarifa en \texttt{data-precio}, que es lo que usa \nolinkurl{ficha.js} para calcular el importe.
+  \item \texttt{trabajos\_inicio(\$idioma)}: los trabajos que el administrador ha marcado para Inicio.
+\end{itemize}
+
+\textbf{Cómo se elige el idioma en una consulta.} Cada tabla de textos se une dos veces: una en el idioma pedido y otra en español, y se usa el primero que exista:
+
+\begin{lstlisting}[language=SQL,numbers=none]
+SELECT m.id, COALESCE(t.nombre, es.nombre) AS nombre
+  FROM maquinas m
+  JOIN maquina_textos es     ON es.maquina_id = m.id AND es.idioma = 'es'
+  LEFT JOIN maquina_textos t ON t.maquina_id  = m.id AND t.idioma  = ?
+\end{lstlisting}
+
+\texttt{LEFT JOIN} porque puede no haber traducción, y entonces \texttt{t.nombre} es \texttt{NULL} y \texttt{COALESCE} se queda con el español.
 
 % ---------------------------------------------------------------
 \section{Recetas}
@@ -894,6 +925,8 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   23/11/2026 & Grupo & Web en español e inglés; la base de datos admite más idiomas sin cambiar tablas. & Lo pide el SP7 (web multiidioma) y el criterio «selector de idioma». \Cref{sec:guia-bd}. \\
   23/11/2026 & Grupo & Pago con tarjeta mediante una \textbf{pasarela simulada} propia que imita a Redsys. & El SP7 pide programar el pago con tarjeta; así no hace falta abrir cuentas en ninguna pasarela real. \\
   23/11/2026 & Grupo & Publicar la web en un hosting \textbf{gratuito} con PHP y MySQL; el informe del SP6 recomienda el de pago. & El SP6 pide «en su caso» contratar hosting; gratis se cumple sin gastar dinero. \\
+  23/11/2026 & Grupo & La lista de máquinas llega entera al navegador (\nolinkurl{js/maquinas.php}) y el catálogo ordena y filtra en JavaScript, sin consultar la base de datos. & Lo pide el SP7; es lo más rápido con pocas máquinas y no hubo que cambiar \nolinkurl{catalogo.js}. \Cref{sec:guia-js}. \\
+  23/11/2026 & Grupo & La dirección de cada ficha lleva el número de la máquina. & Dos máquinas pueden llamarse igual. \\
   23/11/2026 & Grupo & Base de datos v2 (\nolinkurl{bd/hermagas.sql}): textos por idioma, tarifas de servicios, mensajes de presupuesto, pagos, contacto y precio por artículo. & Lo que necesitan las páginas y el SP7. \Cref{sec:guia-bd}. \\
   23/11/2026 & Grupo & Sin etiquetas de relleno («Servicio», «Todo en una sola empresa», «Más solicitado») ni sombra fija en cajas y tarjetas. & Solo se deja lo que da información; menos ruido visual. \\
 \end{longtable}
@@ -988,6 +1021,16 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item Cabecera del sitio: «Acceder», «Mi área» o «Panel» según quién haya entrado.
   \item \nolinkurl{validacion.js}: los formularios con \texttt{data-servidor} se envían al servidor, y un apartado nuevo pone en su sitio los errores y avisos que devuelve (\cref{sec:guia-formularios-servidor}). Nueva clase \texttt{aviso-{}-suelto} en \nolinkurl{base.css} para avisos en páginas sin formulario.
   \item Probado con 19 comprobaciones automáticas: acceso sin sesión, contraseña mal, envío sin \emph{token}, volver a donde iba, admin en el área de cliente, salir, cuenta desactivada, registro con errores (también con \texttt{<script>} en un campo) y registro correcto.
+\end{itemize}
+
+\subsection{23/11/2026: backend en PHP, fase 3 (catálogo desde la base de datos)}
+
+\begin{itemize}
+  \item Nuevo \nolinkurl{php/catalogo.php} con las consultas de la parte pública (\cref{sec:guia-catalogo}) y nuevo \nolinkurl{js/maquinas.php}, que escribe la lista \texttt{MAQUINAS} desde la base de datos. \nolinkurl{datos.js} se queda solo con los textos de los ENUM. Las 31 páginas que cargaban \nolinkurl{datos.js} cargan también \nolinkurl{maquinas.php}.
+  \item Ficha de máquina: título y descripción desde el servidor y error 404 si no existe. La dirección lleva el número de la máquina (\nolinkurl{sitio.js} y \nolinkurl{ficha.js}); antes, de las dos «Plataforma articulada 16 m» solo se podía abrir una.
+  \item Servicios (\nolinkurl{servicios.php} y las tres fichas) y trabajos de Inicio, desde la base de datos. En \texttt{servicio\_textos} se añade la columna \texttt{resumen} (el texto corto de la tarjeta y del subtítulo), con los textos que tenían las páginas, en español e inglés.
+  \item Filtros del catálogo: más espacio entre grupos que entre el título de un grupo y sus opciones (\nolinkurl{sitio.css}).
+  \item Comprobado con capturas en Edge: Inicio, catálogo, ficha, servicios y ficha de servicio se ven igual que antes y sin errores de JavaScript.
 \end{itemize}
 
 % ---------------------------------------------------------------

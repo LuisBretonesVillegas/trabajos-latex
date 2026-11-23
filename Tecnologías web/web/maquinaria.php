@@ -10,7 +10,7 @@ $pagina = [
   'marco'       => 'sitio',
   'pagina'      => 'maquinaria',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'catalogo.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'catalogo.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>

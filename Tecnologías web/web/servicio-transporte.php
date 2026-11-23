@@ -2,15 +2,22 @@
 /* Página: servicio-transporte.php
    La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
 require __DIR__ . '/php/arranque.php';
+require __DIR__ . '/php/catalogo.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Textos y tarifas del servicio, de la base de datos (php/catalogo.php).
+   Si el administrador lo ha ocultado, se vuelve al listado de servicios. */
+$servicio = servicios(idioma())['transporte'] ?? null;
+if (!$servicio) redirigir('servicios.php');
+$t = $servicio['tarifas'];   // km_km (por kilómetro) y minimo_trayecto
+
 $pagina = [
-  'titulo'      => 'Transporte de maquinaria a toda España | Hermagas SL',
-  'descripcion' => 'Transporte de maquinaria de obra en camión góndola desde Almería a cualquier punto de España. Su máquina o la nuestra.',
+  'titulo'      => $servicio['titulo_seo'] . ' | Hermagas SL',
+  'descripcion' => $servicio['resumen'],
   'marco'       => 'sitio',
   'pagina'      => 'servicios',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'ficha.js', 'validacion.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'ficha.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,8 +34,8 @@ require RAIZ . '/php/marcos/abrir.php';
             <li aria-current="page">Transporte de maquinaria</li>
           </ol>
         </nav>
-        <h1>Transporte de maquinaria a toda España</h1>
-        <p>Llevamos su máquina o la nuestra desde Almería a cualquier punto de España.</p>
+        <h1><?= e($servicio['titulo_seo']) ?></h1>
+        <p><?= e($servicio['resumen']) ?></p>
       </div>
     </section>
 
@@ -51,8 +58,8 @@ require RAIZ . '/php/marcos/abrir.php';
 
           <form class="caja-blanca compra" action="#" method="post" data-validar data-destino="cesta.php">
             <div class="precio">
-              <strong>1,45 € / km</strong>
-              <span>IVA incl., mínimo 217,80 €</span>
+              <strong><?= euros($t['km_km']['tarifa']) ?> / km</strong>
+              <span>IVA incl., mínimo <?= euros($t['minimo_trayecto']['tarifa']) ?></span>
             </div>
             <p class="campo__etiqueta">Datos del trayecto</p>
               <div class="campo">
@@ -75,7 +82,7 @@ require RAIZ . '/php/marcos/abrir.php';
                 <p class="campo__error" id="transporte-fecha-error"></p>
               </div>
             </div>
-            <p class="compra__total"><span>El importe depende de los kilómetros</span> <strong>Desde 217,80 € IVA incl.</strong></p>
+            <p class="compra__total"><span>El importe depende de los kilómetros</span> <strong>Desde <?= euros($t['minimo_trayecto']['tarifa']) ?> IVA incl.</strong></p>
             <p class="aviso" role="alert" hidden></p>
             <button class="boton boton--naranja boton--ancho" type="submit">Añadir a la cesta</button>
             <a class="boton boton--verde-borde boton--ancho" href="https://wa.me/34600000000">Preguntar por WhatsApp</a>
@@ -87,15 +94,14 @@ require RAIZ . '/php/marcos/abrir.php';
           <section class="ficha__datos" aria-labelledby="titulo-incluye">
             <h2 id="titulo-incluye">Qué incluye</h2>
             <ul class="incluye">
-            <li><span class="icono icono-check" aria-hidden="true"></span> Recogida en el origen y entrega en la obra</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Servicio en toda España, en camión góndola</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Fecha acordada con usted</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Seguro de la carga durante el trayecto</li>
+<?php foreach ($servicio['puntos'] as $punto): ?>
+              <li><span class="icono icono-check" aria-hidden="true"></span> <?= e($punto) ?></li>
+<?php endforeach; ?>
             </ul>
           </section>
           <section class="ficha__texto" aria-labelledby="titulo-descripcion">
             <h2 id="titulo-descripcion">Descripción</h2>
-            <p>Transportamos maquinaria de obra de cualquier tamaño: plataformas, manipuladores, grúas, excavadoras o vehículos. Puede contratar el transporte de su propia máquina, sin alquilarnos nada, o el de una máquina que compre en otro sitio. Si alquila o compra una máquina de Hermagas, el transporte a la obra ya va incluido en el precio.</p>
+            <p><?= e($servicio['descripcion']) ?></p>
             <p class="nota"><span class="icono icono-escudo" aria-hidden="true"></span> Taller propio en Almería: revisamos cada máquina antes de entregarla.</p>
             <a class="enlace-flecha" href="servicios.php"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Volver a Servicios</a>
           </section>

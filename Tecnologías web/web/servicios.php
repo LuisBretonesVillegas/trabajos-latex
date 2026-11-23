@@ -2,7 +2,11 @@
 /* Página: servicios.php
    La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
 require __DIR__ . '/php/arranque.php';
+require __DIR__ . '/php/catalogo.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
+
+/* Texto corto y tarifa principal de cada servicio, de la base de datos */
+$servicios = servicios(idioma());
 
 $pagina = [
   'titulo'      => 'Servicios para maquinaria en Almería | Hermagas SL',
@@ -10,7 +14,7 @@ $pagina = [
   'marco'       => 'sitio',
   'pagina'      => 'servicios',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -40,8 +44,8 @@ require RAIZ . '/php/marcos/abrir.php';
             </div>
             <div class="tarjeta__cuerpo">
               <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-usuarios" aria-hidden="true"></span></span> Elevación con operador</h2>
-              <p class="texto-suave">Plataforma o grúa con operador titulado para su obra, por horas o por días. Usted no se preocupa de nada.</p>
-              <p class="tarjeta__precio">Desde 54,45 € <small>/ hora IVA incl.</small></p>
+              <p class="texto-suave"><?= e($servicios['elevacion_operador']['resumen']) ?></p>
+              <?= precio_servicio($servicios['elevacion_operador']) ?>
               <div class="servicio__botones">
                 <a class="boton boton--naranja" href="servicio-elevacion.php">Ver y contratar<span class="solo-lectores"> elevación con operador</span></a>
               </div>
@@ -52,8 +56,8 @@ require RAIZ . '/php/marcos/abrir.php';
             <div class="tarjeta__foto"><img src="img/transporte.jpg" alt="Excavadora cargada en una góndola de transporte" width="960" height="640"></div>
             <div class="tarjeta__cuerpo">
               <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-camion" aria-hidden="true"></span></span> Transporte de maquinaria</h2>
-              <p class="texto-suave">Su máquina o la nuestra, desde Almería a cualquier punto de España, en camión góndola.</p>
-              <p class="tarjeta__precio">1,45 € <small>/ km IVA incl.</small></p>
+              <p class="texto-suave"><?= e($servicios['transporte']['resumen']) ?></p>
+              <?= precio_servicio($servicios['transporte']) ?>
               <div class="servicio__botones">
                 <a class="boton boton--naranja" href="servicio-transporte.php">Ver y contratar<span class="solo-lectores"> transporte de maquinaria</span></a>
               </div>
@@ -64,8 +68,8 @@ require RAIZ . '/php/marcos/abrir.php';
             <div class="tarjeta__foto"><img src="img/taller.jpg" alt="Mecánicos reparando una máquina en el taller" width="960" height="640"></div>
             <div class="tarjeta__cuerpo">
               <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-llave" aria-hidden="true"></span></span> Reparación y montaje</h2>
-              <p class="texto-suave">Reparamos y montamos maquinaria en nuestro taller de Almería: hidráulica, motor, frenos y seguridad.</p>
-              <p class="tarjeta__precio tarjeta__precio--consultar">Precio: consultar <small>según la avería</small></p>
+              <p class="texto-suave"><?= e($servicios['reparacion_montaje']['resumen']) ?></p>
+              <?= precio_servicio($servicios['reparacion_montaje']) ?>
               <div class="servicio__botones">
                 <a class="boton boton--naranja" href="servicio-reparacion.php">Ver y contratar<span class="solo-lectores"> reparación y montaje</span></a>
               </div>

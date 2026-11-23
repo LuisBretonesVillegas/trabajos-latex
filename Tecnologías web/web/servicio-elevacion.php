@@ -2,15 +2,22 @@
 /* Página: servicio-elevacion.php
    La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
 require __DIR__ . '/php/arranque.php';
+require __DIR__ . '/php/catalogo.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Textos y tarifas del servicio, de la base de datos (php/catalogo.php).
+   Si el administrador lo ha ocultado, se vuelve al listado de servicios. */
+$servicio = servicios(idioma())['elevacion_operador'] ?? null;
+if (!$servicio) redirigir('servicios.php');
+$t = $servicio['tarifas'];   // tarifas por clave_unidad: con_operador_dia, con_operador_hora, sin_operador_dia
+
 $pagina = [
-  'titulo'      => 'Elevación con operador en Almería | Hermagas SL',
-  'descripcion' => 'Plataforma o grúa con operador titulado para su obra en Almería, por horas o por días. Transporte a la obra incluido.',
+  'titulo'      => $servicio['titulo_seo'] . ' | Hermagas SL',
+  'descripcion' => $servicio['resumen'],
   'marco'       => 'sitio',
   'pagina'      => 'servicios',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'ficha.js', 'validacion.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'ficha.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,8 +34,8 @@ require RAIZ . '/php/marcos/abrir.php';
             <li aria-current="page">Elevación con operador</li>
           </ol>
         </nav>
-        <h1>Elevación con operador en Almería</h1>
-        <p>Plataforma o grúa con operador titulado para su obra, por horas o por días.</p>
+        <h1><?= e($servicio['titulo_seo']) ?></h1>
+        <p><?= e($servicio['resumen']) ?></p>
       </div>
     </section>
 
@@ -51,18 +58,18 @@ require RAIZ . '/php/marcos/abrir.php';
 
           <form class="caja-blanca compra" action="#" method="post" data-validar data-calculo data-destino="cesta.php">
             <div class="precio">
-              <strong>387,20 € / día</strong>
-              <span>IVA incl., o 54,45 € / hora</span>
+              <strong><?= euros($t['con_operador_dia']['tarifa']) ?> / día</strong>
+              <span>IVA incl., o <?= euros($t['con_operador_hora']['tarifa']) ?> / hora</span>
             </div>
             <fieldset class="opciones-tarjeta">
               <legend>¿Con operador o sin él?</legend>
               <label class="opcion-tarjeta">
-                <input type="radio" name="opcion" value="con_operador" data-precio="387.2" data-unidad="dia" data-texto="con operador" checked>
-                <span><strong>Con operador</strong><small>387,20 € / día</small></span>
+                <input type="radio" name="opcion" value="con_operador" data-precio="<?= $t['con_operador_dia']['tarifa'] ?>" data-unidad="dia" data-texto="con operador" checked>
+                <span><strong>Con operador</strong><small><?= euros($t['con_operador_dia']['tarifa']) ?> / día</small></span>
               </label>
               <label class="opcion-tarjeta">
-                <input type="radio" name="opcion" value="sin_operador" data-precio="254.1" data-unidad="dia" data-texto="sin operador">
-                <span><strong>Sin operador</strong><small>254,10 € / día</small></span>
+                <input type="radio" name="opcion" value="sin_operador" data-precio="<?= $t['sin_operador_dia']['tarifa'] ?>" data-unidad="dia" data-texto="sin operador">
+                <span><strong>Sin operador</strong><small><?= euros($t['sin_operador_dia']['tarifa']) ?> / día</small></span>
               </label>
             </fieldset>
             <div class="formulario__fila" data-fechas>
@@ -91,15 +98,14 @@ require RAIZ . '/php/marcos/abrir.php';
           <section class="ficha__datos" aria-labelledby="titulo-incluye">
             <h2 id="titulo-incluye">Qué incluye</h2>
             <ul class="incluye">
-            <li><span class="icono icono-check" aria-hidden="true"></span> Máquina revisada y operador titulado</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Transporte a la obra incluido en Almería</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Seguro de responsabilidad civil</li>
-            <li><span class="icono icono-check" aria-hidden="true"></span> Plataformas de 8 a 20 m y grúas de hasta 40 t</li>
+<?php foreach ($servicio['puntos'] as $punto): ?>
+              <li><span class="icono icono-check" aria-hidden="true"></span> <?= e($punto) ?></li>
+<?php endforeach; ?>
             </ul>
           </section>
           <section class="ficha__texto" aria-labelledby="titulo-descripcion">
             <h2 id="titulo-descripcion">Descripción</h2>
-            <p>Si no tiene operador o no quiere preocuparse de la máquina, nosotros nos encargamos. Llevamos la plataforma o la grúa a su obra con un operador con experiencia, que trabaja a sus órdenes durante las horas o los días que necesite. Es la forma más cómoda de hacer trabajos en altura puntuales: montaje de fachadas, cubiertas, rótulos o estructuras.</p>
+            <p><?= e($servicio['descripcion']) ?></p>
             <p class="nota"><span class="icono icono-escudo" aria-hidden="true"></span> Taller propio en Almería: revisamos cada máquina antes de entregarla.</p>
             <a class="enlace-flecha" href="servicios.php"><span class="icono icono-flecha-izq" aria-hidden="true"></span> Volver a Servicios</a>
           </section>

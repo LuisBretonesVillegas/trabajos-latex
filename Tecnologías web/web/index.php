@@ -2,7 +2,11 @@
 /* Página: index.php
    La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
 require __DIR__ . '/php/arranque.php';
+require __DIR__ . '/php/catalogo.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
+
+/* Trabajos que el administrador ha marcado para Inicio */
+$trabajos = trabajos_inicio(idioma());
 
 $pagina = [
   'titulo'      => 'Hermagas SL | Venta y alquiler de maquinaria en Almería',
@@ -10,7 +14,7 @@ $pagina = [
   'marco'       => 'sitio',
   'pagina'      => 'inicio',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'sitio.js', 'inicio.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'inicio.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -108,30 +112,16 @@ require RAIZ . '/php/marcos/abrir.php';
           </div>
         </div>
         <div class="rejilla rejilla--3">
+<?php foreach ($trabajos as $trabajo): ?>
           <article class="tarjeta">
-            <div class="tarjeta__foto"><img src="img/grua-con-operador.jpg" alt="Grúa con operador trabajando en una fachada" width="960" height="640" loading="lazy"></div>
+            <div class="tarjeta__foto"><img src="<?= e($trabajo['foto'] ?? 'img/taller.jpg') ?>" alt="<?= e($trabajo['titulo']) ?>" width="960" height="640" loading="lazy"></div>
             <div class="tarjeta__cuerpo">
-              <p class="antetitulo">Elevación con operador</p>
-              <h3>Montaje de fachada ventilada</h3>
-              <p class="tarjeta__dato">Roquetas de Mar, 2025</p>
+              <p class="antetitulo"><?= e($trabajo['servicio']) ?></p>
+              <h3><?= e($trabajo['titulo']) ?></h3>
+              <p class="tarjeta__dato"><?= e($trabajo['municipio']) ?>, <?= e($trabajo['anio']) ?></p>
             </div>
           </article>
-          <article class="tarjeta">
-            <div class="tarjeta__foto"><img src="img/trabajo-nave.jpg" alt="Estructura metálica de una nave al atardecer" width="960" height="640" loading="lazy"></div>
-            <div class="tarjeta__cuerpo">
-              <p class="antetitulo">Elevación con operador</p>
-              <h3>Estructura de nave agrícola</h3>
-              <p class="tarjeta__dato">El Ejido, 2025</p>
-            </div>
-          </article>
-          <article class="tarjeta">
-            <div class="tarjeta__foto"><img src="img/transporte.jpg" alt="Excavadora sobre una góndola lista para el traslado" width="960" height="640" loading="lazy"></div>
-            <div class="tarjeta__cuerpo">
-              <p class="antetitulo">Transporte de maquinaria</p>
-              <h3>Traslado de excavadora a Murcia</h3>
-              <p class="tarjeta__dato">Almería a Murcia, 2024</p>
-            </div>
-          </article>
+<?php endforeach; ?>
         </div>
       </div>
     </section>

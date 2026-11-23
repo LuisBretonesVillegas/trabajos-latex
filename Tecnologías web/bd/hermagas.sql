@@ -162,7 +162,8 @@ CREATE TABLE servicio_textos (
   servicio_id     INT UNSIGNED NOT NULL,
   idioma          CHAR(2)      NOT NULL,
   nombre          VARCHAR(100) NOT NULL,
-  titulo_seo      VARCHAR(150),
+  titulo_seo      VARCHAR(150),                    -- título de la ficha (h1) y de la pestaña
+  resumen         VARCHAR(200),                    -- una frase: subtítulo de la ficha y texto de la tarjeta
   descripcion     TEXT,                            -- máx. 120 palabras (se valida en la aplicación)
   puntos_incluye  TEXT,                            -- 3 o 4 puntos, uno por línea
   PRIMARY KEY (servicio_id, idioma),
@@ -503,25 +504,31 @@ INSERT INTO servicios (id, tipo, precio_consultar, estado_publicacion) VALUES
  (2, 'transporte',         FALSE, 'publicada'),
  (3, 'reparacion_montaje', TRUE,  'publicada');
 
-INSERT INTO servicio_textos (servicio_id, idioma, nombre, titulo_seo, descripcion, puntos_incluye) VALUES
+INSERT INTO servicio_textos (servicio_id, idioma, nombre, titulo_seo, resumen, descripcion, puntos_incluye) VALUES
  (1, 'es', 'Elevación con operador', 'Elevación con operador en Almería',
-  'Si no tiene operador o no quiere preocuparse de la máquina, nosotros nos encargamos. Llevamos la plataforma o la grúa a su obra con un operador con experiencia, que trabaja a sus órdenes durante las horas o los días que necesite.',
+  'Plataforma o grúa con operador titulado para su obra, por horas o por días.',
+  'Si no tiene operador o no quiere preocuparse de la máquina, nosotros nos encargamos. Llevamos la plataforma o la grúa a su obra con un operador con experiencia, que trabaja a sus órdenes durante las horas o los días que necesite. Es la forma más cómoda de hacer trabajos en altura puntuales: montaje de fachadas, cubiertas, rótulos o estructuras.',
   'Máquina revisada y operador titulado\nTransporte a la obra incluido en Almería\nSeguro de responsabilidad civil\nPlataformas de 8 a 20 m y grúas de hasta 40 t'),
  (1, 'en', 'Lifting with operator', 'Lifting with operator in Almería',
-  'If you have no operator or do not want to worry about the machine, we take care of it. We bring the platform or crane to your site with an experienced operator who works under your instructions for as many hours or days as you need.',
+  'Platform or crane with a qualified operator for your site, by the hour or by the day.',
+  'If you have no operator or do not want to worry about the machine, we take care of it. We bring the platform or crane to your site with an experienced operator who works under your instructions for as many hours or days as you need. It is the easiest way to do occasional work at height: façades, roofs, signs or structures.',
   'Checked machine and qualified operator\nDelivery to the site included in Almería\nThird-party liability insurance\nPlatforms from 8 to 20 m and cranes up to 40 t'),
  (2, 'es', 'Transporte de maquinaria', 'Transporte de maquinaria a toda España',
-  'Su máquina o la nuestra, desde Almería a cualquier punto de España, en camión góndola.',
-  'Recogida en el origen y entrega en la obra\nServicio en toda España\nFecha acordada con usted'),
+  'Llevamos su máquina o la nuestra desde Almería a cualquier punto de España.',
+  'Transportamos maquinaria de obra de cualquier tamaño: plataformas, manipuladores, grúas, excavadoras o vehículos. Puede contratar el transporte de su propia máquina, sin alquilarnos nada, o el de una máquina que compre en otro sitio. Si alquila o compra una máquina de Hermagas, el transporte a la obra ya va incluido en el precio.',
+  'Recogida en el origen y entrega en la obra\nServicio en toda España, en camión góndola\nFecha acordada con usted\nSeguro de la carga durante el trayecto'),
  (2, 'en', 'Machinery transport', 'Machinery transport across Spain',
-  'Your machine or ours, from Almería to anywhere in Spain, on a low-bed truck.',
-  'Collection at origin and delivery to the site\nService across Spain\nDate agreed with you'),
+  'We take your machine or ours from Almería to anywhere in Spain.',
+  'We transport construction machinery of any size: platforms, telehandlers, cranes, excavators or vehicles. You can book transport for your own machine, without renting anything from us, or for a machine you buy elsewhere. If you rent or buy a machine from Hermagas, delivery to the site is already included in the price.',
+  'Collection at origin and delivery to the site\nService across Spain, on a low-bed truck\nDate agreed with you\nCargo insurance during the journey'),
  (3, 'es', 'Reparación y montaje', 'Reparación y montaje de maquinaria en Almería',
-  'Reparamos y montamos maquinaria en nuestro taller de Almería: hidráulica, motor, frenos y seguridad.',
-  'Diagnóstico en el taller\nPresupuesto antes de empezar'),
+  'Reparamos y montamos maquinaria en nuestro taller del Pol. Ind. La Juaida.',
+  'Reparamos maquinaria de obra y elevación de cualquier marca, y montamos equipos y accesorios. Como el precio depende de la avería, este servicio no se compra directamente: se añade a la cesta y le enviamos un presupuesto sin compromiso. Si prefiere traer la máquina o verla con nosotros, le atendemos en el taller.',
+  'Diagnóstico de la avería en el taller\nHidráulica, motor, frenos y seguridad\nPresupuesto antes de empezar\nRecogida y entrega con nuestro camión, si lo necesita'),
  (3, 'en', 'Repair and assembly', 'Machinery repair and assembly in Almería',
-  'We repair and assemble machinery in our Almería workshop: hydraulics, engine, brakes and safety.',
-  'Diagnosis in the workshop\nQuote before we start');
+  'We repair and assemble machinery in our workshop at the La Juaida industrial estate.',
+  'We repair construction and lifting machinery of any brand, and we assemble equipment and attachments. As the price depends on the fault, this service cannot be bought directly: you add it to the basket and we send you a free quote. If you prefer to bring the machine or look at it with us, we will see you at the workshop.',
+  'Diagnosis of the fault in the workshop\nHydraulics, engine, brakes and safety\nQuote before we start\nCollection and delivery with our truck, if you need it');
 
 INSERT INTO servicio_tarifas (servicio_id, clave, tarifa, unidad, principal) VALUES
  (1, 'con_operador', 387.20, 'dia',      FALSE),

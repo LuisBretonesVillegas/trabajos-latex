@@ -46,3 +46,10 @@ function redirigir(string $direccion): void
   header('Location: ' . $direccion);
   exit;
 }
+
+/* Idioma de la página: 'es' o 'en'. Lo elige el usuario con el selector
+   de idioma y se guarda en la sesión (ver php/idiomas/). */
+function idioma(): string
+{
+  return $_SESSION['idioma'] ?? 'es';
+}
