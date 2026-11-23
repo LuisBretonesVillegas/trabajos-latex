@@ -275,3 +275,96 @@ El código de la web está en `web/`; el informe, en `SP5-Frontend.tex`.
       ya está entregada.
 - [ ] Entregar en la Actividad correspondiente dentro de su plazo (fecha sin confirmar).
 - [ ] Preparar la presentación en clase de la última sesión (grupos elegidos al azar).
+
+## SP6: lenguajes de servidor, servidores web y hosting
+
+Extraído del enunciado «SP 6 ¿Qué lenguajes y servidores web puedo utilizar?» (PDF del profesor).
+Dos sesiones: la primera parte (lenguajes y servidores web) y la segunda (hosting comercial).
+Las fechas del plan de trabajo del PDF son de 2020 (plantilla antigua): **fechas reales sin confirmar**.
+
+### Acciones que pide el enunciado (las cuatro primeras van en negrita en el PDF)
+
+- [ ] Principales lenguajes para programar en el servidor (backend); qué es un *framework* de
+      desarrollo; comparar los más extendidos hoy.
+- [ ] ¿Hay correspondencia entre el lenguaje del servidor, el sistema operativo y el servidor web?
+- [ ] Explicar cómo funciona un servidor web.
+- [ ] Características de las aplicaciones que se pueden instalar como servidor web: informe comparativo.
+- [ ] Elegir un servidor web de desarrollo acorde con la tecnología elegida (PHP + MySQL, ver SP5).
+- [ ] Instalarlo en el ordenador de **cada miembro** del equipo.
+- [ ] Publicar la web del cliente en uno de los servidores de desarrollo y diseñar un procedimiento
+      para que **todos los miembros** puedan actualizarla.
+- [ ] Informe: tipos de servidor que se pueden contratar (compartido, VPS, dedicado, cloud) y
+      servicios habituales de un hosting comercial (dominios, copias de seguridad, cloud…) que debe
+      conocer el cliente.
+- [ ] Buscar hostings comerciales y compararlos para aconsejar al cliente el más adecuado.
+- [ ] Informe para el cliente sobre el hosting recomendado: costes y condiciones de mantenimiento.
+- [ ] «En su caso», contratar el hosting y alojar la web del cliente (y en entregables: «servicio de
+      hosting comercial contratado y web publicada»). **Ambiguo: confirmar con el profesor si es
+      obligatorio contratar (cuesta dinero) o vale un hosting gratuito.**
+
+### Sesión 1: revisión de lo del SP5 por el profesor
+
+- [ ] El profesor revisa menú, formularios, filtros **e idioma** (sitemaps, frames, roadmap UX).
+      **La web no tiene todavía selector de idioma ni versión en otro idioma**: falta.
+      (Coincide con el criterio de buenas prácticas «Selector de idioma», también sin hacer.)
+- [ ] Programación en JavaScript de formularios, menús, filtros **e idioma** (SP5).
+
+### Entregables
+
+- [ ] PowerPoint: comparativa de tecnologías de programación en servidor y comparativa de
+      servidores web y sus características (en negrita en el PDF).
+- [ ] PowerPoint: comparativa de tipos de hosting comercial y servicios que suelen ofrecer.
+- [ ] Informe: hostings comerciales disponibles para la tecnología de la web, coste de contratación,
+      crecimiento y mantenimiento.
+- [ ] Servidor web de desarrollo instalado en el ordenador de cada miembro y un servidor común para
+      publicar la web y actualizarla.
+- [ ] Hosting comercial contratado y web publicada (ver ambigüedad arriba).
+- [ ] Publicado en el portafolio como máximo **7 días después** de cada sesión.
+
+## SP7: acceso a la base de datos (capa de lógica y de datos)
+
+Extraído del enunciado «SP 7 Acceso a la BD» (PDF del profesor). Tres sesiones; fechas del PDF
+de 2020, **reales sin confirmar**. Base de datos de partida: `HermagasSLTW.sql` (en Descargas,
+no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
+
+### Objetivo (enunciado): la web debe poder
+
+- [ ] Guardar los usuarios y sus perfiles de acceso, y distinguirlos al iniciar sesión
+      (Visitante, Cliente registrado, Administrador).
+- [ ] Guardar los usuarios nuevos que se registren.
+- [ ] Dar de alta productos (máquinas, servicios, trabajos…).
+- [ ] Recuperar información para editarla y volver a guardarla.
+- [ ] Recuperar información para hacer listados (productos, clientes, etc.).
+
+### Acciones que pide el enunciado
+
+- [ ] Buscar las aplicaciones de bases de datos disponibles y elegir una compatible con el resto
+      de tecnologías (PHP → MySQL/MariaDB).
+- [ ] Diseñar la estructura de la base de datos con los requisitos del cliente (revisar
+      `HermagasSLTW.sql` contra las 46 páginas).
+- [ ] Diseñar la base de datos para una web **en varios idiomas** (el SQL actual no lo contempla).
+- [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**.
+- [ ] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**.
+- [ ] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**
+      (el catálogo ya ordena en JavaScript: comprobar y documentarlo).
+- [ ] Buscar cómo abrir una sesión para comunicar la capa lógica con la base de datos (conexión
+      PHP–MySQL, p. ej. PDO).
+- [ ] Programar toda la capa lógica para cumplir todos los requisitos del cliente.
+
+### Plan de trabajo
+
+- [ ] Sesión 9: tres equipos presentan su solución del SP7.
+- [ ] Sesión 10: cada equipo presenta el diseño de su capa de presentación y de su base de datos.
+- [ ] Sesión 11: se consensúa la rúbrica de evaluación del problema global (añadirla aquí cuando exista).
+
+### Entregables
+
+- [ ] PowerPoint: bases de datos disponibles y su comparación; protocolo del carrito y del pago
+      (incluidos los medios de pago); estructura de base de datos para web multiidioma.
+- [ ] Capa de lógica y de datos del cliente programada.
+- [ ] Publicado en el portafolio como máximo **7 días después** de cada sesión.
+
+### Resultados de aprendizaje comprobables (SP6 y SP7)
+
+- [ ] Aportar e investigar nuevas fuentes de información (bibliografía en cada informe).
+- [ ] Identificar y justificar los puntos fuertes y débiles de la solución.
