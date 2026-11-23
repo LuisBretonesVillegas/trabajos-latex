@@ -289,8 +289,10 @@ Las fechas del plan de trabajo del PDF son de 2020 (plantilla antigua): **fechas
 - [ ] ¿Hay correspondencia entre el lenguaje del servidor, el sistema operativo y el servidor web?
 - [ ] Explicar cómo funciona un servidor web.
 - [ ] Características de las aplicaciones que se pueden instalar como servidor web: informe comparativo.
-- [ ] Elegir un servidor web de desarrollo acorde con la tecnología elegida (PHP + MySQL, ver SP5).
-- [ ] Instalarlo en el ordenador de **cada miembro** del equipo.
+- [x] Elegir un servidor web de desarrollo acorde con la tecnología elegida: **XAMPP 8.2** (Apache,
+      PHP 8.2 y MariaDB), decidido el 23/11/2026. Falta justificarlo en el informe del SP6.
+- [ ] Instalarlo en el ordenador de **cada miembro** del equipo. Hecho en el de Luis (23/11/2026);
+      faltan los otros dos (instrucciones en Guia-Equipo.tex, apartado «El servidor de desarrollo: XAMPP»).
 - [ ] Publicar la web del cliente en uno de los servidores de desarrollo y diseñar un procedimiento
       para que **todos los miembros** puedan actualizarla.
 - [ ] Informe: tipos de servidor que se pueden contratar (compartido, VPS, dedicado, cloud) y
@@ -339,17 +341,28 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 ### Acciones que pide el enunciado
 
 - [ ] Buscar las aplicaciones de bases de datos disponibles y elegir una compatible con el resto
-      de tecnologías (PHP → MySQL/MariaDB).
+      de tecnologías. Elegida **MariaDB** (la de XAMPP, compatible con MySQL); falta la comparativa
+      para el PowerPoint.
 - [ ] Diseñar la estructura de la base de datos con los requisitos del cliente (revisar
       `HermagasSLTW.sql` contra las 46 páginas).
-- [ ] Diseñar la base de datos para una web **en varios idiomas** (el SQL actual no lo contempla).
+- [x] Diseñar la base de datos para una web **en varios idiomas**: tabla `idiomas` y tablas
+      `*_textos` por idioma en `bd/hermagas.sql` (23/11/2026). Idiomas: español e inglés.
 - [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**.
 - [ ] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**.
 - [ ] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**
       (el catálogo ya ordena en JavaScript: comprobar y documentarlo).
-- [ ] Buscar cómo abrir una sesión para comunicar la capa lógica con la base de datos (conexión
-      PHP–MySQL, p. ej. PDO).
+- [x] Buscar cómo abrir una sesión para comunicar la capa lógica con la base de datos: PDO con
+      consultas preparadas, en `web/php/bd.php` (23/11/2026). Falta explicarlo en el PowerPoint.
 - [ ] Programar toda la capa lógica para cumplir todos los requisitos del cliente.
+
+### Decisiones del grupo para el SP6 y el SP7 (23/11/2026)
+
+- [x] Backend en **PHP con `require`** de los marcos: las 46 páginas pasan a `.php` y se retira
+      `montar.js` (comprobado que generan el mismo HTML).
+- [x] Pago con tarjeta mediante una **pasarela simulada** propia (tipo Redsys).
+- [x] Publicar en un **hosting gratuito** con PHP y MySQL; el informe recomienda el de pago.
+- [x] Web en **español e inglés**.
+- [x] Base de datos v2 en `bd/hermagas.sql` (la original del grupo, en `bd/hermagas-original.sql`).
 
 ### Plan de trabajo
 

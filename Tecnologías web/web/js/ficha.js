@@ -3,7 +3,7 @@
    1. Galería de fotos: la miniatura pulsada pasa a ser la foto grande.
    2. Cálculo del importe según la opción elegida y las fechas.
    3. Ficha de máquina: se pinta con los datos de la máquina que indica
-      la dirección (maquina.html?maquina=plataforma-de-tijera-12-m).
+      la dirección (maquina.php?maquina=plataforma-de-tijera-12-m).
    ===================================================================== */
 
 'use strict';

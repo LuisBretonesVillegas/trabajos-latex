@@ -45,7 +45,7 @@ function desplegar(boton, abierto) {
    niveles, para no recoger nunca el que contiene la página actual. */
 
 const paginaActual = document.body.dataset.pagina;
-const direccionActual = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+const direccionActual = (window.location.pathname.split('/').pop() || 'index.php') + window.location.search;
 
 /* Dos subopciones pueden llevar a la misma página con distinto filtro
    («Pendientes de Hermagas» y «Todos los presupuestos»): se marca la que

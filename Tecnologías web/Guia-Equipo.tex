@@ -313,20 +313,20 @@ Una página web son tres lenguajes que trabajan juntos. Una comparación útil e
   \endhead
   \bottomrule
   \endlastfoot
-  HTML & Paredes y habitaciones & Dice qué hay en la página: títulos, párrafos, enlaces, fotos, formularios. Ficheros \texttt{.html}. \\
+  HTML & Paredes y habitaciones & Dice qué hay en la página: títulos, párrafos, enlaces, fotos, formularios. Lo escribe PHP en los ficheros \texttt{.php} de \nolinkurl{web/}. \\
   CSS & Pintura y muebles & Dice cómo se ve: colores, letras, tamaños, qué va al lado de qué, cómo cambia en el móvil. Ficheros \texttt{.css} de \nolinkurl{web/css/}. \\
   JavaScript & Electricidad & Dice qué pasa cuando el usuario hace algo: abrir un menú, filtrar el catálogo, comprobar un formulario. Ficheros \texttt{.js} de \nolinkurl{web/js/}. \\
 \end{longtable}
 \finfilasazules
 
-El navegador descarga el HTML, ve que pide unos CSS y unos JS, los descarga también y lo junta todo. No hace falta ningún programa especial: \textbf{para ver nuestra web basta con hacer doble clic en \nolinkurl{web/index.html}}.
+El navegador descarga el HTML, ve que pide unos CSS y unos JS, los descarga también y lo junta todo. Desde el 23/11/2026 el HTML lo genera \textbf{PHP en el servidor}, así que la web ya no se abre con doble clic: hay que tener arrancado el servidor de desarrollo (XAMPP) y entrar en \url{http://localhost/hermagas/} (\cref{sec:guia-xampp}).
 
 \subsection{HTML: etiquetas y atributos}
 
 HTML se escribe con \textbf{etiquetas} entre \texttt{< >}. Casi todas se abren y se cierran (\texttt{<p>} \ldots\ \texttt{</p>}) y lo de dentro es su contenido. Dentro de la etiqueta de apertura van los \textbf{atributos}, que dan datos extra. Ejemplo real de la cabecera:
 
 \begin{lstlisting}[language=HTML,numbers=none]
-<a class="boton boton--gris" href="acceso.html">
+<a class="boton boton--gris" href="acceso.php">
   <span class="icono icono-usuario" aria-hidden="true"></span> Acceder
 </a>
 \end{lstlisting}
@@ -431,17 +431,18 @@ En Edge o Chrome, \textbf{F12} abre las herramientas de desarrollo:
   \nolinkurl{CRITERIOS.md} & Lo que pide el profesor y lo que ha decidido el grupo, como lista de comprobación. \\
   \nolinkurl{build/} & PDFs generados al compilar. \textbf{No se toca.} \\
   \nolinkurl{figuras/} & Imágenes de los informes (mockups, capturas). \\
-  \nolinkurl{web/plantillas/paginas/} & \textbf{El contenido de cada página. Aquí se editan las páginas.} \\
-  \nolinkurl{web/plantillas/marcos/} & Lo común a varias páginas (cabecera, menú, pie, menú lateral). Se edita aquí. \\
-  \nolinkurl{web/*.html}, \nolinkurl{web/admin/}, \nolinkurl{web/cliente/} & Las páginas ya montadas. \textbf{No se editan a mano}: se generan con \nolinkurl{montar.js} (\cref{sec:guia-montaje}). Cada una lo avisa en su segunda línea. \\
-  \nolinkurl{web/herramientas/montar.js} & El programa que monta las páginas. \\
+  \nolinkurl{bd/hermagas.sql} & \textbf{La base de datos}: tablas y datos de ejemplo (\cref{sec:guia-bd}). Se carga entera en MariaDB. \\
+  \nolinkurl{bd/hermagas-original.sql} & La base de datos tal como la diseñó el grupo, antes del SP7. Solo de consulta. \\
+  \nolinkurl{web/*.php}, \nolinkurl{web/admin/}, \nolinkurl{web/cliente/} & \textbf{Las páginas. Aquí se editan.} Cada una solo con su contenido (\cref{sec:guia-montaje}). \\
+  \nolinkurl{web/php/marcos/} & Lo común a varias páginas (cabecera, menú, pie, menú lateral), partido en «arriba» y «abajo». Se edita aquí. \\
+  \nolinkurl{web/php/} & El código del servidor: arranque, configuración, conexión con la base de datos, sesión y funciones de ayuda (\cref{sec:guia-php}). \\
   \nolinkurl{web/css/} & Los estilos (\cref{sec:guia-css}). \\
   \nolinkurl{web/js/} & El comportamiento (\cref{sec:guia-js}). \\
   \nolinkurl{web/img/} & Fotos, logotipo (\nolinkurl{marca.svg}) e icono de la pestaña (\nolinkurl{favicon.svg}). \\
 \end{longtable}
 \finfilasazules
 
-Las páginas siguen la numeración de los árboles de contenidos del SP4: \nolinkurl{index.html} es \O\ del Visitante, \nolinkurl{maquinaria.html} es 1, \nolinkurl{maquina.html} es 1.1, etc. La tabla completa está en el apartado «Páginas programadas» del SP5.
+Las páginas siguen la numeración de los árboles de contenidos del SP4: \nolinkurl{index.php} es \O\ del Visitante, \nolinkurl{maquinaria.php} es 1, \nolinkurl{maquina.php} es 1.1, etc. La tabla completa está en el apartado «Páginas programadas» del SP5.
 
 % ---------------------------------------------------------------
 \section{Cómo se fabrican las páginas}
@@ -451,43 +452,46 @@ Las páginas siguen la numeración de los árboles de contenidos del SP4: \nolin
 
 Las 46 páginas tienen la misma cabecera, el mismo menú y el mismo pie. HTML no sabe «incluir» un trozo de otro fichero, así que, escritas a mano, habría que copiar esos trozos 46 veces; y para añadir una opción al menú habría que cambiar 46 ficheros sin olvidarse ninguno.
 
-\subsection{La solución: marcos y páginas}
+\subsection{La solución: marcos y páginas, con PHP}
 
-Cada página se escribe \textbf{una sola vez y solo con lo suyo}, en \nolinkurl{web/plantillas/paginas/}. Lo común está en un \textbf{marco}, en \nolinkurl{web/plantillas/marcos/}. Un programita, \nolinkurl{web/herramientas/montar.js}, mete cada página dentro de su marco y escribe el \texttt{.html} final. Hay cuatro marcos:
+Cada página se escribe \textbf{una sola vez y solo con lo suyo}, en su fichero \texttt{.php} de \nolinkurl{web/}. Lo común está en un \textbf{marco}, en \nolinkurl{web/php/marcos/}, partido en dos trozos: lo que va \emph{antes} del contenido (\texttt{-arriba.php}: \texttt{<head>}, cabecera, menú) y lo que va \emph{después} (\texttt{-abajo.php}: pie, capas y guiones). Hay cuatro marcos:
 
 \begin{itemize}
-  \item \nolinkurl{sitio.html}: la web pública (cabecera con menú, pie, aviso de \emph{cookies}, «Ir arriba»).
-  \item \nolinkurl{suelta.html}: páginas sin cabecera ni pie (los accesos).
-  \item \nolinkurl{panel-admin.html} y \nolinkurl{panel-cliente.html}: barra superior y menú lateral de cada panel.
+  \item \texttt{sitio}: la web pública (cabecera con menú, pie, aviso de \emph{cookies}, «Ir arriba»).
+  \item \texttt{suelta}: páginas sin cabecera ni pie (los accesos).
+  \item \texttt{panel-admin} y \texttt{panel-cliente}: barra superior y menú lateral de cada panel.
 \end{itemize}
 
-Cada página empieza con una \textbf{ficha} entre \texttt{<!-{}-} y \texttt{-{}->} que dice su título, su descripción para Google, qué marco usa, qué opción del menú se marca y qué ficheros JavaScript carga:
+Cada página empieza con un bloque de PHP que carga lo común, rellena la \textbf{ficha} de la página (\texttt{\$pagina}) y abre el marco; y termina cerrándolo:
 
-\begin{lstlisting}[language=HTML,numbers=none]
-<!--
-titulo: Venta y alquiler de maquinaria en Almería | Hermagas SL
-descripcion: Catálogo de maquinaria de Hermagas: plataformas elevadoras, ...
-marco: sitio
-pagina: maquinaria
-guiones: datos.js sitio.js catalogo.js
--->
+\begin{lstlisting}[language=PHP,numbers=none]
+<?php
+require __DIR__ . '/php/arranque.php';   // configuración, base de datos y sesión
+$base = '';                              // ruta hasta web/ ('../' en admin/ y cliente/)
+
+$pagina = [
+  'titulo'      => 'Venta y alquiler de maquinaria en Almería | Hermagas SL',
+  'descripcion' => 'Catálogo de maquinaria de Hermagas: ...',
+  'marco'       => 'sitio',              // qué marco usa
+  'pagina'      => 'maquinaria',         // qué opción del menú se marca
+  'seccion'     => '',
+  'guiones'     => ['datos.js', 'sitio.js', 'catalogo.js'],
+];
+require RAIZ . '/php/marcos/abrir.php';   // escribe el <head>, la cabecera y el menú
+?>
   <main id="contenido">
-    ... contenido propio de la página ...
+    ... contenido propio de la página (HTML normal) ...
+  </main>
+<?php require RAIZ . '/php/marcos/cerrar.php'; ?>   // escribe el pie y los guiones
 \end{lstlisting}
 
-En el marco hay huecos como \texttt{\{\{titulo\}\}}, \texttt{\{\{contenido\}\}} o \texttt{\{\{guiones\}\}}, y \nolinkurl{montar.js} los rellena con lo de la ficha. \texttt{\{\{base\}\}} es la ruta hasta la carpeta \nolinkurl{web/}: vacía para las páginas de la raíz y \texttt{../} para las de \nolinkurl{admin/} y \nolinkurl{cliente/}, para que las rutas a \nolinkurl{css/} y \nolinkurl{img/} funcionen desde cualquier carpeta.
+Dentro del marco, \texttt{<?= e(\$pagina['titulo']) ?>} escribe el título de la ficha en su sitio. \texttt{\$base} es la ruta hasta la carpeta \nolinkurl{web/}: vacía para las páginas de la raíz y \texttt{../} para las de \nolinkurl{admin/} y \nolinkurl{cliente/}, para que las rutas a \nolinkurl{css/} y \nolinkurl{img/} funcionen desde cualquier carpeta.
 
-\subsection{Cómo se ejecuta}
+\subsection{Cómo se ve}
 
-Hace falta tener instalado \textbf{Node.js} (\url{https://nodejs.org}, versión LTS). Desde una terminal en la carpeta \nolinkurl{web/}:
+Con XAMPP arrancado (\cref{sec:guia-xampp}), se abre \url{http://localhost/hermagas/} en el navegador. Cada vez que se pide una página, Apache le pasa el \texttt{.php} a PHP, que junta marco y contenido, consulta la base de datos si hace falta y devuelve el HTML. Por eso \textbf{ya no hay que «montar» nada}: se guarda el fichero y se recarga el navegador (Ctrl+F5).
 
-\begin{lstlisting}[language=bash,numbers=none]
-node herramientas/montar.js
-\end{lstlisting}
-
-Responde «46 páginas montadas» (o las que haya). \textbf{Hay que ejecutarlo después de cada cambio en \nolinkurl{plantillas/}}; si no, el \texttt{.html} que abre el navegador sigue siendo el viejo. Los cambios en \nolinkurl{css/}, \nolinkurl{js/} e \nolinkurl{img/} no necesitan montar: basta con recargar el navegador (Ctrl+F5).
-
-\textbf{Por qué así y no de otra forma:} no usa ninguna librería (solo Node.js, que necesitaremos de todas formas para el \emph{backend}); el resultado son páginas HTML normales que se abren sin servidor; y cuando exista el servidor, los marcos y las páginas pasarán a ser sus plantillas sin rehacerlas.
+\textbf{Por qué así} (decisión del 23/11/2026): hasta ese día lo hacía un programa de Node.js, \nolinkurl{herramientas/montar.js}, que escribía 46 \texttt{.html} estáticos. Con PHP, el servidor hace el mismo trabajo en cada visita y además puede meter en la página los datos de la base de datos y el idioma elegido. La conversión se hizo con un programa y se comprobó que las 46 páginas PHP dan \emph{exactamente} el mismo HTML que las estáticas. \nolinkurl{montar.js} y \nolinkurl{plantillas/} se retiraron (siguen en el historial de git).
 
 % ---------------------------------------------------------------
 \section{Los estilos (CSS)}
@@ -582,7 +586,7 @@ Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden import
 
 \textbf{Los datos van separados de la página.} Las máquinas no están escritas en el HTML del catálogo: están en \nolinkurl{datos.js} y \nolinkurl{catalogo.js} crea una tarjeta por máquina con \texttt{tarjetaMaquina()} (en \nolinkurl{sitio.js}). Para añadir una máquina de ejemplo se añade una línea a \texttt{MAQUINAS}; no se toca el HTML. Cuando haya servidor, \texttt{MAQUINAS} se sustituirá por una consulta a la base de datos y lo demás seguirá igual.
 
-\textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.html?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.html?maquina=plataforma-de-tijera-12-m}). Ese trozo final es el \texttt{slug}: el nombre en minúsculas, sin tildes y con guiones.
+\textbf{La dirección guarda el estado.} El catálogo escribe los filtros en la dirección (\nolinkurl{maquinaria.php?modalidad=alquiler&tipo=grua}), así que un filtro se puede copiar, enviar o enlazar desde Inicio. La ficha sabe qué máquina enseñar porque lo dice la dirección (\nolinkurl{maquina.html?maquina=plataforma-de-tijera-12-m}). Ese trozo final es el \texttt{slug}: el nombre en minúsculas, sin tildes y con guiones.
 
 \textbf{Todo lo que llega de fuera se filtra.} Lo que viene en la dirección lo puede escribir cualquiera, así que se trata como un formulario: solo se aceptan valores de una lista cerrada (los tipos y estados que existen) y longitudes limitadas. Lo mismo con \texttt{textContent} en lugar de \texttt{innerHTML}.
 
@@ -599,7 +603,7 @@ Lo dice la línea \texttt{guiones:} de la ficha de cada página. El orden import
 En el HTML, el formulario lleva \texttt{data-validar} y cada campo lleva \texttt{data-filtro} con el nombre de su filtro, más un hueco para el mensaje de error con el mismo \texttt{id} acabado en \texttt{-error}:
 
 \begin{lstlisting}[language=HTML,numbers=none]
-<form data-validar data-destino="cesta-gracias.html">
+<form data-validar data-destino="cesta-gracias.php">
   <div class="campo">
     <label for="telefono">Teléfono</label>
     <input class="campo__control" id="telefono" name="telefono" required
@@ -642,12 +646,101 @@ El 16/11/2026 el grupo eligió Node.js con Express, pero el 23/11/2026 los profe
 
 \begin{itemize}
   \item \textbf{PHP} es un lenguaje que se ejecuta en el servidor: el navegador nunca lo ve, solo recibe el HTML que PHP genera. Un fichero \texttt{.php} es HTML normal con trozos de código entre \texttt{<?php} y \texttt{?>}.
-  \item \textbf{Lo que ya tenemos se aprovecha.} Los marcos y páginas de \nolinkurl{plantillas/} pasan a ser ficheros PHP que se juntan con \texttt{include}, que hace lo mismo que hoy hace \nolinkurl{montar.js}. El HTML, el CSS y el JavaScript del navegador no cambian.
+  \item \textbf{Lo que ya teníamos se ha aprovechado.} Los marcos y las páginas pasaron a ser ficheros PHP que se juntan con \texttt{require} (\cref{sec:guia-montaje}). El HTML, el CSS y el JavaScript del navegador no cambian.
   \item \textbf{MySQL} es la base de datos, ya diseñada en \nolinkurl{HermagasSLTW.sql}. Por eso los campos de nuestros datos de ejemplo y de los formularios se llaman igual que sus columnas.
-  \item \textbf{Para probarlo en el ordenador} hace falta un servidor con PHP y MySQL; lo más sencillo es instalar XAMPP, que trae los dos.
+  \item \textbf{Para probarlo en el ordenador} hace falta un servidor con PHP y MySQL: usamos XAMPP, que trae los dos (\cref{sec:guia-xampp}).
 \end{itemize}
 
-Cuando empiece esa fase, esta guía tendrá que crecer con un apartado del servidor, explicado al mismo nivel.
+\subsection{Las tres capas}
+\label{sec:guia-capas}
+
+El SP7 habla de tres capas. En nuestra web son:
+
+\begin{itemize}
+  \item \textbf{Capa de presentación}: lo que ve el usuario. HTML, CSS y JavaScript (\cref{sec:guia-css,sec:guia-js}).
+  \item \textbf{Capa de lógica}: PHP, en el servidor. Recibe lo que manda el navegador (un formulario, un clic en «Añadir a la cesta»), comprueba que está bien, decide qué hacer y genera la página de respuesta. Está en \nolinkurl{web/php/} y en el bloque de arriba de cada \texttt{.php}.
+  \item \textbf{Capa de datos}: la base de datos MariaDB (\cref{sec:guia-bd}). Guarda todo lo que tiene que durar: usuarios, máquinas, pedidos\ldots
+\end{itemize}
+
+La presentación \textbf{nunca} habla con la base de datos directamente: siempre pasa por PHP, que es quien decide qué se puede leer o cambiar y quién puede hacerlo.
+
+\subsection{El servidor de desarrollo: XAMPP}
+\label{sec:guia-xampp}
+
+\textbf{XAMPP} instala en el ordenador, de una vez, tres programas: \textbf{Apache} (el servidor web, que recibe las peticiones del navegador), \textbf{PHP} (que ejecuta los \texttt{.php}) y \textbf{MariaDB} (la base de datos, compatible con MySQL). Se instala en \texttt{C:\textbackslash xampp}.
+
+Para trabajar:
+
+\begin{enumerate}
+  \item Abrir el \textbf{XAMPP Control Panel} y pulsar \textbf{Start} en \emph{Apache} y en \emph{MySQL}. Los dos se ponen en verde.
+  \item La primera vez, cargar la base de datos: en \url{http://localhost/phpmyadmin} $\to$ Importar $\to$ elegir \nolinkurl{bd/hermagas.sql}. O desde una terminal:
+\begin{lstlisting}[language=bash,numbers=none]
+C:\xampp\mysql\bin\mysql.exe -u root < bd/hermagas.sql
+\end{lstlisting}
+  Hay que repetirlo cada vez que cambie \nolinkurl{hermagas.sql}. \textbf{Borra la base de datos y la crea de nuevo}, con los datos de ejemplo.
+  \item La primera vez, enlazar XAMPP con nuestra carpeta: Apache sirve lo que hay en \texttt{C:\textbackslash xampp\textbackslash htdocs}, así que se crea allí un acceso (una «unión de directorios») llamado \texttt{hermagas} que apunta a nuestra carpeta \nolinkurl{web/}. En PowerShell:
+\begin{lstlisting}[language=bash,numbers=none]
+New-Item -ItemType Junction -Path C:\xampp\htdocs\hermagas -Target "<ruta del proyecto>\Tecnologías web\web"
+\end{lstlisting}
+  \item Abrir \url{http://localhost/hermagas/}.
+\end{enumerate}
+
+\textbf{Usuarios de prueba} (solo existen en los datos de ejemplo): administrador \texttt{admin} con contraseña \texttt{Hermagas2026}; clientes, por ejemplo \texttt{maria@almanzora.es}, con contraseña \texttt{Cliente2026}.
+
+\subsection{La base de datos}
+\label{sec:guia-bd}
+
+Está en \nolinkurl{bd/hermagas.sql}: primero crea las tablas y después mete los datos de ejemplo (los mismos que enseñaba la web). Parte de la que diseñó el grupo (\nolinkurl{bd/hermagas-original.sql}) con estos cambios del SP7:
+
+\begin{itemize}
+  \item \textbf{Varios idiomas.} Una tabla \texttt{idiomas} (español e inglés) y, para cada tabla con textos que ve el público, otra con los textos de cada idioma: \texttt{maquina\_textos}, \texttt{caracteristica\_textos}, \texttt{servicio\_textos} y \texttt{trabajo\_textos}. Por ejemplo, la máquina 1 tiene \emph{una} fila en \texttt{maquinas} (precio, año, estado\ldots) y \emph{dos} en \texttt{maquina\_textos}: la de \texttt{es} («Plataforma de tijera 12 m») y la de \texttt{en} («12 m scissor lift»). Para añadir un idioma basta con una fila en \texttt{idiomas} y los textos traducidos: \textbf{no hay que cambiar ninguna tabla}. Si falta una traducción, la web enseña el español.
+  \item \textbf{Tarifas de los servicios} (\texttt{servicio\_tarifas}): con o sin operador, por día o por hora, el kilómetro y el mínimo del transporte. Antes cada servicio tenía una sola tarifa y la web ya enseñaba varias.
+  \item \textbf{Conversación del presupuesto} (\texttt{presupuesto\_mensajes}): cada respuesta de Hermagas y cada «pedir otro» del cliente.
+  \item \textbf{Pagos} (\texttt{pagos}): cada intento en la pasarela, aceptado o denegado. De la tarjeta solo se guardan los cuatro últimos dígitos.
+  \item \textbf{Precio de cada artículo} (\texttt{datos\_items.importe\_linea}): se guarda el precio del momento de la compra, para que el pedido no cambie si luego cambia la tarifa.
+  \item \textbf{Mensajes del formulario de contacto} (\texttt{mensajes\_contacto}) e \textbf{idioma preferido} de cada usuario (\texttt{usuarios.idioma}).
+\end{itemize}
+
+Los textos fijos de la interfaz (menús, botones, avisos) no van en la base de datos sino en un fichero por idioma en \nolinkurl{web/php/idiomas/}: cambian solo cuando cambia la web, no cuando el administrador edita el catálogo.
+
+\subsection{El código PHP común}
+\label{sec:guia-php}
+
+\filasazules
+\begin{longtable}{L{4.2cm}L{10.8cm}}
+  \caption{Ficheros de \nolinkurl{web/php/}.\label{tab:guia-php}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Qué hace} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fichero} & \textbf{Qué hace} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  \nolinkurl{arranque.php} & Lo primero que carga cada página: incluye los demás ficheros de esta tabla. Define \texttt{RAIZ}, la carpeta \nolinkurl{web/} en el disco. \\
+  \nolinkurl{config.php} & Datos de conexión de la base de datos del ordenador de desarrollo (usuario \texttt{root} sin contraseña). En el hosting, los suyos van en \nolinkurl{config.local.php}, que \textbf{no se sube a git} porque lleva contraseñas (hay un ejemplo en \nolinkurl{config.local.ejemplo.php}). \\
+  \nolinkurl{bd.php} & La conexión con la base de datos (PDO) y cuatro funciones para usarla: \texttt{consultar}, \texttt{consultar\_una}, \texttt{ejecutar} y \texttt{en\_transaccion}. \\
+  \nolinkurl{sesion.php} & Arranca la sesión del usuario y el \emph{token} contra CSRF de los formularios. \\
+  \nolinkurl{funciones.php} & Ayudas para escribir la página: \texttt{e()} (escapar textos), \texttt{euros()}, \texttt{fecha()}, \texttt{numero()}, \texttt{campo()} y \texttt{redirigir()}. \\
+  \nolinkurl{marcos/} & Los cuatro marcos, y \nolinkurl{abrir.php} y \nolinkurl{cerrar.php}, que eligen el de cada página. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Tres reglas de seguridad} que hay que seguir siempre:
+
+\begin{enumerate}
+  \item \textbf{Nunca meter un valor dentro del texto de una consulta SQL.} Se ponen interrogaciones y los valores aparte:
+\begin{lstlisting}[language=PHP,numbers=none]
+// BIEN: el valor viaja aparte y no se puede colar SQL
+$maquina = consultar_una('SELECT * FROM maquinas WHERE id = ?', [$id]);
+// MAL: si $id es "1 OR 1=1" se lee toda la tabla (inyección SQL)
+$maquina = consultar_una("SELECT * FROM maquinas WHERE id = $id");
+\end{lstlisting}
+  \item \textbf{Escapar con \texttt{e()} todo lo que se escribe en la página} y viene de la base de datos o del usuario: \texttt{<?= e(\$maquina['nombre']) ?>}. Así, si alguien escribe \texttt{<script>} en un formulario, se ve como texto y no se ejecuta (XSS).
+  \item \textbf{Las contraseñas no se guardan nunca}: se guarda su \emph{hash} con \texttt{password\_hash()} y se comprueban con \texttt{password\_verify()}.
+\end{enumerate}
 
 % ---------------------------------------------------------------
 \section{Recetas}
@@ -656,10 +749,9 @@ Cuando empiece esa fase, esta guía tendrá que crecer con un apartado del servi
 \subsection{Cambiar un texto de una página}
 
 \begin{enumerate}
-  \item Abrir la página en \nolinkurl{web/plantillas/paginas/} (no la de \nolinkurl{web/}).
-  \item Cambiar el texto. Si está en la cabecera, el menú o el pie, está en \nolinkurl{web/plantillas/marcos/}.
-  \item En la carpeta \nolinkurl{web/}: \texttt{node herramientas/montar.js}.
-  \item Abrir la página en el navegador y comprobarla en escritorio y en móvil.
+  \item Abrir la página \texttt{.php} en \nolinkurl{web/}. Si el texto está en la cabecera, el menú o el pie, está en \nolinkurl{web/php/marcos/}. Si es un dato del catálogo (nombre o precio de una máquina\ldots), se cambia desde el panel del administrador, no en el código.
+  \item Cambiar el texto y guardar.
+  \item Recargar la página en \url{http://localhost/hermagas/} y comprobarla en escritorio y en móvil.
   \item Anotar el cambio en el registro (\cref{sec:guia-cambios}).
 \end{enumerate}
 
@@ -670,11 +762,11 @@ Si es un color de la marca o de un estado, se cambia la variable en \nolinkurl{c
 \subsection{Añadir una página nueva}
 
 \begin{enumerate}
-  \item Copiar en \nolinkurl{web/plantillas/paginas/} una página parecida y renombrarla.
-  \item Cambiar su ficha: título único (acabado en «\texttt{| Hermagas SL}»), descripción, marco y guiones.
+  \item Copiar en \nolinkurl{web/} (o en \nolinkurl{admin/} o \nolinkurl{cliente/}) una página \texttt{.php} parecida y renombrarla.
+  \item Cambiar su ficha \texttt{\$pagina}: título único (acabado en «\texttt{| Hermagas SL}»), descripción, marco y guiones.
   \item Escribir el contenido dentro de \texttt{<main id={\textquotedbl}contenido{\textquotedbl}>}.
   \item Enlazarla desde donde toque (menú en el marco, mapa del sitio, pie).
-  \item Montar, probar, y anotarla en el registro y en la tabla de páginas del SP5.
+  \item Probarla, y anotarla en el registro y en la tabla de páginas del SP5.
 \end{enumerate}
 
 \subsection{Añadir un campo a un formulario}
@@ -684,10 +776,11 @@ Copiar un bloque \texttt{<div class={\textquotedbl}campo{\textquotedbl}>} del mi
 \subsection{Si algo no funciona}
 
 \begin{enumerate}
-  \item ¿He montado después de cambiar \nolinkurl{plantillas/}? ¿He recargado con Ctrl+F5?
+  \item ¿Están Apache y MySQL en verde en el XAMPP Control Panel? ¿He recargado con Ctrl+F5?
+  \item Si la página sale en blanco o con un error de PHP, el mensaje dice fichero y línea. Si dice que no puede conectar con la base de datos, MySQL está parado o no se ha importado \nolinkurl{bd/hermagas.sql}.
   \item F12 $\to$ Consola: ¿hay un error en rojo? Dice fichero y línea.
   \item ¿El \texttt{id} que busca el JavaScript existe en la página y no está repetido?
-  \item ¿La página carga el JavaScript que necesita (línea \texttt{guiones:})?
+  \item ¿La página carga el JavaScript que necesita (\texttt{'guiones'} en su ficha)?
 \end{enumerate}
 
 % ---------------------------------------------------------------
@@ -714,7 +807,7 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   08/11/2026 & Grupo & Para pedir presupuesto hay que tener cuenta; el presupuesto se acepta, se negocia o se paga en el área del Cliente. & Elimina la «fase 2». \nolinkurl{acceso-cesta.html}, \nolinkurl{cliente/presupuesto.html}. \\
   16/11/2026 & Grupo & HTML, CSS y JavaScript nativos, sin \emph{frameworks} ni librerías. & Lo pide el SP5; web pequeña; carga rápida (criterio de \qty{2}{\second}); nada que actualizar. \\
   16/11/2026 & Grupo & \emph{Backend} con Node.js + Express + MySQL, no PHP. & Un solo lenguaje (JavaScript) en navegador y servidor. \Cref{sec:guia-servidor}. \\
-  16/11/2026 & Grupo & Las páginas se montan con \nolinkurl{montar.js} a partir de marcos y páginas. & No repetir cabecera, menú y pie en 46 ficheros. \Cref{sec:guia-montaje}. \\
+  16/11/2026 & Grupo & Las páginas se montan con \nolinkurl{montar.js} a partir de marcos y páginas (\textbf{sustituida el 23/11/2026} por PHP). & No repetir cabecera, menú y pie en 46 ficheros. \Cref{sec:guia-montaje}. \\
   16/11/2026 & Grupo & Todas las operaciones del Administrador van en el submenú lateral; los listados son solo de consulta. & Menú más claro (criterio del perfil de administrador). Cambia respecto al mockup. \nolinkurl{admin/}. \\
   16/11/2026 & Grupo & Compra en cuatro pasos (Cesta, Entrega, Datos, Pago); se añade \nolinkurl{cesta-datos.html}. & Así lo dicen la barra de pasos y el diagrama de flujo; el mockup se saltaba «Datos». Pendiente de confirmar. \\
   16/11/2026 & Grupo & La cesta y el inicio de sesión no se simulan. & Se harán de verdad con el servidor. \\
@@ -727,6 +820,12 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   23/11/2026 & Grupo & En los textos, coma en lugar del punto medio («·»); en los títulos de página, «\texttt{|}». & Más legible y más habitual en buscadores. \\
   23/11/2026 & Grupo & Documentar cada cambio el mismo día en esta guía. & Que todo el equipo entienda lo que se ha hecho. \Cref{sec:guia-proposito}. \\
   23/11/2026 & Profesores & \emph{Backend} en PHP + MySQL. \textbf{Cambia la decisión del 16/11/2026} (Node.js con Express). & Lo han indicado los profesores. \Cref{sec:guia-servidor}. \\
+  23/11/2026 & Grupo & Las páginas pasan a ser \texttt{.php} con marcos incluidos con \texttt{require}; se retiran \nolinkurl{montar.js} y \nolinkurl{plantillas/}. \textbf{Sustituye} a la decisión de montar las páginas con Node.js. & El servidor junta marco y contenido en cada visita y puede meter los datos y el idioma. \Cref{sec:guia-montaje}. \\
+  23/11/2026 & Grupo & Servidor de desarrollo: XAMPP (Apache, PHP 8.2 y MariaDB). & Trae todo lo necesario en un instalador, para Windows, y es lo que piden la mayoría de hostings con PHP. \Cref{sec:guia-xampp}. \\
+  23/11/2026 & Grupo & Web en español e inglés; la base de datos admite más idiomas sin cambiar tablas. & Lo pide el SP7 (web multiidioma) y el criterio «selector de idioma». \Cref{sec:guia-bd}. \\
+  23/11/2026 & Grupo & Pago con tarjeta mediante una \textbf{pasarela simulada} propia que imita a Redsys. & El SP7 pide programar el pago con tarjeta; así no hace falta abrir cuentas en ninguna pasarela real. \\
+  23/11/2026 & Grupo & Publicar la web en un hosting \textbf{gratuito} con PHP y MySQL; el informe del SP6 recomienda el de pago. & El SP6 pide «en su caso» contratar hosting; gratis se cumple sin gastar dinero. \\
+  23/11/2026 & Grupo & Base de datos v2 (\nolinkurl{bd/hermagas.sql}): textos por idioma, tarifas de servicios, mensajes de presupuesto, pagos, contacto y precio por artículo. & Lo que necesitan las páginas y el SP7. \Cref{sec:guia-bd}. \\
   23/11/2026 & Grupo & Sin etiquetas de relleno («Servicio», «Todo en una sola empresa», «Más solicitado») ni sombra fija en cajas y tarjetas. & Solo se deja lo que da información; menos ruido visual. \\
 \end{longtable}
 \finfilasazules
@@ -801,6 +900,16 @@ Cambios en unos 100 ficheros (las 46 plantillas, los 46 \texttt{.html} montados,
 
 Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio de \nolinkurl{js/admin.js}. Regla de documentar cada cambio añadida al \nolinkurl{CLAUDE.md} de la carpeta. Los cambios del 23/11/2026 se añaden también, resumidos en cuatro filas, al registro de trabajo del informe SP5 (el que lee el profesor).
 
+\subsection{23/11/2026: backend en PHP, fase 1 (servidor, base de datos y páginas PHP)}
+
+\begin{itemize}
+  \item XAMPP 8.2 instalado (Apache, PHP 8.2 y MariaDB) y enlazado con \nolinkurl{web/} en \url{http://localhost/hermagas/} (\cref{sec:guia-xampp}).
+  \item Base de datos v2 en \nolinkurl{bd/hermagas.sql}, con los cambios de \cref{sec:guia-bd} y los datos de ejemplo de la web. Contraseñas de prueba con \emph{hash} de verdad. La original del grupo se guarda como \nolinkurl{bd/hermagas-original.sql}, y su diagrama en \nolinkurl{figuras/bd-diagrama-original.png}.
+  \item Código común del servidor en \nolinkurl{web/php/} (\cref{tab:guia-php}).
+  \item Las 46 páginas pasan de \texttt{.html} a \texttt{.php}, y los marcos a \nolinkurl{web/php/marcos/}. Todos los enlaces internos cambian de \texttt{.html} a \texttt{.php}, también los que escriben \nolinkurl{ficha.js}, \nolinkurl{panel.js} y \nolinkurl{sitio.js}. Comprobado: las 46 páginas PHP dan el mismo HTML que las estáticas.
+  \item Se retiran \nolinkurl{web/herramientas/montar.js}, \nolinkurl{web/plantillas/} y los 46 \texttt{.html}. Se añade \nolinkurl{web/.gitignore} para no subir \nolinkurl{config.local.php}.
+\end{itemize}
+
 % ---------------------------------------------------------------
 \section{Glosario}
 \label{sec:guia-glosario}
@@ -814,10 +923,19 @@ Esta guía (\nolinkurl{Guia-Equipo.tex}). Aviso de fichero sin uso al principio 
   \item[Clase] Nombre que se le pone a un elemento HTML con \texttt{class} para darle estilo o encontrarlo desde JavaScript.
   \item[DOM] La página tal como la ve y la cambia JavaScript.
   \item[Evento] Algo que pasa en la página (un clic, escribir, salir de un campo) y que JavaScript puede escuchar.
-  \item[Express] Librería de Node.js para hacer servidores web.
+  \item[Apache] El servidor web: recibe las peticiones del navegador y devuelve las páginas. Viene en XAMPP.
+  \item[CSRF] Ataque en el que otra web hace que el navegador del usuario envíe un formulario a la nuestra sin que él lo sepa. Se evita con un \emph{token} secreto en cada formulario.
+  \item[Express] Librería de Node.js para hacer servidores web. Se pensó usarla antes de pasar a PHP.
+  \item[Hash] Resultado de pasar un texto (una contraseña) por una función que no se puede deshacer. Se guarda el hash, nunca la contraseña.
+  \item[Inyección SQL] Ataque que consiste en colar órdenes SQL a través de un dato de un formulario. Se evita pasando los valores aparte (\cref{sec:guia-php}).
+  \item[MariaDB / MySQL] La base de datos. MariaDB es una versión libre de MySQL y se usa igual.
   \item[Marco] En nuestro proyecto, la parte común de varias páginas (\cref{sec:guia-montaje}).
   \item[Media query] Bloque de CSS que solo se aplica a partir de cierto ancho de pantalla.
-  \item[Node.js] Programa que ejecuta JavaScript fuera del navegador.
+  \item[Node.js] Programa que ejecuta JavaScript fuera del navegador. Lo usaba \nolinkurl{montar.js}; desde el 23/11/2026 ya no hace falta.
+  \item[PDO] La forma estándar de PHP de conectarse a una base de datos.
+  \item[PHP] Lenguaje que se ejecuta en el servidor y genera el HTML de cada página.
+  \item[Sesión] Forma de que el servidor recuerde a un visitante de una página a otra (quién ha entrado, su cesta), con una cookie que solo lleva un identificador.
+  \item[XAMPP] Paquete que instala Apache, PHP y MariaDB juntos para tener un servidor en el propio ordenador.
   \item[Slug] Nombre convertido en trozo de dirección: «Grúa 40 t» $\to$ \texttt{grua-40-t}.
   \item[Variable CSS] Valor con nombre (\texttt{-{}-marino}) que se define una vez y se usa en muchas reglas.
   \item[XSS] Ataque que consiste en colar código en una página a través de un dato. Lo evitamos escribiendo los datos con \texttt{textContent}.

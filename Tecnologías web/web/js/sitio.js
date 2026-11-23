@@ -240,7 +240,7 @@ function tarjetaMaquina(maquina, nivelTitulo = 'h3') {
   const cuerpo = crear('div', { class: 'tarjeta__cuerpo' });
   const enlace = crear('a', {
     class: 'enlace-flecha',
-    href: `maquina.html?maquina=${slug(maquina.nombre)}`
+    href: `maquina.php?maquina=${slug(maquina.nombre)}`
   }, 'Ver ficha');
   enlace.append(crear('span', { class: 'solo-lectores' }, ` de ${maquina.nombre}`), icono('flecha'));
   cuerpo.append(
