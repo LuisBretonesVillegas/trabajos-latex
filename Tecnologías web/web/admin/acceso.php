@@ -38,7 +38,7 @@ require RAIZ . '/php/marcos/abrir.php';
         <form class="formulario" method="post" data-validar data-servidor data-formulario="entrar">
           <?= campo_token() ?>
           <input type="hidden" name="formulario" value="entrar">
-          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
+          <input type="hidden" name="volver" value="<?= e(parametro('volver')) ?>">
           <p class="aviso" role="alert" hidden></p>
           <div class="campo">
             <label class="campo__etiqueta" for="admin-usuario">Usuario*</label>

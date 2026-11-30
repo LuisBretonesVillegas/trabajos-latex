@@ -10,10 +10,22 @@
 
 /* Fuerza bruta: fallos que se permiten en VENTANA_FALLOS segundos.
    Se cuentan en la base de datos (tabla intentos_acceso), por usuario y por
-   dirección IP: si se contaran en la sesión, bastaría con borrar la cookie. */
-const FALLOS_POR_USUARIO = 5;    // contra un mismo usuario, desde donde sea
-const FALLOS_POR_IP = 20;        // desde una misma IP, contra los usuarios que sean
-const VENTANA_FALLOS = 15 * 60;  // 15 minutos
+   dirección IP: si se contaran en la sesión, bastaría con borrar la cookie.
+   Tercera revisión de seguridad (30/11/2026): antes eran 5 fallos contra un
+   usuario DESDE DONDE FUERA, así que cualquiera podía dejar fuera al dueño
+   de una cuenta (o a admin) fallando 5 veces adrede. Ahora los 5 cuentan
+   desde una misma IP; el dueño, desde la suya, sigue entrando. El tope
+   alto por usuario frena a quien pruebe desde muchas IP a la vez. */
+const FALLOS_POR_USUARIO_E_IP = 5;   // contra un mismo usuario desde una misma IP
+const FALLOS_POR_USUARIO = 50;       // contra un mismo usuario, sumando todas las IP
+const FALLOS_POR_IP = 20;            // desde una misma IP, contra los usuarios que sean
+const VENTANA_FALLOS = 15 * 60;      // 15 minutos
+
+/* Hash de una contraseña al azar que nadie conoce. Si el usuario no existe,
+   se comprueba la contraseña contra este, para que la respuesta tarde lo
+   mismo que con un usuario que sí existe: si no, el tiempo de respuesta
+   delataba qué correos tienen cuenta (unos 30 ms frente a unos 140 ms). */
+const HASH_FALSO = '$2y$10$ULSMj9o3J8sNvVqfKvijye5iTzJJrdjiHkyHIDUozf3YoJ53DYhNq';
 const SESION_MAXIMA = 2 * 3600;  // sin actividad durante 2 h, hay que volver a entrar
 
 /* El usuario que ha entrado, o null */
@@ -94,21 +106,33 @@ function comprobar_acceso(string $login, string $clave, string $rol)
   $desde = date('Y-m-d H:i:s', time() - VENTANA_FALLOS);
   /* Los intentos viejos ya no cuentan: se borran para que la tabla no crezca */
   ejecutar('DELETE FROM intentos_acceso WHERE momento < ?', [$desde]);
+
+  /* El intento se apunta ANTES de comprobar nada, y luego se cuentan los
+     apuntados hasta él (id <= el suyo). Antes se contaba primero y se
+     apuntaba después: 30 intentos lanzados a la vez veían todos «0 fallos»
+     y se probaban 28 contraseñas en lugar de 5 (carrera, tercera revisión de
+     seguridad del 30/11/2026). Así, el sexto que llega ve 6 y se para. */
+  ejecutar('INSERT INTO intentos_acceso (ip, login) VALUES (?, ?)', [$ip, $login]);
+  $intento = (int) bd()->lastInsertId();
   $fallos = consultar_una(
-    'SELECT SUM(login = ?) AS del_usuario, SUM(ip = ?) AS de_la_ip
-       FROM intentos_acceso WHERE (login = ? OR ip = ?) AND momento >= ?',
-    [$login, $ip, $login, $ip, $desde]);
-  if ((int) $fallos['del_usuario'] >= FALLOS_POR_USUARIO || (int) $fallos['de_la_ip'] >= FALLOS_POR_IP) {
+    'SELECT SUM(login = ? AND ip = ?) AS desde_aqui, SUM(login = ?) AS del_usuario, SUM(ip = ?) AS de_la_ip
+       FROM intentos_acceso WHERE (login = ? OR ip = ?) AND momento >= ? AND id <= ?',
+    [$login, $ip, $login, $ip, $login, $ip, $desde, $intento]);
+  if ((int) $fallos['desde_aqui'] > FALLOS_POR_USUARIO_E_IP || (int) $fallos['del_usuario'] > FALLOS_POR_USUARIO
+      || (int) $fallos['de_la_ip'] > FALLOS_POR_IP) {
     return 'Demasiados intentos fallidos. Espere 15 minutos y vuelva a probar.';
   }
 
   $fila = consultar_una('SELECT id, login, password_hash, rol, activo, idioma FROM usuarios WHERE login = ? AND rol = ?', [$login, $rol]);
-  if (!$fila || !password_verify($clave, $fila['password_hash'])) {
-    ejecutar('INSERT INTO intentos_acceso (ip, login) VALUES (?, ?)', [$ip, $login]);
+  /* password_verify se hace siempre, también si el usuario no existe (HASH_FALSO) */
+  $correcta = password_verify($clave, $fila['password_hash'] ?? HASH_FALSO);
+  if (!$fila || !$correcta) {
     return $rol === 'cliente' ? 'El correo o la contraseña no son correctos.' : 'El usuario o la contraseña no son correctos.';
   }
-  /* Ha acertado: se olvidan sus fallos */
-  ejecutar('DELETE FROM intentos_acceso WHERE login = ?', [$login]);
+  /* Ha acertado: se olvidan sus fallos desde esta IP (los de otras IP
+     siguen contando: si no, el dueño, al entrar, le daría al atacante
+     otros 5 intentos) */
+  ejecutar('DELETE FROM intentos_acceso WHERE login = ? AND ip = ?', [$login, $ip]);
   if (!$fila['activo']) {
     return 'Esta cuenta está desactivada. Llámenos al 950 00 00 00 si necesita usarla.';
   }
@@ -169,14 +193,28 @@ function procesar_registro(string $destino): void
   }
 
   /* usuarios y clientes van juntos: o se crean los dos o ninguno */
-  $id = en_transaccion(function (PDO $pdo) use ($datos) {
-    ejecutar('INSERT INTO usuarios (login, password_hash, rol, idioma) VALUES (?, ?, ?, ?)',
-      [$datos['login'], password_hash($datos['password'], PASSWORD_DEFAULT), 'cliente', idioma()]);
-    $id = (int) $pdo->lastInsertId();
-    ejecutar('INSERT INTO clientes (id, razon_social, cif, contacto, telefono) VALUES (?, ?, ?, ?, ?)',
-      [$id, $datos['razon_social'], $datos['cif'], $datos['contacto'], $datos['telefono']]);
-    return $id;
-  });
+  try {
+    $id = en_transaccion(function (PDO $pdo) use ($datos) {
+      ejecutar('INSERT INTO usuarios (login, password_hash, rol, idioma) VALUES (?, ?, ?, ?)',
+        [$datos['login'], password_hash($datos['password'], PASSWORD_DEFAULT), 'cliente', idioma()]);
+      $id = (int) $pdo->lastInsertId();
+      ejecutar('INSERT INTO clientes (id, razon_social, cif, contacto, telefono) VALUES (?, ?, ?, ?, ?)',
+        [$id, $datos['razon_social'], $datos['cif'], $datos['contacto'], $datos['telefono']]);
+      return $id;
+    });
+  } catch (PDOException $error) {
+    /* Dos altas iguales a la vez (doble clic, o un programa): las dos pasan
+       la comprobación de arriba y la base de datos rechaza la segunda (1062:
+       valor repetido en una clave única). Antes salía un error de PHP con la
+       consulta; ahora, el mismo aviso que si ya existiera (tercera revisión
+       de seguridad del 30/11/2026). */
+    if (($error->errorInfo[1] ?? null) !== 1062) throw $error;
+    $campo = str_contains($error->getMessage(), 'uq_clientes_cif') ? 'cif' : 'login';
+    rechazar('crear', $datos, [$campo => $campo === 'cif'
+      ? 'Ya hay una cuenta con este CIF o NIF. Si es suya, entre con ella.'
+      : 'Ya hay una cuenta con este correo. Entre con ella o recupere la contraseña.']);
+    return;
+  }
 
   iniciar_sesion(['id' => $id, 'rol' => 'cliente', 'login' => $datos['login']], $datos['contacto']);
   avisar('Cuenta creada. Ya puede pedir presupuestos y seguir sus pedidos desde aquí.');

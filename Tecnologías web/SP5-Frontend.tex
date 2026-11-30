@@ -804,13 +804,16 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & En el navegador, los datos se escriben como texto (\texttt{textContent}), nunca como HTML. En el servidor, todo dato se escapa al escribirlo en la página (función \texttt{e()}, con \texttt{htmlspecialchars}). Cabecera \emph{Content-Security-Policy}: solo se ejecutan guiones de la propia web, y el único guion dentro de la página lleva un \emph{nonce} distinto en cada petición & Hecho \\
   \emph{Clickjacking} & Meter la web (por ejemplo, el panel) en un marco invisible de otra web para que se pulse sin querer & Cabeceras \texttt{X-Frame-Options} y \texttt{frame-ancestors} & Hecho \\
   Redirección abierta & Un enlace de nuestra web que, tras entrar o cambiar de idioma, lleva a una web falsa & Solo se vuelve a direcciones de la propia web (sin \texttt{//} ni \texttt{\textbackslash}) & Hecho \\
-  Exposición de información & Errores, versiones y ficheros internos que ayudan a preparar un ataque & Errores de PHP solo en el ordenador de desarrollo, sin \texttt{X-Powered-By}, sin listado de carpetas y \nolinkurl{php/} cerrada al navegador & Hecho \\
+  Exposición de información & Errores, versiones y ficheros internos que ayudan a preparar un ataque & Errores de PHP solo en el ordenador de desarrollo, sin \texttt{X-Powered-By}, sin listado de carpetas y \nolinkurl{php/} cerrada al navegador. Los parámetros de la dirección solo se aceptan como texto (\texttt{parametro()}), nunca como lista & Hecho \\
+  Cabecera \texttt{Host} falseada & Mandar otro nombre de servidor para que la página escriba enlaces a una web ajena (envenenar una caché intermedia) & Las direcciones completas (\texttt{hreflang}) solo usan los dominios de la configuración (\texttt{origen()}) & Hecho \\
   Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas con PDO: los datos van aparte del texto de la consulta, nunca pegados en él & Hecho \\
   Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios de la cesta con los de la base de datos y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha, los listados y la cesta; falta en pedidos \\
   CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario, comparado en el servidor, y \emph{cookie} de sesión \texttt{SameSite} & Hecho \\
   Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt (\texttt{password\_hash}), nunca en claro. HTTPS en toda la web & Hecho el cifrado; HTTPS, al publicar \\
-  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. En el servidor, como mucho 5 fallos contra un usuario y 20 desde una dirección IP en 15 minutos, contados en la base de datos & Hecho \\
-  Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Hecho \\
+  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. En el servidor, en 15 minutos y contados en la base de datos: como mucho 5 fallos contra un usuario desde una misma IP, 20 desde una IP y 50 contra un usuario en total. El intento se anota antes de comprobarlo, para que no se cuelen intentos simultáneos (\cref{sec:sp5-intrusion}) & Hecho \\
+  Bloqueo de cuentas ajenas & Fallar adrede la contraseña de otro (por ejemplo, \texttt{admin}) para que no pueda entrar & El bloqueo de 5 fallos es por usuario \emph{y} por IP: el dueño, desde la suya, sigue entrando & Hecho \\
+  Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error o por lo que tarda la respuesta & Mismo mensaje para «usuario no existe» y «contraseña incorrecta», y mismo tiempo: la contraseña se comprueba siempre con bcrypt, contra un \emph{hash} falso si el usuario no existe & Hecho \\
+  Condiciones de carrera & Lanzar muchas peticiones a la vez para que todas pasen una comprobación antes de que se anote la primera & Límite de intentos atómico (ver «Fuerza bruta»). En el alta, el correo y el CIF son \texttt{UNIQUE} y el error de la base de datos se convierte en el aviso de «ya existe» & Hecho \\
   Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre tras \qty{2}{\hour} sin actividad & Hecho \\
   Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho en el navegador; servidor, al conectar el panel \\
   Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto en «Crear una cuenta» y «Solicitar presupuesto»; para pedir presupuesto hay que tener cuenta & Hecho \\
@@ -823,6 +826,43 @@ En el navegador, la medida contra XSS está en la función con la que se crea to
 \lstinputlisting[language=JavaScript,firstline=43,lastline=50,
   caption={Creación de elementos sin \texttt{innerHTML} (\texttt{web/js/sitio.js}).},
   label={lst:sp5-crear}]{web/js/sitio.js}
+
+\subsection{Prueba de intrusión con las fichas de Claude-Red}
+\label{sec:sp5-intrusion}
+
+Para comprobar que las medidas del \cref{tab:sp5-seguridad} aguantan un ataque de verdad, se atacó la web en el servidor de desarrollo (XAMPP) siguiendo las fichas de \emph{pentesting} web de Claude-Red: listas de comprobación de ataques de XSS, IDOR (ver datos de otro cambiando un número), redirección abierta, contaminación de parámetros, lógica de negocio, condiciones de carrera y subida de ficheros. Cada ataque se lanzó desde fuera, con peticiones HTTP como las de un atacante, y se completó leyendo el código.
+
+Se hicieron tres rondas el 30 de noviembre de 2026. La primera, de revisión del código, arregló diez fallos (entre ellos una redirección abierta, el límite de intentos guardado en la sesión y la falta de cabeceras de seguridad). La segunda pasó \num{50} pruebas de XSS, redirección, IDOR, precios manipulados y parámetros repetidos, todas correctas. La tercera buscó lo que las anteriores no cubrían: peticiones lanzadas a la vez, el tiempo de respuesta, el uso del propio límite de intentos contra el dueño de la cuenta y las cabeceras que manda el navegador. Encontró los seis fallos del \cref{tab:sp5-intrusion}. Cada uno se reprodujo con una prueba automática antes de arreglarlo, y la misma prueba se repitió después. Para simular dos atacantes distintos se usaron las dos direcciones del propio ordenador (\texttt{127.0.0.1} y \texttt{::1}).
+
+\filasazules
+\begin{longtable}{L{2.9cm}L{2.3cm}L{1.6cm}L{4.4cm}L{3.1cm}}
+  \caption{Fallos encontrados en la tercera ronda de la prueba de intrusión.\label{tab:sp5-intrusion}}\\
+  \toprule
+  \rowcolor{white}\textbf{Fallo} & \textbf{Ficha} & \textbf{Gravedad} & \textbf{Prueba antes del arreglo} & \textbf{Después} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Fallo} & \textbf{Ficha} & \textbf{Gravedad} & \textbf{Prueba antes del arreglo} & \textbf{Después} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Carrera en el límite de intentos & Condiciones de carrera & Media & \num{30} contraseñas a la vez contra una cuenta, cada una con su sesión: se comprobaron \num{28} (el límite es 5). Todas leían «0 fallos» antes de que se anotara el primero & Se comprueban 5 y se bloquean \num{25} \\
+  Bloquear la cuenta de otro & Lógica de negocio & Media & 5 fallos desde una IP; el dueño, desde otra y con su contraseña correcta, quedaba bloqueado \qty{15}{\minute}. Igual con \texttt{admin} & El dueño entra; el atacante sigue bloqueado \\
+  Enumeración por el tiempo & Lógica de negocio & Baja & Unos \qty{140}{\ms} si el correo tiene cuenta y \qty{30}{\ms} si no: bcrypt solo se ejecutaba con usuarios que existen & \qty{98}{\ms} y \qty{104}{\ms} \\
+  Carrera en el alta & Condiciones de carrera & Baja & \num{10} altas iguales a la vez: una cuenta y nueve errores de PHP con la consulta SQL y la ruta del disco (en el hosting, una página en blanco) & Una cuenta y nueve avisos «Ya hay una cuenta con este correo» \\
+  \texttt{volver[]} en el acceso & Contamina\-ción de parámetros & Baja & \nolinkurl{acceso.php?volver[]=x}: aviso de PHP con la ruta del disco, en las tres páginas de acceso & Sin aviso \\
+  Cabecera \texttt{Host} falseada & Cabeceras HTTP & Baja & \texttt{Host: web-falsa.example} acababa en los enlaces \texttt{hreflang} de cada página & Se escribe el dominio propio \\
+\end{longtable}
+\finfilasazules
+
+El arreglo del límite de intentos (\cref{lst:sp5-intentos}) cambia el orden: el intento se anota \emph{antes} de comprobar nada, y cada petición cuenta solo los intentos anotados hasta el suyo. Si llegan \num{30} a la vez, el sexto ya ve seis y se para. Además, la contraseña se comprueba siempre con bcrypt (contra un \emph{hash} falso si el usuario no existe), y así la respuesta tarda lo mismo exista o no la cuenta.
+
+\lstinputlisting[language=PHP,firstline=115,lastline=131,gobble=2,
+  caption={Límite de intentos sin carreras y con el mismo tiempo de respuesta (\texttt{web/php/usuarios.php}).},
+  label={lst:sp5-intentos}]{web/php/usuarios.php}
+
+Después de los arreglos se repitió la batería completa (todo correcto) y se abrieron todas las páginas en español y en inglés sin ningún error de PHP. El tope de \num{50} fallos por usuario sumando todas las IP no se ha podido probar, porque hacen falta más de dos direcciones. La tabla \texttt{intentos\_acceso} no cambia, así que no hay que volver a importar la base de datos.
 
 % ---------------------------------------------------------------
 \section{Menús}
@@ -1020,6 +1060,7 @@ En la revisión de la primera sesión del SP6 el profesor pidió el idioma junto
   23/11/2026 & \textbf{Cesta y solicitud de presupuesto.} Añadir y quitar artículos desde las fichas, con los precios recalculados en el servidor; número de artículos en la cabecera. La solicitud de presupuesto exige haber entrado como cliente y se guarda en la base de datos. \\
   30/11/2026 & \textbf{Informe al día.} Este documento se actualiza con el cambio a PHP: \emph{stack}, organización del código, marcos, estado de las páginas, filtros en el servidor y estado de las medidas de seguridad. \\
   30/11/2026 & \textbf{Web en español e inglés} (\cref{sec:sp5-idioma}): selector ES/EN, textos fijos con \texttt{t()} y un diccionario, mensajes de los formularios traducidos en el navegador y en el servidor, precios y fechas con el formato de cada idioma, \texttt{lang} y \texttt{hreflang}. El idioma se guarda en la sesión, en una \emph{cookie} y en la cuenta del cliente. Probado con 60 comprobaciones automáticas y capturas a \qty{1280}{\px} y \qty{360}{\px}. En el móvil, WhatsApp sale de la cabecera para que quepa el selector. \\
+  30/11/2026 & \textbf{Prueba de intrusión con Claude-Red, tercera ronda} (\cref{sec:sp5-intrusion}). Seis fallos encontrados y arreglados: carreras en el límite de intentos y en el alta, bloqueo de la cuenta de otro, enumeración de usuarios por el tiempo de respuesta, \texttt{volver[]} en las páginas de acceso y cabecera \texttt{Host} falseada. Tabla de medidas de seguridad al día. \\
 \end{longtable}
 \finfilasazules
 
@@ -1040,7 +1081,7 @@ En la revisión de la primera sesión del SP6 el profesor pidió el idioma junto
 \section{Fuentes consultadas}
 \label{sec:sp5-fuentes}
 
-Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026, y las de idioma, el 30 de noviembre de 2026.
+Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026, y las de idioma y de la prueba de intrusión, el 30 de noviembre de 2026.
 
 \begin{itemize}
   \item MDN Web Docs (Mozilla). \emph{Learn web development}: \url{https://developer.mozilla.org/es/docs/Learn_web_development}
@@ -1060,6 +1101,8 @@ Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026, 
   \item Google Search Central. \emph{Versiones localizadas de tu página} (\texttt{hreflang}): \url{https://developers.google.com/search/docs/specialty/international/localized-versions?hl=es}
   \item MDN Web Docs. \emph{Intl.NumberFormat}: \url{https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat}
   \item GNU \texttt{gettext}. \emph{Manual}: \url{https://www.gnu.org/software/gettext/manual/}
+  \item SnailSploit. \emph{Claude-Red}, fichas de \emph{pentesting} web: \url{https://github.com/SnailSploit/Claude-Red}
+  \item OWASP. \emph{Authentication Cheat Sheet} (bloqueo de cuentas y respuestas iguales): \url{https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html}
 \end{itemize}
 
 \end{document}

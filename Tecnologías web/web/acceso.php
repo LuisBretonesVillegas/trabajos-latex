@@ -47,7 +47,7 @@ require RAIZ . '/php/marcos/abrir.php';
         <form class="formulario" method="post" data-validar data-servidor data-formulario="entrar">
           <?= campo_token() ?>
           <input type="hidden" name="formulario" value="entrar">
-          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
+          <input type="hidden" name="volver" value="<?= e(parametro('volver')) ?>">
           <p class="aviso" role="alert" hidden></p>
 
           <div class="campo">
@@ -86,7 +86,7 @@ require RAIZ . '/php/marcos/abrir.php';
           <?= campo_token() ?>
           <?= campo_trampa() ?>
           <input type="hidden" name="formulario" value="crear">
-          <input type="hidden" name="volver" value="<?= e($_GET['volver'] ?? '') ?>">
+          <input type="hidden" name="volver" value="<?= e(parametro('volver')) ?>">
           <p class="aviso" role="alert" hidden></p>
 
           <div class="formulario__fila">

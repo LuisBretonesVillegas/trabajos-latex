@@ -208,6 +208,41 @@ comprobación se pasaron a 50 pruebas automáticas contra XAMPP. **Resultado: 50
 Observación sin riesgo: `cesta-gracias.php` («Gracias por su compra») se puede abrir directamente,
 porque la compra todavía no está programada; cuando lo esté, solo debe enseñarse tras un pago real.
 
+## Tercera revisión: prueba de intrusión con Claude-Red (30/11/2026)
+
+Las dos rondas anteriores probaban una petición cada vez. Esta se centró en lo que no cubrían, con
+las fichas `offensive-race-condition`, `offensive-business-logic` y `offensive-parameter-pollution`
+y una revisión de las cabeceras: peticiones simultáneas (cada una con su sesión, para que PHP no las
+ponga en fila), tiempos de respuesta, el límite de intentos usado contra el dueño de la cuenta y la
+cabecera `Host`. Para simular dos atacantes se usaron `127.0.0.1` y `::1`. Cada fallo se reprodujo
+antes del arreglo y la misma prueba se repitió después.
+
+| # | Fallo | Gravedad | Antes | Después |
+|--:|-------|----------|-------|---------|
+| 12 | Carrera en el límite de intentos | Media | 30 contraseñas a la vez: se comprobaron 28 (límite: 5) | 5 comprobadas, 25 bloqueadas |
+| 13 | Bloquear la cuenta de otro | Media | 5 fallos desde una IP dejaban fuera al dueño (también a `admin`) desde cualquier IP | El dueño entra; el atacante, bloqueado |
+| 14 | Enumeración de usuarios por el tiempo | Baja | ~140 ms si el correo tiene cuenta, ~30 ms si no | 98 ms y 104 ms |
+| 15 | Carrera en el alta | Baja | 10 altas iguales a la vez: 9 `PDOException` con la consulta y la ruta (en el hosting, página en blanco) | 9 avisos «Ya hay una cuenta con este correo» |
+| 16 | `volver[]` en las páginas de acceso | Baja | Aviso de PHP con la ruta en `acceso.php`, `acceso-cesta.php` y `admin/acceso.php` | Sin aviso |
+| 17 | Cabecera `Host` falseada | Baja | `Host: web-falsa.example` salía en los `hreflang` de cada página | Dominio propio |
+
+**Arreglos.**
+
+- **12:** `comprobar_acceso()` anota el intento *antes* de comprobar nada y cuenta solo los anotados
+  hasta el suyo (`id <= ?`). Así el límite no depende del orden en que lleguen las peticiones.
+- **13:** tres límites en 15 minutos: 5 fallos contra un usuario desde una misma IP, 20 desde una IP
+  y 50 contra un usuario sumando todas las IP (este último no se ha podido probar: hacen falta más de
+  dos direcciones). Al acertar se borran solo los fallos de esa IP.
+- **14:** si el usuario no existe se hace igualmente `password_verify` contra `HASH_FALSO`.
+- **15:** `procesar_registro()` captura el error 1062 (clave única repetida) y responde con el aviso
+  del campo, correo o CIF.
+- **16:** función `parametro()` (como `campo()`, para `$_GET`): solo acepta texto.
+- **17:** función `origen()`: solo acepta los nombres de `$CONFIG['dominios']`. **Si se publica con
+  otro dominio, hay que añadirlo a esa lista.**
+
+Después de los arreglos se repitió la batería (todo correcto) y se abrieron todas las páginas, en
+español y en inglés, sin errores de PHP. La base de datos no cambia.
+
 ## Ficheros cambiados
 
 `web/.htaccess` (nuevo), `web/php/.htaccess` (nuevo), `php/arranque.php`, `php/config.php`,
@@ -215,3 +250,7 @@ porque la compra todavía no está programada; cuando lo esté, solo debe enseñ
 `php/idiomas/en.php`, `php/idiomas/en-js.php`, `salir.php`, `idioma.php`, `maquina.php`,
 `acceso.php`, `acceso-cesta.php`, `cesta-presupuesto.php`, `css/base.css`, `js/validacion.js`,
 `bd/hermagas.sql` (tabla `intentos_acceso`). Explicado también en la guía del equipo.
+
+Tercera revisión: `php/usuarios.php`, `php/funciones.php`, `php/config.php`,
+`php/marcos/sitio-arriba.php`, `acceso.php`, `acceso-cesta.php`, `admin/acceso.php`. Explicado en la
+guía del equipo y en el SP5 (apartado «Prueba de intrusión con las fichas de Claude-Red»).

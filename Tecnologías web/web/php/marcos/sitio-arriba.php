@@ -15,7 +15,7 @@ if ($usuario && $usuario['rol'] === 'administrador') {
 /* Esta misma página en cada idioma, para los buscadores (hreflang) */
 $sin_idioma = preg_replace('/([?&])idioma=[a-z]{2}(&|$)/', '$1', $_SERVER['REQUEST_URI'] ?? '/');
 $sin_idioma = rtrim($sin_idioma, '?&');
-$origen = (empty($_SERVER['HTTPS']) ? 'http://' : 'https://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');   // los buscadores piden la dirección completa
+$origen = origen();   // los buscadores piden la dirección completa; solo con nuestros dominios
 $con_idioma = fn ($i) => $origen . $sin_idioma . (str_contains($sin_idioma, '?') ? '&' : '?') . 'idioma=' . $i;
 ?>
 <!DOCTYPE html>

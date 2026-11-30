@@ -21,6 +21,9 @@ $CONFIG = [
      faltaba config.local.php, los errores enseñaban rutas y consultas a
      cualquiera (revisión de seguridad del 30/11/2026). */
   'depuracion' => in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true),
+  /* Nombres con los que se abre la web (php/funciones.php, origen()).
+     Uno distinto en la cabecera Host no se escribe en la página. */
+  'dominios' => ['localhost', '127.0.0.1', '[::1]', 'hermagas.ct.ws', 'www.hermagas.ct.ws'],
 ];
 
 if (is_file(__DIR__ . '/config.local.php')) {

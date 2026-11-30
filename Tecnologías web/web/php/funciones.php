@@ -45,6 +45,29 @@ function campo(string $nombre): string
   return is_string($valor) ? trim($valor) : '';
 }
 
+/* Lo mismo que campo(), para un dato de la dirección (?volver=...).
+   Las páginas de acceso escribían $_GET['volver'] tal cual: con
+   «?volver[]=x» llegaba una lista y PHP daba un aviso con la ruta del
+   servidor (tercera revisión de seguridad del 30/11/2026). */
+function parametro(string $nombre): string
+{
+  $valor = $_GET[$nombre] ?? '';
+  return is_string($valor) ? $valor : '';
+}
+
+/* «http://localhost» o «https://hermagas.ct.ws»: el principio de las
+   direcciones completas (las piden los buscadores en hreflang).
+   El nombre del servidor lo manda el navegador (cabecera Host) y se puede
+   falsear; antes se escribía tal cual en la página. Ahora solo se acepta
+   si es uno de los nuestros ($CONFIG['dominios']); si no, el primero. */
+function origen(): string
+{
+  global $CONFIG;
+  $host = $_SERVER['HTTP_HOST'] ?? '';
+  if (!in_array($host, $CONFIG['dominios'], true)) $host = $CONFIG['dominios'][0];
+  return (empty($_SERVER['HTTPS']) ? 'http://' : 'https://') . $host;
+}
+
 /* Manda al navegador a otra página y termina */
 function redirigir(string $direccion): void
 {
