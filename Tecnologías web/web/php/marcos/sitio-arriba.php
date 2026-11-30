@@ -102,7 +102,7 @@ $con_idioma = fn ($i) => $origen . $sin_idioma . (str_contains($sin_idioma, '?')
           <span class="boton__texto">600 00 00 00</span>
         </a>
         <a class="boton boton--gris boton--acceder" href="<?= e($enlace_cuenta) ?>">
-          <span class="icono icono-usuario" aria-hidden="true"></span> <?= e($texto_cuenta) ?>
+          <span class="icono icono-usuario" aria-hidden="true"></span> <span class="boton__texto"><?= e($texto_cuenta) ?></span>
         </a>
         <?php $en_cesta = cesta_cuenta();   // artículos guardados en la sesión (php/cesta.php) ?>
         <a class="boton" href="cesta.php" aria-label="<?= t($en_cesta === 1 ? 'Cesta: 1 artículo' : 'Cesta: {n} artículos', ['n' => $en_cesta]) ?>">

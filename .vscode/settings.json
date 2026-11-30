@@ -64,6 +64,9 @@
   // ---- Idioma para LTeX, si lo instalas ----
   "ltex.language": "es",
 
+  // ---- PHP (web de Tecnologías Web): el de XAMPP, para que VS Code compruebe los .php ----
+  "php.validate.executablePath": "C:\\xampp\\php\\php.exe",
+
   // ---- Editor ----
   "files.encoding": "utf8",
   "[latex]": {

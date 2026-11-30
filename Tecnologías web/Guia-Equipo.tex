@@ -734,7 +734,7 @@ Nuestro JavaScript casi nunca busca un elemento concreto de una página concreta
   \texttt{data-desplegar} & \nolinkurl{panel.js} & Botón que despliega o recoge un nivel del menú lateral (la lista es la de su \texttt{aria-controls}). \\
   \texttt{data-tabla-filtrable} & \nolinkurl{panel.js} & Tabla de un listado cuyas filas se pueden filtrar. \\
   \texttt{data-filtra} & \nolinkurl{panel.js} & En un control del listado: qué dato de las filas filtra (\texttt{q} busca en todo el texto). Cada fila lleva ese dato como \texttt{data-}\emph{loquesea}, por ejemplo \texttt{data-estado={\textquotedbl}pagado{\textquotedbl}}. \\
-  \texttt{data-elegir}, \texttt{data-etiqueta} & \nolinkurl{panel.js} & Lista para elegir el registro que se edita, de qué colección y qué campos se enseñan en cada opción. \\
+  \texttt{data-elegir}, \texttt{data-etiqueta} & \nolinkurl{panel.js} & Lista (oculta) que guarda el registro que se edita y de qué colección es. Encima, \nolinkurl{panel.js} pinta una tarjeta por registro con foto o icono, nombre, datos y estado, y un buscador; qué se enseña de cada colección está en \texttt{FICHAS\_ELEGIR} (sección 7 de \nolinkurl{panel.js}). \\
   \texttt{data-elegido} & \nolinkurl{panel.js} & Bloque que aparece y se rellena al elegir un registro. \\
   \texttt{data-ruta}, \texttt{data-dato} & \nolinkurl{panel.js} & Qué dato del registro va en un campo (\texttt{data-ruta}) o en un texto (\texttt{data-dato}). \\
   \multicolumn{3}{l}{\textbf{Otros}} \\
@@ -1307,6 +1307,8 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   30/11/2026 & Grupo & Selector de idioma ES/EN en la parte pública, los accesos, la cesta y el área del cliente. El panel del Administrador queda solo en español. & Lo revisa el profesor (SP6) y lo puntúa la rúbrica final («web multi-idioma»); el panel solo lo usa el personal de Hermagas. \Cref{sec:guia-idioma}. \\
   30/11/2026 & Grupo & Los textos se traducen con \texttt{t('texto en español')} y un diccionario por idioma, como \texttt{gettext}. & La página se sigue leyendo en español; si falta una traducción no se rompe nada. \\
   30/11/2026 & Grupo & En móviles de menos de \qty{480}{\px}, el botón de WhatsApp sale del menú y del pie, no de la cabecera. & Con el selector de idioma no cabía todo en \qty{360}{\px}. \\
+  30/11/2026 & Grupo & La barra de menú horizontal aparece desde \qty{1200}{\px} (antes, \qty{1000}{\px}); «Acceder» enseña su texto desde \qty{1300}{\px} y el número de WhatsApp desde \qty{1440}{\px}. & Con el botón de idioma, la cabecera se partía en dos líneas en pantallas de escritorio normales. \\
+  30/11/2026 & Luis & En «Editar\ldots», «Responder presupuestos» y «Cambiar estado», el registro se elige con tarjetas (foto, nombre, datos y estado) y un buscador, no con una lista desplegable. & Que quien no conozca bien el catálogo vea qué máquina, cliente o pedido está cambiando. \\
 \end{longtable}
 \finfilasazules
 
@@ -1476,6 +1478,14 @@ Explicado en \cref{sec:guia-idioma}.
   \item Política de \emph{cookies} (\nolinkurl{legal.php}): las necesarias recuerdan también el idioma elegido.
   \item CSS: estilo del selector y, por debajo de \qty{480}{\px}, el botón de WhatsApp sale de la cabecera (no cabía).
   \item Probado contra XAMPP con 60 comprobaciones automáticas: las 19 páginas públicas en los dos idiomas sin errores de PHP y con su \texttt{lang}; el selector guarda la elección, vuelve a la página y no deja redirigir a otra web; \nolinkurl{textos.php}; un error de acceso sale en inglés; las 6 páginas del cliente en inglés con sesión y el idioma guardado en su cuenta; el panel del Administrador sigue en español aunque se haya elegido inglés. Capturas en Edge de Inicio, ficha y acceso, en escritorio y a \qty{360}{\px}.
+\end{itemize}
+
+\subsection{30/11/2026: cabecera y elegir con tarjetas en el panel}
+
+\begin{itemize}
+  \item \textbf{Cabecera rota en escritorio} (lo vio Luis en su pantalla): con el botón de idioma no cabía todo, los enlaces del menú se partían en dos líneas y, hacia \qty{1050}{\px}, el logotipo se cortaba. Arreglo en \nolinkurl{sitio.css}: la barra de menú horizontal empieza en \qty{1200}{\px} (por debajo, menú desplegable), los enlaces no se parten (\texttt{white-space: nowrap}) y el logotipo no se encoge. «Acceder» y el número de WhatsApp enseñan solo el icono hasta que hay sitio; su texto sigue ahí para el lector de pantalla (el texto de «Acceder» va ahora en un \texttt{span class="boton\_\_texto"} en \nolinkurl{sitio-arriba.php}). \nolinkurl{sitio.js} usa el mismo corte de \qty{1200}{\px} para abrir el submenú al pasar el ratón. Comprobado con capturas a 1050, 1220, 1320 y \qty{1460}{\px}, en español y en inglés.
+  \item \textbf{Elegir con tarjetas} en las siete páginas de «Editar\ldots», «Responder presupuestos» y «Cambiar estado de pedidos» (\nolinkurl{panel.js}, sección 7, y \nolinkurl{panel.css}). En lugar de una lista desplegable con un texto, cada registro es una tarjeta con su foto (máquinas, servicios, trabajos y alquileres), sus iniciales (clientes) o un icono (presupuestos y pedidos), su nombre, sus datos más reconocibles y su estado con el color de los listados. Hay un buscador encima. Al pulsar una tarjeta se rellena el formulario como antes y solo queda a la vista esa tarjeta, con «Está cambiando: \ldots» y un botón «Elegir otro». La lista desplegable sigue en la página, oculta: es la que guarda la elección, así que el resto del código no cambia. Las páginas no se han tocado.
+  \item Sin comprobar todavía en el navegador con sesión de administrador (se comprobó la sintaxis del JavaScript).
 \end{itemize}
 
 % ---------------------------------------------------------------

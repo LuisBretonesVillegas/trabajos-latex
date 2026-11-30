@@ -137,9 +137,13 @@
   background: rgba(11, 37, 69, 0.55);
 }
 
-/* Escritorio: menú horizontal de dos niveles */
-@media (min-width: 1000px) {
+/* Escritorio: menú horizontal de dos niveles.
+   Desde 1200 px y no desde 1000: con el selector de idioma, por debajo de
+   1200 px los enlaces se partían en dos líneas y el logotipo se cortaba. */
+@media (min-width: 1200px) {
   .cabecera__fila { min-height: 72px; gap: 20px; }
+  .cabecera .logo { flex-shrink: 0; }
+  .menu__enlace { white-space: nowrap; }
   .cabecera__abrir-menu, .menu__cabecera, .menu__extra { display: none; }
 
   .menu {
@@ -180,6 +184,23 @@
   .cabecera__acciones .boton { padding-inline: 16px; }
   .cabecera__acciones .boton__texto { display: inline; }
   .cabecera__acciones .boton--acceder { display: inline-flex; }
+  /* «Acceder» y el número de WhatsApp solo con icono hasta que haya sitio.
+     El texto se oculta a la vista pero lo sigue leyendo el lector de pantalla. */
+  .cabecera__acciones .boton--acceder .boton__texto,
+  .cabecera__acciones .boton--verde-borde .boton__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1300px) {
+  .cabecera__acciones .boton--acceder .boton__texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media (min-width: 1440px) {
+  .cabecera__acciones .boton--verde-borde .boton__texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
 /* ---------- 4. Capa de búsqueda ---------- */

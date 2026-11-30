@@ -99,7 +99,7 @@ if (menu && botonMenu) {
 }
 
 /* Submenús: cada botón despliega o recoge la lista que controla */
-const esEscritorio = window.matchMedia('(min-width: 1000px)');
+const esEscritorio = window.matchMedia('(min-width: 1200px)');   // el mismo corte que la cabecera en css/sitio.css
 
 document.querySelectorAll('.menu__desplegar').forEach((boton) => {
   const submenu = document.getElementById(boton.getAttribute('aria-controls'));
