@@ -186,6 +186,28 @@ Estas partes llegarán con el SP7 y tienen que hacerse con las mismas reglas:
   está registrado. Es lo habitual (sin ese aviso el cliente no sabría qué pasa); queda limitado por el
   campo trampa.
 
+## Segunda revisión con las skills de Claude-Red (30/11/2026)
+
+Se instalaron en el proyecto (`.claude/skills/`) siete fichas de
+[Claude-Red](https://github.com/SnailSploit/Claude-Red) que aplican a esta web: `offensive-xss`,
+`offensive-idor`, `offensive-file-upload`, `offensive-open-redirect`,
+`offensive-parameter-pollution`, `offensive-business-logic` y `offensive-race-condition`
+(`offensive-sqli` la bloqueó el antivirus de Windows). Se leyeron antes de usarlas y sus listas de
+comprobación se pasaron a 50 pruebas automáticas contra XAMPP. **Resultado: 50 de 50 correctas.**
+
+| Ficha | Qué se probó | Resultado |
+|-------|--------------|-----------|
+| XSS | Carga `"><svg/onload=…>` en cada parámetro de 13 páginas; cuenta con `'`, `&` y `"` y dónde se vuelve a enseñar (barra del cliente, formulario relleno, cesta) | Siempre escapado |
+| Redirección abierta | 10 variantes de la ficha: `/\\`, `///`, CRLF codificado, `@`, `javascript:`, punto ideográfico… | Ninguna sale de la web. Endurecido: `volver` solo admite caracteres ASCII visibles |
+| IDOR / control de acceso | Un cliente contra 4 páginas del panel, borradores en `js/maquinas.php`, ficha y cesta de una máquina sin publicar | Todo bloqueado |
+| Lógica de negocio | Precio, importe y total enviados por el cliente; `maquina_id` negativo, 0, decimal, con letras y gigante; comprar una máquina que solo se alquila; tarifa inventada; fechas al revés; solicitud sin cuenta | El precio sale siempre de la base de datos; todo lo demás, rechazado |
+| Contaminación de parámetros | `opcion` y `orden` repetidos | PHP usa el último y se valida igual |
+| Carreras | 25 intentos de acceso a la vez contra un usuario; 8 envíos a la vez de la misma solicitud | Solo se comprueban 5 intentos; se guarda una sola solicitud (la sesión de PHP ordena las peticiones) |
+| Subida de ficheros | — | No aplica todavía: el panel no guarda fotos (ver «Pendiente») |
+
+Observación sin riesgo: `cesta-gracias.php` («Gracias por su compra») se puede abrir directamente,
+porque la compra todavía no está programada; cuando lo esté, solo debe enseñarse tras un pago real.
+
 ## Ficheros cambiados
 
 `web/.htaccess` (nuevo), `web/php/.htaccess` (nuevo), `php/arranque.php`, `php/config.php`,

@@ -50,7 +50,10 @@ function direccion_vuelta(string $por_defecto): string
   /* Empieza por una sola «/» y no lleva espacios ni «\»: los navegadores
      leen «/\otra-web.com» como «//otra-web.com», que es OTRA web
      (fallo encontrado en la revisión de seguridad del 30/11/2026). */
-  return preg_match('#^/(?![/\\\\])[^\s\\\\]*$#', $volver) ? $volver : $por_defecto;
+  /* Además, solo caracteres ASCII visibles: nuestras direcciones lo son
+     siempre (lo demás va codificado con %), y así no se cuela ningún
+     carácter raro que algún navegador pudiera leer como «/» */
+  return preg_match('#^/(?![/\\\\])[!-\[\]-~]*$#', $volver) ? $volver : $por_defecto;
 }
 
 function iniciar_sesion(array $fila, string $nombre): void
