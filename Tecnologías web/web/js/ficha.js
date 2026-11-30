@@ -59,7 +59,7 @@ function prepararCalculo(formulario) {
 
     if (!porDias) {
       salidaTexto.textContent = opcion.dataset.texto || '';
-      salidaImporte.textContent = `${euros(precio)} IVA incl.`;
+      salidaImporte.textContent = t('{precio} IVA incl.', { precio: euros(precio) });
       return;
     }
 
@@ -68,12 +68,12 @@ function prepararCalculo(formulario) {
       ? Math.round((new Date(hasta.value) - new Date(desde.value)) / UN_DIA) + 1
       : 0;
     if (dias < 1) {
-      salidaTexto.textContent = 'Elija las fechas para ver el importe';
+      salidaTexto.textContent = t('Elija las fechas para ver el importe');
       salidaImporte.textContent = '';
       return;
     }
-    salidaTexto.textContent = `${dias} ${dias === 1 ? 'día' : 'días'} ${opcion.dataset.texto || ''}`.trim();
-    salidaImporte.textContent = `${euros(precio * dias)} IVA incl.`;
+    salidaTexto.textContent = t(dias === 1 ? '1 día {texto}' : '{n} días {texto}', { n: dias, texto: opcion.dataset.texto || '' }).trim();
+    salidaImporte.textContent = t('{precio} IVA incl.', { precio: euros(precio * dias) });
   }
 
   formulario.addEventListener('change', actualizar);
@@ -102,8 +102,12 @@ function pintarMaquina() {
   /* El nombre llega por la dirección: se limita a letras, números y guiones
      y se busca entre las máquinas publicadas. Si no existe, se avisa. */
   const pedido = (new URLSearchParams(window.location.search).get('maquina') || '').replace(/[^a-z0-9-]/g, '');
-  /* La dirección lleva el número de la máquina al final (dos pueden llamarse igual) */
-  const maquina = maquinasPublicadas().find((candidata) => candidata.direccion === pedido);
+  /* La dirección lleva el número de la máquina al final (dos pueden llamarse igual).
+     Se busca por ese número, como hace el servidor (maquina_por_direccion() en
+     php/catalogo.php): el nombre de delante cambia con el idioma, y un enlace
+     copiado en español tiene que abrir la misma máquina en inglés. */
+  const numero = Number((/-(\d+)$/.exec(pedido) || [])[1]);
+  const maquina = maquinasPublicadas().find((candidata) => candidata.id === numero);
 
   if (!maquina) {
     ficha.hidden = true;
@@ -131,8 +135,8 @@ function pintarMaquina() {
   grande.src = `img/${maquina.fotos[0]}`;
   grande.alt = maquina.nombre;
   maquina.fotos.forEach((foto, posicion) => {
-    const boton = crear('button', { type: 'button', 'aria-current': String(posicion === 0), 'aria-label': `Ver la foto ${posicion + 1}` });
-    boton.append(crear('img', { src: `img/${foto}`, alt: `${maquina.nombre}, foto ${posicion + 1}`, width: '960', height: '640', loading: 'lazy' }));
+    const boton = crear('button', { type: 'button', 'aria-current': String(posicion === 0), 'aria-label': t('Ver la foto {n}', { n: posicion + 1 }) });
+    boton.append(crear('img', { src: `img/${foto}`, alt: t('{nombre}, foto {n}', { nombre: maquina.nombre, n: posicion + 1 }), width: '960', height: '640', loading: 'lazy' }));
     miniaturas.append(boton);
   });
   document.querySelector('#maquina-galeria .galeria__cuenta').textContent = `1 / ${maquina.fotos.length}`;
@@ -151,19 +155,19 @@ function pintarMaquina() {
   };
 
   if (venta === null && alquiler === null) {
-    precios.append(cajaPrecio('Precio: consultar', 'Le preparamos un precio a medida, sin compromiso', 'precio--alquiler'));
+    precios.append(cajaPrecio(t('Precio: consultar'), t('Le preparamos un precio a medida, sin compromiso'), 'precio--alquiler'));
     opciones.hidden = true;
     total.hidden = true;
     document.querySelector('[data-fechas]').hidden = true;
-    document.getElementById('maquina-anadir').textContent = 'Añadir a la cesta para pedir presupuesto';
+    document.getElementById('maquina-anadir').textContent = t('Añadir a la cesta para pedir presupuesto');
   } else {
     if (venta !== null) {
-      precios.append(cajaPrecio(euros(venta), 'Precio de venta, IVA incluido', ''));
-      opciones.append(opcionTarjeta('compra', 'Compra', euros(venta), venta, 'unico', 'Compra', alquiler === null));
+      precios.append(cajaPrecio(euros(venta), t('Precio de venta, IVA incluido'), ''));
+      opciones.append(opcionTarjeta('compra', t('Compra'), euros(venta), venta, 'unico', t('Compra'), alquiler === null));
     }
     if (alquiler !== null) {
-      precios.append(cajaPrecio(`${euros(alquiler)} / día`, 'Alquiler por día, IVA incluido', 'precio--alquiler'));
-      opciones.append(opcionTarjeta('alquiler', 'Alquiler', `${euros(alquiler)} / día`, alquiler, 'dia', 'de alquiler', true));
+      precios.append(cajaPrecio(t('{precio} / día', { precio: euros(alquiler) }), t('Alquiler por día, IVA incluido'), 'precio--alquiler'));
+      opciones.append(opcionTarjeta('alquiler', t('Alquiler'), t('{precio} / día', { precio: euros(alquiler) }), alquiler, 'dia', t('de alquiler'), true));
     }
   }
 
@@ -176,7 +180,7 @@ function pintarMaquina() {
   });
 
   /* «Preguntar por WhatsApp» lleva ya escrito el nombre de la máquina */
-  const mensaje = encodeURIComponent(`Hola, quería preguntar por la máquina «${maquina.nombre}».`);
+  const mensaje = encodeURIComponent(t('Hola, quería preguntar por la máquina «{nombre}».', { nombre: maquina.nombre }));
   document.getElementById('maquina-whatsapp').href = `https://wa.me/34600000000?text=${mensaje}`;
 }
 

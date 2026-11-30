@@ -20,10 +20,11 @@ function actualizarCesta() {
   const conPrecio = articulos.filter((articulo) => articulo.dataset.importe !== '');
   const aConsultar = articulos.filter((articulo) => articulo.dataset.importe === '');
   const total = conPrecio.reduce((suma, articulo) => suma + Number(articulo.dataset.importe), 0);
-  const cuantos = `${articulos.length} ${articulos.length === 1 ? 'artículo' : 'artículos'}`;
+  const n = articulos.length;
+  const cuantos = t(n === 1 ? '1 artículo' : '{n} artículos', { n });
 
   document.getElementById('cesta-cuenta').textContent = cuantos;
-  document.getElementById('resumen-articulos').textContent = `Artículos (${articulos.length})`;
+  document.getElementById('resumen-articulos').textContent = t('Artículos ({n})', { n });
   document.getElementById('resumen-importe').textContent = euros(total);
   document.getElementById('resumen-total').textContent = euros(total);
 
@@ -32,8 +33,8 @@ function actualizarCesta() {
   document.getElementById('resumen-consultar').hidden = !hayConsultar;
   document.getElementById('aviso-consultar').hidden = !hayConsultar;
   document.getElementById('resumen-nota').textContent = hayConsultar
-    ? `IVA incluido. Más ${aConsultar.length} artículo${aConsultar.length === 1 ? '' : 's'} con precio a consultar.`
-    : 'IVA incluido.';
+    ? t(aConsultar.length === 1 ? 'IVA incluido. Más 1 artículo con precio a consultar.' : 'IVA incluido. Más {n} artículos con precio a consultar.', { n: aConsultar.length })
+    : t('IVA incluido.');
 
   /* Botones según el contenido de la cesta */
   document.getElementById('boton-comprar').hidden = hayConsultar || articulos.length === 0;

@@ -863,7 +863,7 @@ Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CR
   Formularios del panel & Altas, «Editar\ldots», «Responder presupuestos» y «Cambiar estado» guardando en la base de datos, incluida la subida de fotos. Hoy se rellenan con \nolinkurl{datos-panel.js}, que es de ejemplo. & SP7: dar de alta, editar y guardar. \\
   Listados del panel & Que los listados del Administrador y del Cliente salgan de la base de datos. & SP7: listados. \\
   Mi cuenta y contacto & Cambiar datos y contraseña del cliente; guardar el formulario de contacto en \texttt{mensajes\_contacto}. & Requisitos del cliente. \\
-  Selector de idioma & Botón ES/EN en la cabecera que guarde \texttt{\$\_SESSION['idioma']}, y los textos fijos de la interfaz en \nolinkurl{php/idiomas/es.php} y \nolinkurl{en.php}. La base de datos ya está preparada. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
+  Selector de idioma & \textbf{Hecho el 30/11/2026} (\cref{sec:guia-idioma}). Falta revisar las traducciones con alguien que hable bien inglés. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
   XAMPP en los otros dos ordenadores & Seguir \cref{sec:guia-xampp} en el ordenador de Natalia y en el de Pablo. & SP6: servidor en el ordenador de cada miembro. \\
   Servidor común y procedimiento & Publicar la web en un servidor común y escribir aquí cómo la actualiza cada uno. & SP6. \\
   Hosting & Crear la cuenta en InfinityFree y publicar la web (pasos en el SP6, apartado 12). Decidir quién tiene la cuenta y dar acceso al repositorio de GitHub a Natalia y Pablo. & SP6; decisión del grupo. \\
@@ -987,9 +987,43 @@ Está en \nolinkurl{bd/hermagas.sql}: primero crea las tablas y después mete lo
 
 El esquema de la base de datos original está en \nolinkurl{figuras/bd-diagrama-original.png}.
 
-Los textos fijos de la interfaz (menús, botones, avisos) no irán en la base de datos sino en un fichero por idioma en \nolinkurl{web/php/idiomas/}: cambian solo cuando cambia la web, no cuando el administrador edita el catálogo.
+Los textos fijos de la interfaz (menús, botones, avisos) no van en la base de datos sino en un fichero por idioma en \nolinkurl{web/php/idiomas/}: cambian solo cuando cambia la web, no cuando el administrador edita el catálogo. Cómo funciona todo junto, en \cref{sec:guia-idioma}.
 
-\textbf{Estado real a 23/11/2026:} la base de datos ya tiene los textos en inglés y las consultas ya saben elegir idioma (función \texttt{idioma()} de \nolinkurl{php/funciones.php}, que lee \texttt{\$\_SESSION['idioma']}), pero \textbf{todavía no hay selector de idioma} ni carpeta \nolinkurl{php/idiomas/}, así que la web sale siempre en español (\cref{sec:guia-pendiente}).
+\subsection{La web en dos idiomas: el selector ES/EN}
+\label{sec:guia-idioma}
+
+Desde el 30/11/2026 la web se puede ver en \textbf{español o en inglés}: la parte pública, los accesos, la cesta y el área del Cliente registrado. El \textbf{panel del Administrador va siempre en español}, porque solo lo usa el personal de Hermagas (decisión del grupo). Hay tres piezas:
+
+\textbf{1. Qué idioma toca: \texttt{idioma()}} (en \nolinkurl{php/idioma.php}). Devuelve \texttt{'es'} o \texttt{'en'} mirando, por orden: si la dirección lleva \texttt{?idioma=en} (vale solo para esa página, no se guarda); si la página está en \nolinkurl{admin/} (entonces siempre \texttt{'es'}); lo que eligió el usuario, guardado en la sesión o, si la sesión es nueva, en la \emph{cookie} \texttt{idioma}; y si no ha elegido nada, español.
+
+\textbf{2. El selector.} Es el botón «EN» (o «ES») de la cabecera, de la barra del área del cliente, de las páginas de acceso y del aviso de \emph{cookies} (para que un visitante extranjero lo vea en la primera visita). Lo escribe la función \texttt{selector\_idioma()} y lleva a \nolinkurl{idioma.php?idioma=en&volver=...}, que:
+\begin{itemize}
+  \item guarda el idioma en la sesión, en una \emph{cookie} de un año (para la próxima visita) y, si ha entrado un cliente, en su cuenta (\texttt{usuarios.idioma});
+  \item vuelve a la página de la que venía, que ahora sale en el otro idioma. Solo vuelve a páginas de nuestra web (\texttt{direccion\_vuelta()}, la misma protección que el acceso).
+\end{itemize}
+Al entrar, si el cliente ya había elegido idioma en esa visita se guarda en su cuenta; si no, se usa el de su cuenta. Al salir, el idioma se conserva, como la cesta.
+
+\textbf{3. Traducir: \texttt{t()}.} Cada texto fijo de una página va dentro de \texttt{t()}:
+\begin{lstlisting}[language=PHP,numbers=none]
+<h2><?= t('Máquinas disponibles esta semana') ?></h2>
+<img src="img/taller.jpg" alt="<?= t('Mecánicos reparando una máquina en el taller') ?>">
+<?= t('Cesta ({n})', ['n' => $en_cesta]) ?>   // huecos con datos: {n}
+\end{lstlisting}
+La \emph{clave} es el propio texto en español (como hace \texttt{gettext}, la herramienta de traducción más usada). En español, \texttt{t()} lo devuelve tal cual; en inglés, busca su traducción en \nolinkurl{php/idiomas/en.php}, que es una lista \texttt{'texto en español' => 'English text'}. Si una clave no está, sale el español: la página no se rompe, solo queda ese texto sin traducir. Así la página se sigue leyendo en español y no hay que inventar nombres de claves.
+
+\textbf{Ojo con \texttt{t()}}: devuelve el texto \emph{sin escapar}, porque nuestros textos llevan a veces HTML. Solo vale para textos nuestros: un dato del usuario o de la base de datos que vaya en un hueco \texttt{\{\ldots\}} se escapa antes con \texttt{e()}.
+
+\textbf{En el JavaScript} pasa lo mismo. Los marcos cargan siempre primero \nolinkurl{js/textos.php}, que escribe el idioma (\texttt{IDIOMA}), las traducciones que usan los guiones (\texttt{TEXTOS}, sacadas de \nolinkurl{php/idiomas/en-js.php}), la misma función \texttt{t()} y \texttt{LOCALE}, el formato de números y fechas (\texttt{es-ES} o \texttt{en-IE}). Así \texttt{euros()} pone en español coma decimal y el euro detrás (1.349,15), y en inglés punto decimal y el euro delante (1,349.15). Los guiones PHP (\nolinkurl{textos.php}, \nolinkurl{maquinas.php}) se piden con \texttt{?idioma=} el de la página, para que salgan siempre en el mismo idioma que ella.
+
+\textbf{Los mensajes de los formularios} se escriben en español en \nolinkurl{validacion.js}, \nolinkurl{validacion.php}, \nolinkurl{usuarios.php}\ldots{} y se traducen \emph{al enseñarlos}: en el navegador, \texttt{comprobarCampo()} hace \texttt{t(mensaje)}; en el servidor, \texttt{script\_respuesta()} (\nolinkurl{respuesta.php}) traduce el aviso y los errores. Por eso un mensaje nuevo solo necesita su línea en \nolinkurl{en-js.php} (si lo usa el JavaScript) o en \nolinkurl{en.php}.
+
+\textbf{Los datos} (nombres, descripciones y características de máquinas, servicios y trabajos) no pasan por \texttt{t()}: salen de las tablas \texttt{*\_textos} en el idioma de la página (\cref{sec:guia-catalogo}). Como el nombre de la máquina cambia con el idioma, su dirección también (\texttt{plataforma-de-tijera-12-m-1} y \texttt{12-m-scissor-lift-1}); la ficha se busca por el número del final, así que cualquiera de las dos abre la misma máquina.
+
+\textbf{Para los buscadores}: cada página dice su idioma (\texttt{<html lang="en">}) y enlaza su versión en el otro idioma con \texttt{<link rel="alternate" hreflang="...">}.
+
+\textbf{Qué queda en español a propósito}: el panel del Administrador, los nombres propios y direcciones, y los datos de ejemplo del área del cliente (que saldrán de la base de datos cuando se conecte).
+
+\textbf{Receta: añadir un texto nuevo a una página.} Escribirlo con \texttt{t('...')} y añadir su línea a \nolinkurl{en.php} (o a \nolinkurl{en-js.php} si lo usa el JavaScript). \textbf{Receta: añadir otro idioma} (por ejemplo, francés): una fila en la tabla \texttt{idiomas} con sus textos en las tablas \texttt{*\_textos}, la entrada \texttt{'fr' => 'Français'} en \texttt{IDIOMAS} (\nolinkurl{php/idioma.php}) y los ficheros \nolinkurl{fr.php} y \nolinkurl{fr-js.php}. El selector, hoy un solo botón con «el otro idioma», pasaría a ser una lista.
 
 \subsection{El código PHP común}
 \label{sec:guia-php}
@@ -1012,6 +1046,8 @@ Los textos fijos de la interfaz (menús, botones, avisos) no irán en la base de
   \nolinkurl{bd.php} & La conexión con la base de datos (PDO) y cuatro funciones para usarla: \texttt{consultar}, \texttt{consultar\_una}, \texttt{ejecutar} y \texttt{en\_transaccion}. \\
   \nolinkurl{sesion.php} & Arranca la sesión del usuario y el \emph{token} contra CSRF de los formularios. \\
   \nolinkurl{funciones.php} & Ayudas para escribir la página: \texttt{e()} (escapar textos), \texttt{euros()}, \texttt{fecha()}, \texttt{numero()}, \texttt{campo()} y \texttt{redirigir()}. \\
+  \nolinkurl{idioma.php} & El idioma de la página: \texttt{idioma()}, \texttt{t()} para traducir, \texttt{guardar\_idioma()} y \texttt{selector\_idioma()} (\cref{sec:guia-idioma}). \\
+  \nolinkurl{idiomas/} & Las traducciones al inglés: \nolinkurl{en.php} (textos de las páginas) y \nolinkurl{en-js.php} (textos del JavaScript y mensajes de los formularios). \\
   \nolinkurl{validacion.php} & Los filtros de los formularios en el servidor, iguales que los de \nolinkurl{validacion.js} (\cref{sec:guia-formularios-servidor}). \\
   \nolinkurl{respuesta.php} & Devolver al navegador los errores de un formulario (\texttt{rechazar()}) y dejar avisos para la página siguiente (\texttt{avisar()}). \\
   \nolinkurl{usuarios.php} & Entrar, crear cuenta, salir y permisos (\cref{sec:guia-usuarios}). \\
@@ -1268,6 +1304,9 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   23/11/2026 & Grupo & La dirección de cada ficha lleva el número de la máquina. & Dos máquinas pueden llamarse igual. \\
   23/11/2026 & Grupo & Base de datos v2 (\nolinkurl{bd/hermagas.sql}): textos por idioma, tarifas de servicios, mensajes de presupuesto, pagos, contacto y precio por artículo. & Lo que necesitan las páginas y el SP7. \Cref{sec:guia-bd}. \\
   23/11/2026 & Grupo & Sin etiquetas de relleno («Servicio», «Todo en una sola empresa», «Más solicitado») ni sombra fija en cajas y tarjetas. & Solo se deja lo que da información; menos ruido visual. \\
+  30/11/2026 & Grupo & Selector de idioma ES/EN en la parte pública, los accesos, la cesta y el área del cliente. El panel del Administrador queda solo en español. & Lo revisa el profesor (SP6) y lo puntúa la rúbrica final («web multi-idioma»); el panel solo lo usa el personal de Hermagas. \Cref{sec:guia-idioma}. \\
+  30/11/2026 & Grupo & Los textos se traducen con \texttt{t('texto en español')} y un diccionario por idioma, como \texttt{gettext}. & La página se sigue leyendo en español; si falta una traducción no se rompe nada. \\
+  30/11/2026 & Grupo & En móviles de menos de \qty{480}{\px}, el botón de WhatsApp sale del menú y del pie, no de la cabecera. & Con el selector de idioma no cabía todo en \qty{360}{\px}. \\
 \end{longtable}
 \finfilasazules
 
@@ -1421,6 +1460,22 @@ Se revisa la guía apartado por apartado contra el código y se completa lo que 
   \item Arreglo en \nolinkurl{bd/hermagas.sql}: \texttt{SET NAMES utf8mb4} al principio y \texttt{DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4\_unicode\_ci} en cada \texttt{CREATE TABLE}. El comentario del principio ya no dice que exista \nolinkurl{web/php/idiomas/}.
   \item Nuevo \nolinkurl{bd/preparar-hosting.js}: escribe \nolinkurl{bd/hermagas-hosting.sql}, la copia para el hosting, sin las líneas de la base de datos y borrando antes las tablas, para poder importarla otra vez encima. Esa copia no se sube a git (\nolinkurl{bd/.gitignore}).
   \item Probado en XAMPP con una base de datos de prueba en \texttt{latin1}, como la del hosting: dos importaciones seguidas sin error y las 24 tablas en \texttt{utf8mb4\_unicode\_ci}.
+\end{itemize}
+
+\subsection{30/11/2026: la web en español e inglés}
+
+Explicado en \cref{sec:guia-idioma}.
+
+\begin{itemize}
+  \item Nuevos \nolinkurl{php/idioma.php} (\texttt{idioma()}, \texttt{t()}, \texttt{guardar\_idioma()}, \texttt{selector\_idioma()}), \nolinkurl{idioma.php} (guarda la elección y vuelve a la página), \nolinkurl{js/textos.php} (idioma y traducciones para el JavaScript) y las traducciones \nolinkurl{php/idiomas/en.php} y \nolinkurl{en-js.php} (unas \num{600} frases). \texttt{idioma()} sale de \nolinkurl{funciones.php}.
+  \item Las 20 páginas del Visitante, las 6 del área del cliente y los marcos \texttt{sitio}, \texttt{suelta} y \texttt{panel-cliente}: cada texto fijo dentro de \texttt{t()}, y \texttt{<html lang>} con el idioma de la página. Se hizo con un programa que envuelve los textos y se repasó a mano lo que quedaba partido (frases con datos dentro pasan a llevar huecos \texttt{\{n\}}).
+  \item Selector «EN/ES» en la cabecera, en el aviso de \emph{cookies}, en las páginas de acceso y en la barra del área del cliente. Etiquetas \texttt{hreflang} en el marco del sitio.
+  \item JavaScript: \nolinkurl{datos.js}, \nolinkurl{sitio.js}, \nolinkurl{catalogo.js}, \nolinkurl{ficha.js}, \nolinkurl{cesta.js}, \nolinkurl{panel.js} y \nolinkurl{validacion.js} usan \texttt{t()} y \texttt{LOCALE} (precios y fechas en el formato de cada idioma). Los marcos cargan \nolinkurl{textos.php} el primero y pasan \texttt{?idioma=} a los guiones PHP.
+  \item Servidor: \nolinkurl{euros()} con formato inglés; mensajes del servidor traducidos al enseñarlos (\texttt{script\_respuesta()}); textos de las líneas de la cesta (\nolinkurl{php/cesta.php}) con \texttt{t()}; el idioma se guarda en la cuenta del cliente (\texttt{usuarios.idioma}) y se conserva al salir.
+  \item \nolinkurl{ficha.js} busca la máquina por el número del final de la dirección, como el servidor: el nombre (y la dirección) cambia con el idioma.
+  \item Política de \emph{cookies} (\nolinkurl{legal.php}): las necesarias recuerdan también el idioma elegido.
+  \item CSS: estilo del selector y, por debajo de \qty{480}{\px}, el botón de WhatsApp sale de la cabecera (no cabía).
+  \item Probado contra XAMPP con 60 comprobaciones automáticas: las 19 páginas públicas en los dos idiomas sin errores de PHP y con su \texttt{lang}; el selector guarda la elección, vuelve a la página y no deja redirigir a otra web; \nolinkurl{textos.php}; un error de acceso sale en inglés; las 6 páginas del cliente en inglés con sesión y el idioma guardado en su cuenta; el panel del Administrador sigue en español aunque se haya elegido inglés. Capturas en Edge de Inicio, ficha y acceso, en escritorio y a \qty{360}{\px}.
 \end{itemize}
 
 % ---------------------------------------------------------------

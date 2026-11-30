@@ -25,10 +25,11 @@ function slug(texto) {
   return normalizar(texto).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-/* Precio en euros con formato español: 58685 -> «58.685 €», 114.95 -> «114,95 €» */
+/* Precio en euros con el formato del idioma (LOCALE, de js/textos.php):
+   58685 -> «58.685 €» en español y «€58,685» en inglés */
 function euros(cantidad) {
   const decimales = Number.isInteger(cantidad) ? 0 : 2;
-  return new Intl.NumberFormat('es-ES', {
+  return new Intl.NumberFormat(LOCALE, {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: decimales,
@@ -206,13 +207,13 @@ function precioMaquina(maquina) {
   const alquiler = maquina.precio_alquiler_dia;
 
   if (maquina.precio_consultar || (venta === null && alquiler === null)) {
-    precio.textContent = 'Precio: consultar';
+    precio.textContent = t('Precio: consultar');
   } else if (venta !== null && alquiler !== null) {
-    precio.append(euros(venta) + ' ', crear('small', {}, `o ${euros(alquiler)} / día`));
+    precio.append(euros(venta) + ' ', crear('small', {}, t('o {precio} / día', { precio: euros(alquiler) })));
   } else if (venta !== null) {
     precio.append(euros(venta));   // «IVA incluido» ya lo dice la cabecera de la lista
   } else {
-    precio.append(euros(alquiler) + ' ', crear('small', {}, '/ día'));
+    precio.append(euros(alquiler) + ' ', crear('small', {}, t('/ día')));
   }
   return precio;
 }
@@ -241,8 +242,8 @@ function tarjetaMaquina(maquina, nivelTitulo = 'h3') {
   const enlace = crear('a', {
     class: 'enlace-flecha',
     href: `maquina.php?maquina=${maquina.direccion}`
-  }, 'Ver ficha');
-  enlace.append(crear('span', { class: 'solo-lectores' }, ` de ${maquina.nombre}`), icono('flecha'));
+  }, t('Ver ficha'));
+  enlace.append(crear('span', { class: 'solo-lectores' }, t(' de {nombre}', { nombre: maquina.nombre })), icono('flecha'));
   cuerpo.append(
     crear(nivelTitulo, {}, maquina.nombre),
     crear('p', { class: 'tarjeta__dato' }, `${TIPOS_MAQUINA[maquina.tipo].singular}, ${maquina.anio}`),

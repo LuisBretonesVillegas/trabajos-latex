@@ -16,6 +16,7 @@ define('RAIZ', dirname(__DIR__));
 
 require __DIR__ . '/config.php';
 require __DIR__ . '/funciones.php';
+require __DIR__ . '/idioma.php';
 require __DIR__ . '/bd.php';
 require __DIR__ . '/sesion.php';
 require __DIR__ . '/respuesta.php';

@@ -18,8 +18,8 @@
 -- (o desde phpMyAdmin: Importar). BORRA la base de datos si ya existía.
 -- Para el hosting no se usa este fichero tal cual: se prepara una copia con
 -- bd/preparar-hosting.js (ver la guía del equipo).
--- Los textos de la interfaz (menús, botones, avisos) no van aquí: irán en
--- web/php/idiomas/ (pendiente: todavía no hay selector de idioma).
+-- Los textos de la interfaz (menús, botones, avisos) no van aquí: están en
+-- web/php/idiomas/en.php (selector ES/EN desde el 30/11/2026).
 --
 -- Codificación: utf8mb4 en la conexión y en cada tabla. Se dice en cada
 -- CREATE TABLE y no solo en el CREATE DATABASE porque en un hosting la base

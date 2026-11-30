@@ -100,12 +100,12 @@ function pintarPastillas() {
   pastillas.replaceChildren();
   const anadir = (texto, quitar) => {
     const pastilla = crear('button', { type: 'button', class: 'pastilla' }, texto);
-    pastilla.append(crear('span', { class: 'solo-lectores' }, ' (quitar filtro)'), icono('cerrar'));
+    pastilla.append(crear('span', { class: 'solo-lectores' }, t(' (quitar filtro)')), icono('cerrar'));
     pastilla.addEventListener('click', () => { quitar(); estado.pagina = 1; actualizar(); });
     pastillas.append(pastilla);
   };
 
-  if (estado.q) anadir(`Búsqueda: ${estado.q}`, () => { estado.q = ''; });
+  if (estado.q) anadir(t('Búsqueda: {texto}', { texto: estado.q }), () => { estado.q = ''; });
   if (estado.modalidad !== 'todas') anadir(MODALIDADES[estado.modalidad], () => { estado.modalidad = 'todas'; });
   estado.tipo.forEach((valor) => anadir(TIPOS_MAQUINA[valor].plural, () => {
     estado.tipo = estado.tipo.filter((otro) => otro !== valor);
@@ -133,11 +133,11 @@ function pintarPaginacion(paginas) {
     return elemento;
   };
 
-  paginacion.append(boton(icono('anterior'), estado.pagina - 1, 'Página anterior'));
+  paginacion.append(boton(icono('anterior'), estado.pagina - 1, t('Página anterior')));
   for (let pagina = 1; pagina <= paginas; pagina += 1) {
-    paginacion.append(boton(String(pagina), pagina, `Página ${pagina}`));
+    paginacion.append(boton(String(pagina), pagina, t('Página {n}', { n: pagina })));
   }
-  paginacion.append(boton(icono('siguiente'), estado.pagina + 1, 'Página siguiente'));
+  paginacion.append(boton(icono('siguiente'), estado.pagina + 1, t('Página siguiente')));
 }
 
 /* Pone el formulario como dice el estado (al cargar y al quitar una pastilla) */
@@ -163,8 +163,8 @@ function actualizar() {
   lista.replaceChildren(...resultado.slice(inicio, inicio + POR_PAGINA).map((maquina) => tarjetaMaquina(maquina)));
 
   const total = resultado.length;
-  cuenta.textContent = `${total} ${total === 1 ? 'máquina' : 'máquinas'}. Precios con IVA incluido`;
-  botonVer.textContent = `Ver ${total} ${total === 1 ? 'máquina' : 'máquinas'}`;
+  cuenta.textContent = t(total === 1 ? '1 máquina. Precios con IVA incluido' : '{n} máquinas. Precios con IVA incluido', { n: total });
+  botonVer.textContent = t(total === 1 ? 'Ver 1 máquina' : 'Ver {n} máquinas', { n: total });
   vacio.hidden = total > 0;
   lista.hidden = total === 0;
 

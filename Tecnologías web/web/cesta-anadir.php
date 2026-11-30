@@ -89,7 +89,7 @@ if ($tipo === 'maquina') {
 }
 
 if (!cesta_anadir($articulo)) {
-  no_anadir($volver, 'La cesta está llena (' . CESTA_MAXIMO . ' artículos como mucho). Envíe o vacíe la que tiene.');
+  no_anadir($volver, t('La cesta está llena ({n} artículos como mucho). Envíe o vacíe la que tiene.', ['n' => CESTA_MAXIMO]));
 }
 avisar('Añadido a la cesta.');
 redirigir('cesta.php');

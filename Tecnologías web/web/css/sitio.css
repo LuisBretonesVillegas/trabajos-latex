@@ -50,6 +50,13 @@
 .cabecera__acciones .boton { padding-inline: 12px; }
 .cabecera__acciones .boton__texto { display: none; }
 .cabecera__acciones .boton--acceder { display: none; }
+/* Selector de idioma: botón cuadrado con el código del otro idioma («EN» o «ES») */
+.selector-idioma {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
 
 /* Móviles estrechos: todo un poco más junto para que quepa en 360 px */
 @media (max-width: 479px) {
@@ -59,6 +66,8 @@
   .cabecera .logo img { width: 32px; height: 31px; }
   .cabecera__acciones { gap: 6px; }
   .cabecera__acciones .boton, .cabecera__acciones .boton-icono { width: 42px; padding-inline: 0; }
+  /* Con el selector de idioma no cabe todo: WhatsApp sigue en el menú y en el pie */
+  .cabecera__acciones .boton--verde-borde { display: none; }
 }
 
 /* ---------- 3. Menú principal ---------- */
@@ -535,6 +544,17 @@
 }
 
 /* ---------- 11. Acceso de clientes ---------- */
+/* Selector de idioma de las páginas de acceso, que no tienen cabecera */
+.suelta__idioma {
+  position: absolute;
+  top: 16px;
+  right: var(--margen-lateral);
+  z-index: var(--capa-cabecera);
+}
+/* En el móvil la caja empieza debajo del selector, para que no lo tape */
+@media (max-width: 799px) {
+  .suelta__idioma ~ .acceso { padding-top: 76px; }
+}
 .acceso {
   min-height: 100vh;
   display: grid;

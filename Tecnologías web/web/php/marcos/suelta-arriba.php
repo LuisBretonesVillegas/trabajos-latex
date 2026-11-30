@@ -3,7 +3,7 @@
    Variables: $pagina (ficha de la página) y $base (ruta hasta web/). */
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= idioma() ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,3 +19,7 @@
   <link rel="stylesheet" href="<?= $base ?>css/paginas.css">
 </head>
 <body data-pagina="<?= e($pagina['pagina']) ?>">
+<?php if (!str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/admin/')):   // el acceso del Administrador va solo en español ?>
+  <!-- Selector de idioma (php/idioma.php), arriba a la derecha -->
+  <div class="suelta__idioma"><?= selector_idioma($base, 'boton-icono') ?></div>
+<?php endif; ?>

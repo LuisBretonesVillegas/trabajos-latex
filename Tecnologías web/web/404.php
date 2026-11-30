@@ -5,8 +5,8 @@ require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
 $pagina = [
-  'titulo'      => 'Página no encontrada | Hermagas SL',
-  'descripcion' => 'La página que busca no existe en la web de Hermagas SL.',
+  'titulo'      => t('Página no encontrada | Hermagas SL'),
+  'descripcion' => t('La página que busca no existe en la web de Hermagas SL.'),
   'marco'       => 'sitio',
   'pagina'      => 'error',
   'seccion'     => '',
@@ -18,13 +18,13 @@ require RAIZ . '/php/marcos/abrir.php';
     <section class="error-404">
       <div class="contenedor">
         <p class="error-404__numero" aria-hidden="true">404</p>
-        <h1>No encontramos esta página</h1>
-        <p>Puede que la dirección esté mal escrita o que la página ya no exista. Desde aquí puede volver a lo más buscado.</p>
+        <h1><?= t('No encontramos esta página') ?></h1>
+        <p><?= t('Puede que la dirección esté mal escrita o que la página ya no exista. Desde aquí puede volver a lo más buscado.') ?></p>
         <div class="error-404__enlaces">
-          <a class="boton boton--naranja" href="index.php">Ir a Inicio</a>
-          <a class="boton boton--borde" href="maquinaria.php">Ver maquinaria</a>
-          <a class="boton boton--borde" href="servicios.php">Ver servicios</a>
-          <a class="boton boton--borde" href="contacto.php">Contacto</a>
+          <a class="boton boton--naranja" href="index.php"><?= t('Ir a Inicio') ?></a>
+          <a class="boton boton--borde" href="maquinaria.php"><?= t('Ver maquinaria') ?></a>
+          <a class="boton boton--borde" href="servicios.php"><?= t('Ver servicios') ?></a>
+          <a class="boton boton--borde" href="contacto.php"><?= t('Contacto') ?></a>
         </div>
       </div>
     </section>

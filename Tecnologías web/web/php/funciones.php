@@ -14,11 +14,13 @@ function e($texto): string
 }
 
 /* 1349.15 -> «1.349,15 €»; los importes redondos van sin decimales
-   (58685 -> «58.685 €»), como en el resto de la web. */
+   (58685 -> «58.685 €»), como en el resto de la web.
+   En inglés, con el formato inglés: «€1,349.15» (php/idioma.php). */
 function euros($importe): string
 {
   $importe = (float) $importe;
   $decimales = fmod($importe, 1.0) == 0.0 ? 0 : 2;
+  if (idioma() === 'en') return '€' . number_format($importe, $decimales, '.', ',');
   return number_format($importe, $decimales, ',', '.') . ' €';
 }
 
@@ -45,12 +47,4 @@ function redirigir(string $direccion): void
 {
   header('Location: ' . $direccion);
   exit;
-}
-
-/* Idioma de la página: 'es' o 'en'. Lo elegirá el usuario con el selector
-   de idioma y se guardará en la sesión. PENDIENTE (23/11/2026): todavía no
-   hay selector ni carpeta php/idiomas/, así que siempre devuelve 'es'. */
-function idioma(): string
-{
-  return $_SESSION['idioma'] ?? 'es';
 }

@@ -22,7 +22,7 @@ function rechazar(string $formulario, array $valores, array $errores, string $av
     if (str_contains($nombre, 'password')) unset($valores[$nombre]);
   }
   if ($aviso === '' && $errores) {
-    $aviso = count($errores) === 1 ? 'Hay 1 campo por corregir.' : 'Hay ' . count($errores) . ' campos por corregir.';
+    $aviso = count($errores) === 1 ? 'Hay 1 campo por corregir.' : t('Hay {n} campos por corregir.', ['n' => count($errores)]);
   }
   $RESPUESTA = ['formulario' => $formulario, 'valores' => $valores, 'errores' => $errores, 'aviso' => $aviso, 'tipo' => 'error'];
 }
@@ -46,6 +46,10 @@ function script_respuesta(array &$guiones): string
   }
   if ($respuesta === null) return '';
   if (!in_array('validacion.js', $guiones, true)) $guiones[] = 'validacion.js';
+  /* Los mensajes se guardan en español y se traducen aquí, al enseñarlos:
+     así salen en el idioma de la página que los enseña (php/idioma.php) */
+  $respuesta['aviso'] = t($respuesta['aviso']);
+  $respuesta['errores'] = array_map('t', $respuesta['errores']);
   /* JSON_HEX_*: < > & ' " salen como <... y no pueden cerrar el <script> */
   $json = json_encode($respuesta, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
   return "  <script>window.RESPUESTA_SERVIDOR = $json;</script>\n";

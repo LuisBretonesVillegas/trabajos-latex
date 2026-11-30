@@ -230,7 +230,7 @@ const FILTROS = {
     limpiar: (valor) => valor.trim(),
     validar: (valor) => {
       const maximo = new Date().getFullYear() + 1;
-      if (!/^\d{4}$/.test(valor) || Number(valor) < 1950 || Number(valor) > maximo) return `Escriba un año entre 1950 y ${maximo}.`;
+      if (!/^\d{4}$/.test(valor) || Number(valor) < 1950 || Number(valor) > maximo) return t('Escriba un año entre 1950 y {maximo}.', { maximo });
       return '';
     }
   },
@@ -249,7 +249,7 @@ const FILTROS = {
     validar: (valor, control) => {
       const ficheros = [...control.files];
       const maximo = Number(control.dataset.maximo || 8);
-      if (ficheros.length > maximo) return `Puede subir ${maximo} fotos como mucho.`;
+      if (ficheros.length > maximo) return t('Puede subir {maximo} fotos como mucho.', { maximo });
       if (ficheros.some((fichero) => !['image/jpeg', 'image/png'].includes(fichero.type))) return 'Las fotos tienen que ser JPG o PNG.';
       if (ficheros.some((fichero) => fichero.size > 5 * 1024 * 1024)) return 'Cada foto puede pesar 5 MB como mucho.';
       return '';
@@ -295,7 +295,9 @@ function comprobarCampo(control) {
   campo.classList.toggle('campo--error', mensaje !== '');
   campo.classList.toggle('campo--correcto', mensaje === '' && control.type !== 'checkbox');
   control.setAttribute('aria-invalid', String(mensaje !== ''));
-  hueco.textContent = mensaje;   // textContent: el mensaje nunca se interpreta como HTML
+  /* Los mensajes de FILTROS están en español; t() los pone en el idioma de
+     la página (js/textos.php). textContent: nunca se interpreta como HTML. */
+  hueco.textContent = t(mensaje);
   return mensaje === '';
 }
 
@@ -352,8 +354,8 @@ document.querySelectorAll('form[data-validar]').forEach((formulario) => {
     if (incorrectos.length > 0) {
       aviso.classList.add('aviso--error');
       aviso.textContent = incorrectos.length === 1
-        ? 'Hay 1 campo por corregir.'
-        : `Hay ${incorrectos.length} campos por corregir.`;
+        ? t('Hay 1 campo por corregir.')
+        : t('Hay {n} campos por corregir.', { n: incorrectos.length });
       mostrarAviso();
       /* Cada campo mal rellenado da una sacudida corta para que se vea dónde está */
       incorrectos.forEach((control) => {

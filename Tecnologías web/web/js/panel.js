@@ -101,7 +101,7 @@ document.addEventListener('keydown', (evento) => {
 const fecha = document.getElementById('fecha-hoy');
 if (fecha) {
   const hoy = new Date();
-  fecha.textContent = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full' }).format(hoy);
+  fecha.textContent = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'full' }).format(hoy);
   fecha.dateTime = hoy.toISOString().slice(0, 10);
 }
 
@@ -132,7 +132,7 @@ if (tablaFiltrable) {
       fila.hidden = !coincide;
       if (coincide) visibles += 1;
     });
-    cuenta.textContent = `${visibles} de ${filas.length}`;
+    cuenta.textContent = t('{n} de {total}', { n: visibles, total: filas.length });
     vacio.hidden = visibles > 0;
   };
 

@@ -9,21 +9,22 @@
 
 'use strict';
 
-/* Textos que se enseñan para cada valor de los ENUM de la base de datos */
+/* Textos que se enseñan para cada valor de los ENUM de la base de datos,
+   traducidos con t() (js/textos.php) */
 const TIPOS_MAQUINA = {
-  plataforma_elevadora: { singular: 'Plataforma elevadora', plural: 'Plataformas elevadoras' },
-  manipulador_telescopico: { singular: 'Manipulador telescópico', plural: 'Manipuladores telescópicos' },
-  grua: { singular: 'Grúa', plural: 'Grúas' },
-  vehiculo_transporte: { singular: 'Vehículo de transporte', plural: 'Vehículos de transporte' }
+  plataforma_elevadora: { singular: t('Plataforma elevadora'), plural: t('Plataformas elevadoras') },
+  manipulador_telescopico: { singular: t('Manipulador telescópico'), plural: t('Manipuladores telescópicos') },
+  grua: { singular: t('Grúa'), plural: t('Grúas') },
+  vehiculo_transporte: { singular: t('Vehículo de transporte'), plural: t('Vehículos de transporte') }
 };
 
 const ESTADOS_MAQUINA = {
-  nueva: { corto: 'Nueva', largo: 'Nueva' },
-  segunda_mano_revisada: { corto: 'Revisada', largo: 'Segunda mano revisada' }
+  nueva: { corto: t('Nueva'), largo: t('Nueva') },
+  segunda_mano_revisada: { corto: t('Revisada'), largo: t('Segunda mano revisada') }
 };
 
 const MODALIDADES = {
-  venta: 'Venta',
-  alquiler: 'Alquiler',
-  ambas: 'Venta y alquiler'
+  venta: t('Venta'),
+  alquiler: t('Alquiler'),
+  ambas: t('Venta y alquiler')
 };

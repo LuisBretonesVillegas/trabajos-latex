@@ -30,7 +30,7 @@ function requerir_rol(string $rol, string $acceso): array
 {
   $u = usuario();
   if (!$u || $u['rol'] !== $rol) {
-    avisar($u ? 'Esta página es solo para ' . ($rol === 'administrador' ? 'la administración.' : 'clientes.') : 'Entre con su cuenta para ver esta página.', 'error');
+    avisar($u ? ($rol === 'administrador' ? 'Esta página es solo para la administración.' : 'Esta página es solo para clientes.') : 'Entre con su cuenta para ver esta página.', 'error');
     redirigir($acceso . '?volver=' . urlencode($_SERVER['REQUEST_URI']));
   }
   return $u;
@@ -51,15 +51,28 @@ function iniciar_sesion(array $fila, string $nombre): void
   $_SESSION['usuario'] = ['id' => (int) $fila['id'], 'rol' => $fila['rol'], 'nombre' => $nombre, 'login' => $fila['login']];
   $_SESSION['ultima_actividad'] = time();
   unset($_SESSION['intentos'], $_SESSION['espera_hasta']);
+
+  /* Idioma del cliente: si ya ha elegido uno en esta visita, se guarda en su
+     cuenta; si no, se usa el que tenía guardado (php/idioma.php) */
+  if ($fila['rol'] === 'cliente') {
+    $elegido = $_SESSION['idioma'] ?? $_COOKIE['idioma'] ?? null;
+    if (is_string($elegido) && isset(IDIOMAS[$elegido])) {
+      ejecutar('UPDATE usuarios SET idioma = ? WHERE id = ?', [$elegido, $fila['id']]);
+    } elseif (isset(IDIOMAS[$fila['idioma'] ?? ''])) {
+      $_SESSION['idioma'] = $fila['idioma'];
+    }
+  }
 }
 
 function cerrar_sesion(): void
 {
-  $cesta = $_SESSION['cesta'] ?? null;   // la cesta se conserva al salir
+  $cesta = $_SESSION['cesta'] ?? null;     // la cesta se conserva al salir
+  $idioma = $_SESSION['idioma'] ?? null;   // y el idioma elegido
   $_SESSION = [];
   session_regenerate_id(true);
   $_SESSION['token'] = bin2hex(random_bytes(32));
   if ($cesta) $_SESSION['cesta'] = $cesta;
+  if ($idioma) $_SESSION['idioma'] = $idioma;
 }
 
 /* Comprueba usuario y contraseña. Devuelve la fila del usuario o un
@@ -70,7 +83,7 @@ function comprobar_acceso(string $login, string $clave, string $rol)
   if (($_SESSION['espera_hasta'] ?? 0) > time()) {
     return 'Demasiados intentos fallidos. Espere un minuto y vuelva a probar.';
   }
-  $fila = consultar_una('SELECT id, login, password_hash, rol, activo FROM usuarios WHERE login = ? AND rol = ?', [$login, $rol]);
+  $fila = consultar_una('SELECT id, login, password_hash, rol, activo, idioma FROM usuarios WHERE login = ? AND rol = ?', [$login, $rol]);
   if (!$fila || !password_verify($clave, $fila['password_hash'])) {
     $_SESSION['intentos'] = ($_SESSION['intentos'] ?? 0) + 1;
     if ($_SESSION['intentos'] >= INTENTOS_MAXIMOS) {
@@ -136,7 +149,7 @@ function procesar_registro(string $destino): void
   /* usuarios y clientes van juntos: o se crean los dos o ninguno */
   $id = en_transaccion(function (PDO $pdo) use ($datos) {
     ejecutar('INSERT INTO usuarios (login, password_hash, rol, idioma) VALUES (?, ?, ?, ?)',
-      [$datos['login'], password_hash($datos['password'], PASSWORD_DEFAULT), 'cliente', 'es']);
+      [$datos['login'], password_hash($datos['password'], PASSWORD_DEFAULT), 'cliente', idioma()]);
     $id = (int) $pdo->lastInsertId();
     ejecutar('INSERT INTO clientes (id, razon_social, cif, contacto, telefono) VALUES (?, ?, ?, ?, ?)',
       [$id, $datos['razon_social'], $datos['cif'], $datos['contacto'], $datos['telefono']]);

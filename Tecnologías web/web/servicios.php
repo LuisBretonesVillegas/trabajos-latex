@@ -9,8 +9,8 @@ $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 $servicios = servicios(idioma());
 
 $pagina = [
-  'titulo'      => 'Servicios para maquinaria en Almería | Hermagas SL',
-  'descripcion' => 'Elevación con operador, transporte de maquinaria a toda España y reparación y montaje en nuestro taller de Almería. Todo en una sola empresa.',
+  'titulo'      => t('Servicios para maquinaria en Almería | Hermagas SL'),
+  'descripcion' => t('Elevación con operador, transporte de maquinaria a toda España y reparación y montaje en nuestro taller de Almería. Todo en una sola empresa.'),
   'marco'       => 'sitio',
   'pagina'      => 'servicios',
   'seccion'     => '',
@@ -22,15 +22,15 @@ require RAIZ . '/php/marcos/abrir.php';
 
     <section class="titular">
       <div class="contenedor">
-        <nav aria-label="Ruta de navegación">
+        <nav aria-label="<?= t('Ruta de navegación') ?>">
           <ol class="migas">
-            <li><a href="index.php">Inicio</a></li>
+            <li><a href="index.php"><?= t('Inicio') ?></a></li>
             <li aria-hidden="true"><span class="icono icono-siguiente"></span></li>
-            <li aria-current="page">Servicios para maquinaria</li>
+            <li aria-current="page"><?= t('Servicios para maquinaria') ?></li>
           </ol>
         </nav>
-        <h1>Servicios para maquinaria</h1>
-        <p>Todo en una sola empresa: alquilamos la máquina, la llevamos a la obra, ponemos el operador y la reparamos en nuestro taller.</p>
+        <h1><?= t('Servicios para maquinaria') ?></h1>
+        <p><?= t('Todo en una sola empresa: alquilamos la máquina, la llevamos a la obra, ponemos el operador y la reparamos en nuestro taller.') ?></p>
       </div>
     </section>
 
@@ -40,69 +40,69 @@ require RAIZ . '/php/marcos/abrir.php';
         <div class="rejilla rejilla--3">
           <article class="tarjeta">
             <div class="tarjeta__foto">
-              <img src="img/grua-con-operador.jpg" alt="Operador manejando una grúa" width="960" height="640">
+              <img src="img/grua-con-operador.jpg" alt="<?= t('Operador manejando una grúa') ?>" width="960" height="640">
             </div>
             <div class="tarjeta__cuerpo">
-              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-usuarios" aria-hidden="true"></span></span> Elevación con operador</h2>
+              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-usuarios" aria-hidden="true"></span></span> <?= t('Elevación con operador') ?></h2>
               <p class="texto-suave"><?= e($servicios['elevacion_operador']['resumen']) ?></p>
               <?= precio_servicio($servicios['elevacion_operador']) ?>
               <div class="servicio__botones">
-                <a class="boton boton--naranja" href="servicio-elevacion.php">Ver y contratar<span class="solo-lectores"> elevación con operador</span></a>
+                <a class="boton boton--naranja" href="servicio-elevacion.php"><?= t('Ver y contratar') ?><span class="solo-lectores"> <?= t('elevación con operador') ?></span></a>
               </div>
             </div>
           </article>
 
           <article class="tarjeta">
-            <div class="tarjeta__foto"><img src="img/transporte.jpg" alt="Excavadora cargada en una góndola de transporte" width="960" height="640"></div>
+            <div class="tarjeta__foto"><img src="img/transporte.jpg" alt="<?= t('Excavadora cargada en una góndola de transporte') ?>" width="960" height="640"></div>
             <div class="tarjeta__cuerpo">
-              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-camion" aria-hidden="true"></span></span> Transporte de maquinaria</h2>
+              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-camion" aria-hidden="true"></span></span> <?= t('Transporte de maquinaria') ?></h2>
               <p class="texto-suave"><?= e($servicios['transporte']['resumen']) ?></p>
               <?= precio_servicio($servicios['transporte']) ?>
               <div class="servicio__botones">
-                <a class="boton boton--naranja" href="servicio-transporte.php">Ver y contratar<span class="solo-lectores"> transporte de maquinaria</span></a>
+                <a class="boton boton--naranja" href="servicio-transporte.php"><?= t('Ver y contratar') ?><span class="solo-lectores"> <?= t('transporte de maquinaria') ?></span></a>
               </div>
             </div>
           </article>
 
           <article class="tarjeta">
-            <div class="tarjeta__foto"><img src="img/taller.jpg" alt="Mecánicos reparando una máquina en el taller" width="960" height="640"></div>
+            <div class="tarjeta__foto"><img src="img/taller.jpg" alt="<?= t('Mecánicos reparando una máquina en el taller') ?>" width="960" height="640"></div>
             <div class="tarjeta__cuerpo">
-              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-llave" aria-hidden="true"></span></span> Reparación y montaje</h2>
+              <h2 class="servicio__titulo"><span class="icono-marco"><span class="icono icono-llave" aria-hidden="true"></span></span> <?= t('Reparación y montaje') ?></h2>
               <p class="texto-suave"><?= e($servicios['reparacion_montaje']['resumen']) ?></p>
               <?= precio_servicio($servicios['reparacion_montaje']) ?>
               <div class="servicio__botones">
-                <a class="boton boton--naranja" href="servicio-reparacion.php">Ver y contratar<span class="solo-lectores"> reparación y montaje</span></a>
+                <a class="boton boton--naranja" href="servicio-reparacion.php"><?= t('Ver y contratar') ?><span class="solo-lectores"> <?= t('reparación y montaje') ?></span></a>
               </div>
             </div>
           </article>
         </div>
 
         <section class="bloque-marino" aria-labelledby="titulo-proveedor">
-          <p class="antetitulo">Por qué Hermagas</p>
-          <h2 id="titulo-proveedor">Del alquiler a la reparación sin cambiar de empresa</h2>
+          <p class="antetitulo"><?= t('Por qué Hermagas') ?></p>
+          <h2 id="titulo-proveedor"><?= t('Del alquiler a la reparación sin cambiar de empresa') ?></h2>
           <ol class="pasos-servicio">
             <li>
               <span class="pasos-servicio__numero"><span class="icono-marco"><span class="icono icono-caja" aria-hidden="true"></span></span> 01</span>
-              <strong>Vendemos o alquilamos</strong> Maquinaria nueva o de segunda mano revisada.
+              <strong><?= t('Vendemos o alquilamos') ?></strong> <?= t('Maquinaria nueva o de segunda mano revisada.') ?>
             </li>
             <li>
               <span class="pasos-servicio__numero"><span class="icono-marco"><span class="icono icono-camion" aria-hidden="true"></span></span> 02</span>
-              <strong>La llevamos a la obra</strong> Con nuestro camión, a toda España.
+              <strong><?= t('La llevamos a la obra') ?></strong> <?= t('Con nuestro camión, a toda España.') ?>
             </li>
             <li>
               <span class="pasos-servicio__numero"><span class="icono-marco"><span class="icono icono-usuarios" aria-hidden="true"></span></span> 03</span>
-              <strong>Ponemos el operador</strong> Personal titulado y con experiencia.
+              <strong><?= t('Ponemos el operador') ?></strong> <?= t('Personal titulado y con experiencia.') ?>
             </li>
             <li>
               <span class="pasos-servicio__numero"><span class="icono-marco"><span class="icono icono-llave" aria-hidden="true"></span></span> 04</span>
-              <strong>La reparamos</strong> En nuestro taller de Almería.
+              <strong><?= t('La reparamos') ?></strong> <?= t('En nuestro taller de Almería.') ?>
             </li>
           </ol>
           <div class="bloque-marino__pie">
-            <p>¿No sabe qué necesita? Cuéntenos su obra y le aconsejamos.</p>
+            <p><?= t('¿No sabe qué necesita? Cuéntenos su obra y le aconsejamos.') ?></p>
             <div>
-              <a class="boton boton--blanco" href="tel:+34950000000">Llamar: 950 00 00 00</a>
-              <a class="boton boton--verde" href="https://wa.me/34600000000">Escribir por WhatsApp</a>
+              <a class="boton boton--blanco" href="tel:+34950000000"><?= t('Llamar: 950 00 00 00') ?></a>
+              <a class="boton boton--verde" href="https://wa.me/34600000000"><?= t('Escribir por WhatsApp') ?></a>
             </div>
           </div>
         </section>
