@@ -298,34 +298,35 @@ El subproblema 5 pide pasar el diseño de la web de Hermagas SL (árboles, diagr
   \item ¿Cuál es el mejor \emph{stack} tecnológico? (\cref{sec:sp5-stacks})
   \item ¿Cómo diseñar formularios y filtrar la información de entrada, y qué medidas de seguridad aplicar? (\cref{sec:sp5-formularios,sec:sp5-cliente-servidor,sec:sp5-seguridad})
   \item ¿Cómo ayudan los menús y las capas a acceder a los contenidos? (\cref{sec:sp5-menus,sec:sp5-capas})
+  \item ¿Cómo se ofrece la web en varios idiomas? (\cref{sec:sp5-idioma})
 \end{itemize}
 
 El documento es a la vez el \textbf{Entregable 5} (análisis de los \emph{stacks} tecnológicos) y el \textbf{cuaderno de trabajo} de la programación: cada tanda de páginas que se programa se anota en el registro de la \cref{sec:sp5-registro}, y la \cref{sec:sp5-implementacion} dice en todo momento qué páginas están hechas y cuáles faltan. El código está en la carpeta \nolinkurl{web/}, junto a este documento.
 
-\textbf{Estado a 23 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas. Por indicación de los profesores, el \emph{backend} se hace en PHP con MySQL (\cref{sec:sp5-stack-hermagas}), y ya está empezado: las páginas son \texttt{.php}, se entra y se crea cuenta de verdad, el catálogo, los servicios y los trabajos salen de la base de datos, la cesta guarda los artículos y la solicitud de presupuesto se guarda. Falta la compra con pago, los formularios del panel y los listados del panel y del área del cliente (\cref{sec:sp5-siguientes}).
+\textbf{Estado a 30 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas, y la web se puede ver en español o en inglés. Por indicación de los profesores, el \emph{backend} se hace en PHP con MySQL (\cref{sec:sp5-stack-hermagas}), y ya está empezado: las páginas son \texttt{.php}, se entra y se crea cuenta de verdad, el catálogo, los servicios y los trabajos salen de la base de datos, la cesta guarda los artículos y la solicitud de presupuesto se guarda. Falta la compra con pago, los formularios del panel y los listados del panel y del área del cliente (\cref{sec:sp5-siguientes}).
 
 % ---------------------------------------------------------------
 \section{Tecnologías nativas del frontend}
 \label{sec:sp5-nativas}
 
-El \emph{frontend} es la parte de la web que se ejecuta en el navegador del usuario. Los navegadores solo entienden tres lenguajes, y cada uno tiene un trabajo distinto (\cref{tab:sp5-nativas}). Cualquier otra tecnología de \emph{frontend} (React, Angular, Vue, Sass, TypeScript, Bootstrap\ldots) acaba convertida en estos tres antes de llegar al navegador.
+La tecnología nativa del \emph{frontend} es la que el navegador ejecuta sin traducción previa: HTML, CSS y JavaScript. Cualquier otra (React, Angular, Vue, Sass, TypeScript, Bootstrap\ldots) acaba convertida en estas tres. La \cref{tab:sp5-nativas} resume cómo se usa cada una en Hermagas.
 
 \filasazules
-\begin{longtable}{L{2.2cm}L{4.2cm}L{8.6cm}}
+\begin{longtable}{L{2.2cm}L{12.8cm}}
   \caption{Las tres tecnologías nativas del frontend y su uso en la web de Hermagas.\label{tab:sp5-nativas}}\\
   \toprule
-  \rowcolor{white}\textbf{Tecnología} & \textbf{Qué hace} & \textbf{Cómo se usa en Hermagas} \\
+  \rowcolor{white}\textbf{Tecnología} & \textbf{Cómo se usa en Hermagas} \\
   \midrule
   \endfirsthead
   \toprule
-  \rowcolor{white}\textbf{Tecnología} & \textbf{Qué hace} & \textbf{Cómo se usa en Hermagas} \\
+  \rowcolor{white}\textbf{Tecnología} & \textbf{Cómo se usa en Hermagas} \\
   \midrule
   \endhead
   \bottomrule
   \endlastfoot
-  HTML5 & Estructura y significado del contenido. & Etiquetas semánticas (\texttt{header}, \texttt{nav}, \texttt{main}, \texttt{section}, \texttt{article}, \texttt{footer}), formularios con sus tipos de campo, y atributos ARIA donde HTML no llega (menús desplegables, avisos). \\
-  CSS3 & Aspecto: colores, tipografía, distribución y adaptación a cada pantalla. & Variables con los colores y medidas del mockup, \emph{flexbox} y \emph{grid} para distribuir, \emph{media queries} para móvil y escritorio, y \texttt{position} y \texttt{z-index} para las capas. \\
-  JavaScript & Comportamiento: lo que cambia sin recargar la página. & Abrir y cerrar menús y capas, filtrar el catálogo, validar formularios y pintar las tarjetas de las máquinas a partir de los datos. Sin librerías. \\
+  HTML5 & Etiquetas semánticas (\texttt{header}, \texttt{nav}, \texttt{main}, \texttt{section}, \texttt{article}, \texttt{footer}), formularios con sus tipos de campo, y atributos ARIA donde HTML no llega (menús desplegables, avisos). \\
+  CSS3 & Variables con los colores y medidas del mockup, \emph{flexbox} y \emph{grid} para distribuir, \emph{media queries} para móvil y escritorio, y \texttt{position} y \texttt{z-index} para las capas. \\
+  JavaScript & Abrir y cerrar menús y capas, filtrar el catálogo, validar formularios y pintar las tarjetas de las máquinas a partir de los datos. Sin librerías. \\
 \end{longtable}
 \finfilasazules
 
@@ -374,19 +375,7 @@ La web de Hermagas se programa con HTML, CSS y JavaScript sin \emph{frameworks} 
 \section{Stacks tecnológicos}
 \label{sec:sp5-stacks}
 
-\subsection{Qué es un stack}
-\label{sec:sp5-que-es-stack}
-
-Un \emph{stack} («pila») tecnológico es el conjunto de tecnologías que, una encima de otra, hacen funcionar una aplicación web. Se suele dividir en capas:
-
-\begin{itemize}
-  \item \textbf{Frontend}: lo que se ejecuta en el navegador (HTML, CSS, JavaScript y, si se usan, sus \emph{frameworks}).
-  \item \textbf{Backend}: el programa que se ejecuta en el servidor, recibe las peticiones, aplica las reglas del negocio y genera las respuestas (PHP, Node.js, Python, Java, C\#\ldots).
-  \item \textbf{Base de datos}: donde se guarda la información (MySQL, PostgreSQL, MongoDB\ldots).
-  \item \textbf{Servidor e infraestructura}: el sistema operativo y el servidor web que atienden las peticiones (Linux, Apache, Nginx) y dónde se alojan.
-\end{itemize}
-
-Muchos \emph{stacks} tienen nombre propio, formado con las iniciales de sus piezas.
+Un \emph{stack} tecnológico es el conjunto de tecnologías de una aplicación web: \emph{frontend}, \emph{backend}, base de datos y servidor. Los más habituales tienen nombre propio, formado con las iniciales de sus piezas.
 
 \subsection{Los stacks más extendidos}
 \label{sec:sp5-stacks-extendidos}
@@ -498,13 +487,16 @@ Es decir, \textbf{LAMP con frontend nativo}: Linux, Apache, MySQL y PHP en el se
   \nolinkurl{cliente/} & Las 6 páginas del Cliente registrado. \\
   \nolinkurl{admin/} & Las 20 páginas del Administrador. \\
   \nolinkurl{php/marcos/} & Lo común a un grupo de páginas, partido en «arriba» y «abajo»: \nolinkurl{sitio-*.php} (cabecera, menú y pie), \nolinkurl{suelta-*.php} (accesos), \nolinkurl{panel-admin-*.php} y \nolinkurl{panel-cliente-*.php} (barra superior y menú lateral). \nolinkurl{abrir.php} y \nolinkurl{cerrar.php} eligen el marco de cada página (\cref{sec:sp5-montaje}). \\
-  \nolinkurl{php/} & Código común del servidor: conexión a la base de datos, sesión, usuarios, cesta, consultas del catálogo y filtros de los formularios en el servidor. \\
+  \nolinkurl{php/} & Código común del servidor: conexión a la base de datos, sesión, usuarios, idioma, cesta, consultas del catálogo y filtros de los formularios en el servidor. \\
+  \nolinkurl{php/idiomas/} & Traducciones al inglés de los textos fijos (\nolinkurl{en.php}) y de los del JavaScript (\nolinkurl{en-js.php}). \\
+  \nolinkurl{idioma.php} & Guarda el idioma elegido en el selector y vuelve a la página (\cref{sec:sp5-idioma}). \\
   \nolinkurl{css/base.css} & Variables de diseño, tipografía y componentes comunes: botones, etiquetas y campos. \\
   \nolinkurl{css/iconos.css} & Los iconos. \\
   \nolinkurl{css/sitio.css} & Cabecera, menú, capas, pie, Inicio, catálogo y acceso. \\
   \nolinkurl{css/paginas.css} & Fichas, servicios, contacto, cesta, textos legales y página 404. \\
   \nolinkurl{css/panel.css} & Paneles: barra superior, menú lateral, contadores, tablas y formularios. \\
-  \nolinkurl{js/maquinas.php} & Lista de las máquinas publicadas, escrita por el servidor desde la base de datos. \\
+  \nolinkurl{js/textos.php} & Idioma de la página, traducciones y función \texttt{t()} para el JavaScript. Se carga el primero. \\
+  \nolinkurl{js/maquinas.php} & Lista de las máquinas publicadas, escrita por el servidor desde la base de datos en el idioma de la página. \\
   \nolinkurl{js/datos.js} & Textos de los valores cerrados de la base de datos (tipos, estados, modalidades). \\
   \nolinkurl{js/datos-panel.js} & Presupuestos, pedidos, clientes, alquileres, trabajos y servicios de ejemplo para el panel, hasta que sus listados salgan de la base de datos. \\
   \nolinkurl{js/sitio.js} & Comportamiento común del sitio: menús, capas, \emph{cookies} y tarjeta de máquina. \\
@@ -816,7 +808,7 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt (\texttt{password\_hash}), nunca en claro. HTTPS en toda la web & Hecho el cifrado; HTTPS, al publicar \\
   Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. Tras cinco fallos seguidos, un minuto de espera & Hecho por sesión; falta por dirección IP \\
   Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Hecho \\
-  Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre por inactividad & Hecho, salvo el cierre por inactividad \\
+  Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre tras \qty{2}{\hour} sin actividad & Hecho \\
   Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho en el navegador; servidor, al conectar el panel \\
   Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto y límite de envíos por dirección IP & Pendiente \\
   Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho \\
@@ -930,15 +922,7 @@ El área del Cliente registrado usa el mismo menú lateral, con sus propias secc
 \section{Capas}
 \label{sec:sp5-capas}
 
-Una capa es un bloque (normalmente un \texttt{div}) que se saca del flujo normal de la página y se coloca encima de ella. Se consigue con tres propiedades de CSS:
-
-\begin{itemize}
-  \item \texttt{position}: \texttt{absolute} (respecto a su contenedor), \texttt{fixed} (respecto a la ventana, no se mueve al desplazarse) o \texttt{sticky} (se queda pegada al llegar arriba).
-  \item \texttt{z-index}: el orden de apilamiento; la capa con el número mayor queda encima.
-  \item \texttt{hidden}, \texttt{visibility} o \texttt{transform}: para mostrarla, ocultarla o hacerla entrar desde un lado.
-\end{itemize}
-
-Las capas permiten dar acceso a mucha información sin cambiar de página y sin ocupar sitio hasta que hace falta. La \cref{tab:sp5-capas} recoge las de la web.
+Las capas (\texttt{div} con \texttt{position} y \texttt{z-index}) dan acceso a mucha información sin cambiar de página y sin ocupar sitio hasta que hace falta. La \cref{tab:sp5-capas} recoge las de la web.
 
 \filasazules
 \begin{longtable}{L{3.7cm}L{3.6cm}L{7.7cm}}
@@ -977,6 +961,28 @@ El orden de las capas está definido una sola vez, como variables (\cref{lst:sp5
 Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco entra en la capa al abrirla y vuelve al botón que la abrió al cerrarla.
 
 % ---------------------------------------------------------------
+\section{Idioma: la web en español e inglés}
+\label{sec:sp5-idioma}
+
+En la revisión de la primera sesión del SP6 el profesor pidió el idioma junto a los menús y los formularios. Desde el 30 de noviembre de 2026 la web se puede ver en español o en inglés: la parte pública, los accesos, la cesta y el área del Cliente registrado. El panel del Administrador queda en español, porque solo lo usa el personal de Hermagas.
+
+\textbf{Selector.} Un botón «EN» o «ES» lleva al otro idioma desde la cabecera, la barra del área del cliente, las páginas de acceso y el aviso de \emph{cookies}, que es lo primero que ve un visitante nuevo (\cref{fig:sp5-idioma}). La elección se guarda en la sesión, en una \emph{cookie} de un año y, si ha entrado un cliente, en su cuenta (columna \texttt{usuarios.idioma}). El selector vuelve a la misma página, ya traducida, y solo acepta páginas de la propia web, para que no pueda usarse como redirección abierta.
+
+\textbf{Textos fijos.} Cada texto de las páginas pasa por una función \texttt{t()} cuya clave es el propio texto en español, como en \texttt{gettext}; las traducciones están en \nolinkurl{php/idiomas/en.php} (unas \num{600}). Si falta una, sale el español, sin errores. Los textos con datos llevan huecos: \texttt{t('Cesta (\{n\})', ['n' => \$en\_cesta])}.
+
+\textbf{JavaScript.} Los marcos cargan primero \nolinkurl{js/textos.php}, que da al navegador el idioma, las traducciones de los guiones y la misma función \texttt{t()} (\cref{lst:sp5-t}). Los mensajes de los filtros se siguen escribiendo en español en \nolinkurl{validacion.js} y en \nolinkurl{validacion.php}, y se traducen al enseñarlos, en el navegador y en el servidor. Precios y fechas usan el formato de cada idioma con \texttt{Intl} (\texttt{es-ES} o \texttt{en-IE}).
+
+\lstinputlisting[language=JavaScript,firstline=32,lastline=40,
+  caption={Traducción en el navegador (\texttt{web/js/textos.php}).},
+  label={lst:sp5-t}]{web/js/textos.php}
+
+\textbf{Datos.} Los nombres, descripciones y características de máquinas, servicios y trabajos salen de la base de datos en el idioma de la página: cada tabla con textos tiene otra, \texttt{*\_textos}, con una fila por idioma, y si falta la traducción se usa el español.
+
+\textbf{Buscadores y accesibilidad.} Cada página declara su idioma en \texttt{<html lang>}, enlaza su versión en el otro idioma con \texttt{hreflang}, y el botón del selector lleva \texttt{lang} y \texttt{hreflang} para que el lector de pantalla lo pronuncie bien.
+
+\captura{idioma.png}{Inicio en inglés: menú, tarjetas y textos traducidos, y precios en formato inglés. El botón «ES» de la cabecera y del aviso de \emph{cookies} vuelve al español.}{fig:sp5-idioma}
+
+% ---------------------------------------------------------------
 \section{Registro de trabajo}
 \label{sec:sp5-registro}
 
@@ -1010,6 +1016,7 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
   23/11/2026 & \textbf{Datos desde la base de datos.} Catálogo, ficha de máquina, servicios y trabajos de Inicio. La dirección de la ficha lleva el número de la máquina. Ficha inexistente: error 404. \\
   23/11/2026 & \textbf{Cesta y solicitud de presupuesto.} Añadir y quitar artículos desde las fichas, con los precios recalculados en el servidor; número de artículos en la cabecera. La solicitud de presupuesto exige haber entrado como cliente y se guarda en la base de datos. \\
   30/11/2026 & \textbf{Informe al día.} Este documento se actualiza con el cambio a PHP: \emph{stack}, organización del código, marcos, estado de las páginas, filtros en el servidor y estado de las medidas de seguridad. \\
+  30/11/2026 & \textbf{Web en español e inglés} (\cref{sec:sp5-idioma}): selector ES/EN, textos fijos con \texttt{t()} y un diccionario, mensajes de los formularios traducidos en el navegador y en el servidor, precios y fechas con el formato de cada idioma, \texttt{lang} y \texttt{hreflang}. El idioma se guarda en la sesión, en una \emph{cookie} y en la cuenta del cliente. Probado con 60 comprobaciones automáticas y capturas a \qty{1280}{\px} y \qty{360}{\px}. En el móvil, WhatsApp sale de la cabecera para que quepa el selector. \\
 \end{longtable}
 \finfilasazules
 
@@ -1018,7 +1025,7 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
 
 \begin{enumerate}
   \item \textbf{Terminar el backend en PHP y MySQL} (SP7): compra con pago con tarjeta, formularios y listados del panel, «Mis presupuestos» y «Mis pedidos» del cliente, «Mi cuenta» y formulario de contacto; y las medidas de seguridad pendientes (\cref{tab:sp5-seguridad}).
-  \item \textbf{Selector de idioma} (español e inglés), que pidió revisar el profesor en la primera sesión del SP6. La base de datos ya está preparada para varios idiomas; falta el selector y los textos de la interfaz.
+  \item \textbf{Revisar las traducciones al inglés} con alguien que domine el idioma.
   \item \textbf{Publicar la web} en el hosting y servirla con HTTPS (SP6).
   \item \textbf{Datos reales de Hermagas}: teléfono, correo, dirección, horario, razón social y CIF. Hoy son los de relleno del mockup; en los textos legales están marcados como «pendiente».
   \item \textbf{Fotografías y fichas reales} de las máquinas, y mapa real del taller.
@@ -1030,7 +1037,7 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
 \section{Fuentes consultadas}
 \label{sec:sp5-fuentes}
 
-Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026.
+Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026, y las de idioma, el 30 de noviembre de 2026.
 
 \begin{itemize}
   \item MDN Web Docs (Mozilla). \emph{Learn web development}: \url{https://developer.mozilla.org/es/docs/Learn_web_development}
@@ -1047,6 +1054,9 @@ Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026.
   \item Manual de PHP. \emph{Sentencias preparadas y procedimientos almacenados (PDO)}: \url{https://www.php.net/manual/es/pdo.prepared-statements.php}
   \item Manual de PHP. \emph{Sesiones y seguridad}: \url{https://www.php.net/manual/es/features.session.security.management.php}
   \item OWASP. \emph{Cross-Site Request Forgery Prevention Cheat Sheet}: \url{https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html}
+  \item Google Search Central. \emph{Versiones localizadas de tu página} (\texttt{hreflang}): \url{https://developers.google.com/search/docs/specialty/international/localized-versions?hl=es}
+  \item MDN Web Docs. \emph{Intl.NumberFormat}: \url{https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat}
+  \item GNU \texttt{gettext}. \emph{Manual}: \url{https://www.gnu.org/software/gettext/manual/}
 \end{itemize}
 
 \end{document}

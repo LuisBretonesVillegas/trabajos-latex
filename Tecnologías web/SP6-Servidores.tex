@@ -319,10 +319,6 @@ El subproblema 6 pide elegir las tecnologías del lado del servidor y los servid
 \section{Lenguajes del lado del servidor y frameworks}
 \label{sec:sp6-lenguajes}
 
-\subsection{Qué hace el lenguaje del servidor}
-
-El navegador solo entiende HTML, CSS y JavaScript (SP5). Todo lo que tiene que ocurrir \emph{fuera} del navegador lo hace un programa en el servidor: comprobar una contraseña, leer el catálogo de la base de datos, guardar un pedido, decidir quién puede ver el panel. Ese programa puede escribirse en muchos lenguajes; el navegador no nota la diferencia, porque siempre recibe HTML.
-
 \subsection{Los lenguajes más usados}
 
 \Cref{tab:sp6-lenguajes} resume los principales. La columna de uso es la cuota entre los sitios web cuyo lenguaje de servidor se conoce, según W3Techs (27 de agosto de 2026).
@@ -351,9 +347,9 @@ El navegador solo entiende HTML, CSS y JavaScript (SP5). Todo lo que tiene que o
 
 Dos matices de las cifras: W3Techs cuenta \emph{sitios}, y los millones de webs pequeñas con WordPress hacen que PHP domine; entre los sitios más visitados, JavaScript sube mucho (W3Techs le da un \qty{30.5}{\percent} entre los \num{1000} primeros, en junio de 2026). Y la cuota de PHP baja poco a poco (\qty{74.2}{\percent} en junio de 2025).
 
-\subsection{Qué es un framework}
+\subsection{Frameworks}
 
-Un \emph{framework} (marco de trabajo) es un esqueleto de aplicación ya hecho, con las piezas que casi todas las webs repiten: dirigir cada dirección a su código (enrutado), plantillas para las páginas, acceso a la base de datos sin escribir SQL a mano, sesiones, validación de formularios y protección contra ataques. A cambio impone su manera de organizar el código y hay que aprenderlo, además del lenguaje.
+Un \emph{framework} es un esqueleto de aplicación con lo que casi todas las webs repiten (enrutado, plantillas, acceso a datos, sesiones, validación y seguridad), a cambio de imponer su forma de organizar el código.
 
 \filasazules
 \begin{longtable}{L{2.6cm}L{2.2cm}L{10.2cm}}
@@ -427,7 +423,7 @@ Conclusiones para nuestro caso:
 \section{Cómo funciona un servidor web}
 \label{sec:sp6-funcionamiento}
 
-Un \textbf{servidor web} es un programa que espera peticiones en un puerto de red (el 80 para HTTP y el 443 para HTTPS) y responde a cada una con un fichero o con el resultado de ejecutar un programa. Habla el protocolo \textbf{HTTP}: el navegador manda una \emph{petición} de texto y el servidor devuelve una \emph{respuesta}.
+Un servidor web atiende peticiones HTTP (puertos 80 y 443) y responde con un fichero estático o con lo que genera un programa. Así lo hace con una página de nuestra web:
 
 \subsection{Una petición de nuestra web, paso a paso}
 
@@ -473,17 +469,6 @@ Content-Type: text/html; charset=UTF-8
 \end{enumerate}
 
 El navegador lee el HTML y hace una petición más por cada CSS, JavaScript e imagen que nombra. Una página de nuestra web supone unas veinte peticiones.
-
-\subsection{Conceptos que hay que conocer}
-
-\begin{itemize}
-  \item \textbf{Códigos de estado}: \texttt{200} correcto; \texttt{301}/\texttt{302} redirección (nuestra web los usa tras enviar un formulario); \texttt{404} no existe (la ficha de una máquina no publicada); \texttt{500} error del programa en el servidor.
-  \item \textbf{Contenido estático y dinámico}: el estático (imágenes, CSS) es igual para todos y el servidor solo lo lee del disco; el dinámico (las páginas PHP) se genera en cada petición. Por eso el dinámico cuesta más y el estático se puede guardar en caché o en una CDN.
-  \item \textbf{HTTPS}: la misma conversación, cifrada con TLS. El servidor necesita un certificado; hoy los da gratis Let's Encrypt y los hostings lo instalan solos.
-  \item \textbf{Sitios virtuales} (\emph{virtual hosts}): un mismo servidor atiende muchos dominios distintos mirando la cabecera \texttt{Host}. Así funciona un hosting compartido.
-  \item \textbf{Sesiones}: HTTP no recuerda nada entre una petición y otra. El servidor da al navegador una \emph{cookie} con un identificador y guarda en su lado los datos de esa sesión (quién ha entrado, la cesta).
-  \item \textbf{Configuración}: Apache usa ficheros de configuración generales y permite ajustes por carpeta con \texttt{.htaccess} (redirecciones, páginas de error, proteger carpetas); Nginx no los admite y todo va en su configuración central.
-\end{itemize}
 
 % ---------------------------------------------------------------
 \section{Comparativa de servidores web}

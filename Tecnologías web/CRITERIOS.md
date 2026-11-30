@@ -174,7 +174,7 @@ Contenido:
 - [ ] Aspectos legales: «Aviso legal» y «Protección de datos».
 - [ ] Iconos de redes sociales en cabecera o pie.
 - [ ] Botón «Ir arriba».
-- [ ] Selector de idioma.
+- [x] Selector de idioma. (ES/EN, 30/11/2026)
 - [ ] Noticias y eventos.
 
 ## Presentación y defensa de la fase de Diseño (correo del profesor, 07/11/2026)
@@ -263,7 +263,8 @@ El código de la web está en `web/`; el informe, en `SP5-Frontend.tex`.
       registro, siguientes tandas y fuentes. Los listados apuntan a los ficheros actuales.
 - [ ] Datos reales de Hermagas (teléfono, correo, dirección, horario, razón social y CIF):
       llegarán más adelante. Mientras tanto se usan los de relleno del mockup.
-- [ ] El profesor no ha dado todavía rúbrica de la fase de implementación. Cuando la dé, añadirla aquí.
+- [x] ~~El profesor no ha dado todavía rúbrica de la fase de implementación.~~ Dada el 30/11/2026:
+      sección «EVALUACIÓN FINAL» al final de este fichero.
 
 ### Resultados de aprendizaje que se pueden comprobar en el informe
 
@@ -321,10 +322,10 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
 
 ### Sesión 1: revisión de lo del SP5 por el profesor
 
-- [ ] El profesor revisa menú, formularios, filtros **e idioma** (sitemaps, frames, roadmap UX).
-      **La web no tiene todavía selector de idioma ni versión en otro idioma**: falta.
-      (Coincide con el criterio de buenas prácticas «Selector de idioma», también sin hacer.)
-- [ ] Programación en JavaScript de formularios, menús, filtros **e idioma** (SP5).
+- [x] El profesor revisa menú, formularios, filtros **e idioma** (sitemaps, frames, roadmap UX).
+      Selector ES/EN hecho el 30/11/2026 (SP5, apartado «Idioma»; guía, «La web en dos idiomas»).
+      Parte pública, accesos, cesta y área del cliente; el panel del Administrador, solo en español.
+- [x] Programación en JavaScript de formularios, menús, filtros **e idioma** (SP5).
 
 ### Entregables
 
@@ -409,3 +410,52 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
       Hecho en el SP6 (apartado 14); falta el del SP7.
 - [ ] Identificar y justificar los puntos fuertes y débiles de la solución.
       Hecho en el SP6 (apartado 13); falta el del SP7.
+
+## EVALUACIÓN FINAL (hoja de evaluación del profesor, recibida el 30/11/2026)
+
+Hoja del profesor: solo se rellena la columna «Evaluación» (1 a 10); los puntos se calculan solos.
+Total 70 %. En «Programación de valor añadido» se valoran **solo 5 de las 8 tareas**.
+
+| Peso | Criterio |
+|-----:|----------|
+| 0 % | Se ha utilizado el método MVC para estructurar el código |
+| 5 % | Filtros de la información de entrada en los formularios, con mensajes de error orientativos para la corrección |
+| 10 % | El administrador puede hacer todas las operaciones típicas de alta, modificación, borrado o listado de elementos bajo diferentes criterios |
+| 5 % | Al menos 5 elementos de seguridad (de la lista que se elaboró en clase) en la codificación o en la explotación de la web |
+| 5 % | *Valor añadido:* página accesible según el estándar WAI |
+| 5 % | *Valor añadido:* criterios RESPONSIVE, navegable desde distintos dispositivos |
+| 5 % | *Valor añadido:* crear un PDF a partir de la base de datos (p. ej. factura) y enviarlo por correo al cliente |
+| 5 % | *Valor añadido:* proceso de pago del carrito y anotación de la venta en las tablas de la base de datos |
+| 5 % | *Valor añadido:* reserva de una cita para alguno de los servicios de la web |
+| 5 % | *Valor añadido:* web multi-idioma |
+| 5 % | *Valor añadido:* Cookies y Política de Privacidad para todos los datos personales |
+| 5 % | *Valor añadido:* alguna solución con AJAX y XML/JSON |
+| 10 % | Evaluación del cliente |
+
+**Las 5 tareas de valor añadido elegidas** (interpretación de la hoja recibida, que trae 10 en estas
+y 0 en WAI, PDF y cita; **pendiente de que el grupo lo confirme**): responsive, pago del carrito,
+multi-idioma, cookies y política de privacidad, y AJAX con JSON.
+
+Estado según el repositorio (30/11/2026):
+
+- [ ] MVC (0 %): no puntúa. La web separa datos (`php/catalogo.php`, `php/cesta.php`…), lógica y
+      páginas, pero no es MVC estricto. No hace falta cambiarlo.
+- [x] Filtros con mensajes orientativos: todos los formularios, en el navegador (`js/validacion.js`)
+      y en el servidor (`php/validacion.php`), con el motivo y un ejemplo. SP5, apartado 5.
+- [ ] **Administrador: alta, modificación, borrado y listados con criterios.** Las páginas y los
+      listados con filtros existen, pero **los formularios del panel no guardan** (datos de ejemplo,
+      `datos-panel.js`) y **no hay operaciones de borrado** en el menú lateral. Pendiente (SP7).
+- [ ] **5 elementos de seguridad de la lista de clase.** Hechos al menos 8 (SP5, apartado 7):
+      consultas preparadas (PDO), escapado contra XSS, token CSRF, contraseñas con bcrypt, cookie de
+      sesión HttpOnly/SameSite, identificador nuevo al entrar, límite de intentos, mismo mensaje de
+      error, permisos por rol y cierre por inactividad. **Falta cotejarlos con la lista de clase**,
+      que no está en el proyecto.
+- [x] *Responsive*: escritorio y móvil (SP5, apartado 4.5); comprobado a 1280 y 360 px.
+- [ ] *Pago del carrito y anotación de la venta*: pendiente (SP7, fase 5: pasarela simulada).
+- [x] *Multi-idioma*: base de datos multiidioma y selector ES/EN (30/11/2026).
+- [x] *Cookies y Política de Privacidad*: aviso de cookies con elección, «Configurar cookies» en el
+      pie, política de privacidad y de cookies en `legal.php` (datos que se piden, para qué,
+      plazos y derechos). Cookies reales: sesión e idioma. Datos de la empresa aún de relleno.
+- [ ] *AJAX y XML/JSON*: **no hay todavía ninguna petición AJAX** (las listas llegan como guiones
+      `js/*.php`). Pendiente.
+- [ ] Evaluación del cliente (10 %): pendiente.
