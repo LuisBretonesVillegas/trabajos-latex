@@ -96,6 +96,8 @@ return [
   'Elija una fecha.' => 'Choose a date.',
   'La fecha no puede ser anterior a hoy.' => 'The date cannot be earlier than today.',
   'La fecha final no puede ser anterior a la inicial.' => 'The end date cannot be earlier than the start date.',
+  'La fecha no puede ser dentro de más de dos años.' => 'The date cannot be more than two years from now.',
+  'Un alquiler no puede durar más de un año. Para más tiempo, pida presupuesto.' => 'A rental cannot last more than a year. For longer periods, request a quote.',
   'Escriba un importe con dos decimales como mucho (ejemplo: 114,95).' => 'Enter an amount with at most two decimals (example: 114.95).',
   'Escriba un año entre 1950 y {maximo}.' => 'Enter a year between 1950 and {maximo}.',
   'Escriba su usuario (sin espacios).' => 'Enter your username (no spaces).',

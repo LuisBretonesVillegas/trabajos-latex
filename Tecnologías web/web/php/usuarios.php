@@ -8,8 +8,12 @@
    Un visitante es quien no ha entrado (usuario() devuelve null).
    ===================================================================== */
 
-const INTENTOS_MAXIMOS = 5;      // fallos seguidos antes de hacer esperar
-const ESPERA_SEGUNDOS = 60;      // espera tras demasiados fallos
+/* Fuerza bruta: fallos que se permiten en VENTANA_FALLOS segundos.
+   Se cuentan en la base de datos (tabla intentos_acceso), por usuario y por
+   dirección IP: si se contaran en la sesión, bastaría con borrar la cookie. */
+const FALLOS_POR_USUARIO = 5;    // contra un mismo usuario, desde donde sea
+const FALLOS_POR_IP = 20;        // desde una misma IP, contra los usuarios que sean
+const VENTANA_FALLOS = 15 * 60;  // 15 minutos
 const SESION_MAXIMA = 2 * 3600;  // sin actividad durante 2 h, hay que volver a entrar
 
 /* El usuario que ha entrado, o null */
@@ -41,8 +45,12 @@ function requerir_rol(string $rol, string $acceso): array
    otra web después de entrar (redirección abierta). */
 function direccion_vuelta(string $por_defecto): string
 {
-  $volver = (string) ($_GET['volver'] ?? $_POST['volver'] ?? '');
-  return preg_match('#^/(?!/)[^\s]*$#', $volver) ? $volver : $por_defecto;
+  $volver = $_GET['volver'] ?? $_POST['volver'] ?? '';
+  if (!is_string($volver)) return $por_defecto;   // volver[]=... llega como lista
+  /* Empieza por una sola «/» y no lleva espacios ni «\»: los navegadores
+     leen «/\otra-web.com» como «//otra-web.com», que es OTRA web
+     (fallo encontrado en la revisión de seguridad del 30/11/2026). */
+  return preg_match('#^/(?![/\\\\])[^\s\\\\]*$#', $volver) ? $volver : $por_defecto;
 }
 
 function iniciar_sesion(array $fila, string $nombre): void
@@ -50,7 +58,6 @@ function iniciar_sesion(array $fila, string $nombre): void
   session_regenerate_id(true);   // identificador de sesión nuevo al entrar (evita robos de sesión)
   $_SESSION['usuario'] = ['id' => (int) $fila['id'], 'rol' => $fila['rol'], 'nombre' => $nombre, 'login' => $fila['login']];
   $_SESSION['ultima_actividad'] = time();
-  unset($_SESSION['intentos'], $_SESSION['espera_hasta']);
 
   /* Idioma del cliente: si ya ha elegido uno en esta visita, se guarda en su
      cuenta; si no, se usa el que tenía guardado (php/idioma.php) */
@@ -80,18 +87,25 @@ function cerrar_sesion(): void
    la contraseña está mal, para no revelar qué cuentas existen. */
 function comprobar_acceso(string $login, string $clave, string $rol)
 {
-  if (($_SESSION['espera_hasta'] ?? 0) > time()) {
-    return 'Demasiados intentos fallidos. Espere un minuto y vuelva a probar.';
+  $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+  $desde = date('Y-m-d H:i:s', time() - VENTANA_FALLOS);
+  /* Los intentos viejos ya no cuentan: se borran para que la tabla no crezca */
+  ejecutar('DELETE FROM intentos_acceso WHERE momento < ?', [$desde]);
+  $fallos = consultar_una(
+    'SELECT SUM(login = ?) AS del_usuario, SUM(ip = ?) AS de_la_ip
+       FROM intentos_acceso WHERE (login = ? OR ip = ?) AND momento >= ?',
+    [$login, $ip, $login, $ip, $desde]);
+  if ((int) $fallos['del_usuario'] >= FALLOS_POR_USUARIO || (int) $fallos['de_la_ip'] >= FALLOS_POR_IP) {
+    return 'Demasiados intentos fallidos. Espere 15 minutos y vuelva a probar.';
   }
+
   $fila = consultar_una('SELECT id, login, password_hash, rol, activo, idioma FROM usuarios WHERE login = ? AND rol = ?', [$login, $rol]);
   if (!$fila || !password_verify($clave, $fila['password_hash'])) {
-    $_SESSION['intentos'] = ($_SESSION['intentos'] ?? 0) + 1;
-    if ($_SESSION['intentos'] >= INTENTOS_MAXIMOS) {
-      $_SESSION['espera_hasta'] = time() + ESPERA_SEGUNDOS;
-      $_SESSION['intentos'] = 0;
-    }
+    ejecutar('INSERT INTO intentos_acceso (ip, login) VALUES (?, ?)', [$ip, $login]);
     return $rol === 'cliente' ? 'El correo o la contraseña no son correctos.' : 'El usuario o la contraseña no son correctos.';
   }
+  /* Ha acertado: se olvidan sus fallos */
+  ejecutar('DELETE FROM intentos_acceso WHERE login = ?', [$login]);
   if (!$fila['activo']) {
     return 'Esta cuenta está desactivada. Llámenos al 950 00 00 00 si necesita usarla.';
   }
@@ -134,6 +148,11 @@ function procesar_registro(string $destino): void
     'password_repetida' => ['repetir', 'igual_a' => 'password'],
     'privacidad'        => 'casilla',
   ]);
+  /* Robot (campo trampa relleno): no se crea nada y se le da un error genérico */
+  if (es_robot()) {
+    rechazar('crear', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+    return;
+  }
   /* Que el correo y el CIF no estén ya registrados (son únicos en la base de datos) */
   if (!isset($errores['login']) && consultar_una('SELECT id FROM usuarios WHERE login = ?', [$datos['login']])) {
     $errores['login'] = 'Ya hay una cuenta con este correo. Entre con ella o recupere la contraseña.';

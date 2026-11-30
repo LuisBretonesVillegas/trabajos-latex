@@ -133,6 +133,16 @@ table, time, .cifras { font-variant-numeric: tabular-nums; }
   white-space: nowrap;
 }
 
+/* Campo trampa contra robots (php/sesion.php): fuera de la vista y del
+   lector de pantalla (aria-hidden en el HTML) */
+.campo-trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* Enlace «Saltar al contenido»: solo aparece al tabular */
 .saltar {
   position: absolute;

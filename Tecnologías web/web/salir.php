@@ -9,7 +9,7 @@
 require __DIR__ . '/php/arranque.php';
 
 $u = usuario();
-if ($u && hash_equals($_SESSION['token'], (string) ($_GET['token'] ?? ''))) {
+if ($u && token_valido($_GET['token'] ?? '')) {
   $acceso = $u['rol'] === 'administrador' ? 'admin/acceso.php' : 'acceso.php';
   cerrar_sesion();
   avisar('Ha cerrado la sesión.');

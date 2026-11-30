@@ -205,8 +205,16 @@ const FILTROS = {
     validar: (valor, control) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(valor) || Number.isNaN(Date.parse(valor))) return 'Elija una fecha.';
       if (valor < new Date().toISOString().slice(0, 10)) return 'La fecha no puede ser anterior a hoy.';
+      /* Límites, iguales que en php/validacion.php: como mucho dentro de dos
+         años, y un alquiler de un año como mucho */
+      const dentroDeDosAnios = new Date();
+      dentroDeDosAnios.setFullYear(dentroDeDosAnios.getFullYear() + 2);
+      if (valor > dentroDeDosAnios.toISOString().slice(0, 10)) return 'La fecha no puede ser dentro de más de dos años.';
       const desde = control.dataset.desde ? document.getElementById(control.dataset.desde).value : '';
       if (desde && valor < desde) return 'La fecha final no puede ser anterior a la inicial.';
+      if (desde && Date.parse(valor) - Date.parse(desde) > 365 * 24 * 60 * 60 * 1000) {
+        return 'Un alquiler no puede durar más de un año. Para más tiempo, pida presupuesto.';
+      }
       return '';
     }
   },

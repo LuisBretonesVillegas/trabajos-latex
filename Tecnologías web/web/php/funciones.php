@@ -36,10 +36,13 @@ function numero($id): string
   return str_pad((string) $id, 4, '0', STR_PAD_LEFT);
 }
 
-/* Lee un campo enviado por un formulario (POST), sin espacios a los lados */
+/* Lee un campo enviado por un formulario (POST), sin espacios a los lados.
+   Solo se acepta texto: «campo[]=...» llega como lista y se trata como vacío
+   (antes daba un aviso de PHP que enseñaba rutas del servidor). */
 function campo(string $nombre): string
 {
-  return trim((string) ($_POST[$nombre] ?? ''));
+  $valor = $_POST[$nombre] ?? '';
+  return is_string($valor) ? trim($valor) : '';
 }
 
 /* Manda al navegador a otra página y termina */

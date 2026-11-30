@@ -52,5 +52,6 @@ function script_respuesta(array &$guiones): string
   $respuesta['errores'] = array_map('t', $respuesta['errores']);
   /* JSON_HEX_*: < > & ' " salen como <... y no pueden cerrar el <script> */
   $json = json_encode($respuesta, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
-  return "  <script>window.RESPUESTA_SERVIDOR = $json;</script>\n";
+  /* nonce: la política de contenido (php/arranque.php) solo deja ejecutar este guion */
+  return '  <script nonce="' . NONCE . "\">window.RESPUESTA_SERVIDOR = $json;</script>\n";
 }

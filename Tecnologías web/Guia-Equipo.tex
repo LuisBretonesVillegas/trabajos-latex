@@ -1309,6 +1309,8 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   30/11/2026 & Grupo & En móviles de menos de \qty{480}{\px}, el botón de WhatsApp sale del menú y del pie, no de la cabecera. & Con el selector de idioma no cabía todo en \qty{360}{\px}. \\
   30/11/2026 & Grupo & La barra de menú horizontal aparece desde \qty{1200}{\px} (antes, \qty{1000}{\px}); «Acceder» enseña su texto desde \qty{1300}{\px} y el número de WhatsApp desde \qty{1440}{\px}. & Con el botón de idioma, la cabecera se partía en dos líneas en pantallas de escritorio normales. \\
   30/11/2026 & Luis & En «Editar\ldots», «Responder presupuestos» y «Cambiar estado», el registro se elige con tarjetas (foto, nombre, datos y estado) y un buscador, no con una lista desplegable. & Que quien no conozca bien el catálogo vea qué máquina, cliente o pedido está cambiando. \\
+  30/11/2026 & Luis & Política de contenido (CSP) estricta: ningún guion, estilo ni \texttt{onclick} dentro de las páginas. & Segunda barrera contra XSS y contra meter la web en un marco ajeno. Ver \nolinkurl{INFORME-SEGURIDAD.md}. \\
+  30/11/2026 & Luis & Fallos de acceso contados en la base de datos, por usuario y por IP (tabla \texttt{intentos\_acceso}). & En la sesión se saltaba borrando la \emph{cookie}. \\
 \end{longtable}
 \finfilasazules
 
@@ -1485,7 +1487,23 @@ Explicado en \cref{sec:guia-idioma}.
 \begin{itemize}
   \item \textbf{Cabecera rota en escritorio} (lo vio Luis en su pantalla): con el botón de idioma no cabía todo, los enlaces del menú se partían en dos líneas y, hacia \qty{1050}{\px}, el logotipo se cortaba. Arreglo en \nolinkurl{sitio.css}: la barra de menú horizontal empieza en \qty{1200}{\px} (por debajo, menú desplegable), los enlaces no se parten (\texttt{white-space: nowrap}) y el logotipo no se encoge. «Acceder» y el número de WhatsApp enseñan solo el icono hasta que hay sitio; su texto sigue ahí para el lector de pantalla (el texto de «Acceder» va ahora en un \texttt{span class="boton\_\_texto"} en \nolinkurl{sitio-arriba.php}). \nolinkurl{sitio.js} usa el mismo corte de \qty{1200}{\px} para abrir el submenú al pasar el ratón. Comprobado con capturas a 1050, 1220, 1320 y \qty{1460}{\px}, en español y en inglés.
   \item \textbf{Elegir con tarjetas} en las siete páginas de «Editar\ldots», «Responder presupuestos» y «Cambiar estado de pedidos» (\nolinkurl{panel.js}, sección 7, y \nolinkurl{panel.css}). En lugar de una lista desplegable con un texto, cada registro es una tarjeta con su foto (máquinas, servicios, trabajos y alquileres), sus iniciales (clientes) o un icono (presupuestos y pedidos), su nombre, sus datos más reconocibles y su estado con el color de los listados. Hay un buscador encima. Al pulsar una tarjeta se rellena el formulario como antes y solo queda a la vista esa tarjeta, con «Está cambiando: \ldots» y un botón «Elegir otro». La lista desplegable sigue en la página, oculta: es la que guarda la elección, así que el resto del código no cambia. Las páginas no se han tocado.
-  \item Sin comprobar todavía en el navegador con sesión de administrador (se comprobó la sintaxis del JavaScript).
+  \item Sin comprobar todavía en el navegador con sesión de administrador (se comprobó la sintaxis del JavaScript). Corregido después: la foto del servicio de reparación usaba la clave \texttt{reparacion} en lugar de \texttt{reparacion\_montaje}.
+\end{itemize}
+
+\subsection{30/11/2026: revisión de seguridad}
+
+Revisión de todo \nolinkurl{web/}: cada fallo se probó contra XAMPP antes y después de arreglarlo (33 comprobaciones automáticas, todas correctas al final). El informe completo, con el detalle de cada fallo y lo que falta, está en \nolinkurl{INFORME-SEGURIDAD.md}, junto a esta guía. Lo que cambia para el equipo:
+
+\begin{itemize}
+  \item \textbf{Redirección abierta}: \texttt{direccion\_vuelta()} aceptaba \texttt{/\textbackslash otra-web.com}, que el navegador lee como otra web. Ahora no admite \texttt{\textbackslash} ni dos barras.
+  \item \textbf{Fuerza bruta}: los fallos de acceso se contaban en la sesión, y bastaba con borrar la \emph{cookie}. Ahora se cuentan en la tabla nueva \texttt{intentos\_acceso}: 5 fallos contra un usuario o 20 desde una IP en 15 minutos. \textbf{Hay que reimportar \nolinkurl{bd/hermagas.sql}} (en XAMPP ya está creada).
+  \item \textbf{Depuración}: los errores de PHP solo se ven si la web se abre desde el propio ordenador. Antes se veían también en el hosting si faltaba \nolinkurl{config.local.php}.
+  \item \textbf{Cabeceras de seguridad} en \nolinkurl{php/arranque.php}: política de contenido (CSP), que solo deja ejecutar guiones de nuestra web; nadie puede meter la web en un marco, y deja de anunciarse la versión de PHP. \textbf{Regla nueva}: no escribir \texttt{<script>} ni \texttt{style="..."} ni \texttt{onclick} dentro de las páginas, porque el navegador los bloquea. Todo va en \nolinkurl{js/} y \nolinkurl{css/}. El único guion dentro de la página (el de los avisos) lleva \texttt{nonce="<?= NONCE ?>"}.
+  \item \textbf{\nolinkurl{.htaccess}}: \nolinkurl{web/php/} ya no se puede abrir desde el navegador (solo se incluye con \texttt{require}); sin listado de carpetas; sin acceso a ficheros que empiezan por punto.
+  \item \textbf{Sesión} en modo estricto (\nolinkurl{php/sesion.php}).
+  \item \textbf{Campos enviados como lista} (\texttt{campo[]=}): \texttt{campo()} y \texttt{token\_valido()} solo aceptan texto.
+  \item \textbf{Campo trampa contra robots} en «Crear una cuenta» y «Solicitar presupuesto»: \texttt{<?= campo\_trampa() ?>} en el formulario y \texttt{es\_robot()} en el servidor (\nolinkurl{php/sesion.php}). Para usarlo en otro formulario (contacto), lo mismo.
+  \item \textbf{Fechas}: tienen que existir (el 31 de febrero no), como mucho dentro de dos años, y un alquiler, de un año como mucho. Igual en \nolinkurl{validacion.js} y en \nolinkurl{validacion.php}.
 \end{itemize}
 
 % ---------------------------------------------------------------

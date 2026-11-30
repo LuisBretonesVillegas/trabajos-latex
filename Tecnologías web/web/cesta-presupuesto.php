@@ -25,7 +25,7 @@ $cliente = consultar_una(
 const COMO_NOS_CONOCIO = ['google', 'recomendacion', 'otro'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!token_valido()) {
+  if (!token_valido() || es_robot()) {   // es_robot(): campo trampa relleno (php/sesion.php)
     rechazar('presupuesto', [], [], 'La página ha caducado. Vuelva a intentarlo.');
   } else {
     [$datos, $errores] = validar([
@@ -96,6 +96,7 @@ require RAIZ . '/php/marcos/abrir.php';
            página; PHP lo vuelve a comprobar y guarda la solicitud. -->
       <form class="cesta" method="post" data-validar data-servidor data-formulario="presupuesto">
         <?= campo_token() ?>
+        <?= campo_trampa() ?>
         <div class="caja-blanca formulario">
           <div>
             <h1 class="titulo-caja"><?= t('Solicitar presupuesto') ?></h1>

@@ -1,0 +1,13 @@
+# Hermagas SL · Configuración de Apache (y de LiteSpeed, en el hosting)
+# Revisión de seguridad del 30/11/2026.
+
+# Sin listado de carpetas: /img/ enseñaba todos los ficheros
+Options -Indexes
+
+# Las páginas de error de Apache no dicen qué versión es
+ServerSignature Off
+
+# Ficheros que empiezan por punto (.gitignore, .htaccess...): no se sirven
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>

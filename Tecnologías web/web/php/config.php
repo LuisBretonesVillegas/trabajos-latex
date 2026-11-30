@@ -16,7 +16,11 @@ $CONFIG = [
     'usuario'  => 'root',
     'clave'    => '',
   ],
-  'depuracion' => true,   // enseñar los errores de PHP en la página
+  /* Enseñar los errores de PHP en la página: solo si se abre desde el propio
+     ordenador (XAMPP). Antes estaba siempre encendido y, si en el hosting
+     faltaba config.local.php, los errores enseñaban rutas y consultas a
+     cualquiera (revisión de seguridad del 30/11/2026). */
+  'depuracion' => in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true),
 ];
 
 if (is_file(__DIR__ . '/config.local.php')) {

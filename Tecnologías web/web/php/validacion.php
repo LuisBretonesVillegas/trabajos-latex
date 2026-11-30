@@ -16,6 +16,12 @@
    que no está bien (vacío si todo es correcto).
    ===================================================================== */
 
+/* «2026-02-28» sí; «2026-02-31» o «2026-13-01» no */
+function fecha_real(string $valor): bool
+{
+  return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $valor, $p) === 1 && checkdate((int) $p[2], (int) $p[3], (int) $p[1]);
+}
+
 function limpiar_espacios(string $valor): string
 {
   return trim(preg_replace('/\s+/u', ' ', $valor));
@@ -123,15 +129,22 @@ function filtrar(string $filtro, string $valor, array $regla, array $todos): arr
       $valor = preg_replace('/\s/', '', $valor);
       return [$valor, preg_match('/^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/', $valor) ? '' : 'El código postal debe tener 5 cifras (ejemplo: 04007).'];
 
+    /* Fechas: que existan de verdad (checkdate: el 31 de febrero no; antes
+       pasaba y hacía fallar la base de datos), y con límites para que nadie
+       pida un alquiler hasta el año 9999 (revisión de seguridad del 30/11/2026) */
     case 'fecha':
-      if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $valor) || !strtotime($valor)) return [$valor, 'Elija una fecha.'];
+      if (!fecha_real($valor)) return [$valor, 'Elija una fecha.'];
       if ($valor < date('Y-m-d')) return [$valor, 'La fecha no puede ser anterior a hoy.'];
-      $desde = isset($regla['desde']) ? ($todos[$regla['desde']] ?? '') : '';
+      if ($valor > date('Y-m-d', strtotime('+2 years'))) return [$valor, 'La fecha no puede ser dentro de más de dos años.'];
+      $desde = isset($regla['desde']) && is_string($todos[$regla['desde']] ?? null) ? $todos[$regla['desde']] : '';
       if ($desde !== '' && $valor < $desde) return [$valor, 'La fecha final no puede ser anterior a la inicial.'];
+      if ($desde !== '' && fecha_real($desde) && strtotime($valor) - strtotime($desde) > 365 * 86400) {
+        return [$valor, 'Un alquiler no puede durar más de un año. Para más tiempo, pida presupuesto.'];
+      }
       return [$valor, ''];
 
     case 'fecha-cualquiera':
-      return [$valor, preg_match('/^\d{4}-\d{2}-\d{2}$/', $valor) && strtotime($valor) ? '' : 'Elija una fecha.'];
+      return [$valor, fecha_real($valor) ? '' : 'Elija una fecha.'];
 
     case 'precio':
       $numero = preg_replace('/[\s€]/u', '', $valor);

@@ -12,6 +12,10 @@ session_set_cookie_params([
   'samesite' => 'Lax',    // otra web no puede enviar formularios en nombre del usuario
   'secure'   => !empty($_SERVER['HTTPS']),
 ]);
+/* Modo estricto: PHP no acepta un identificador de sesión que no haya creado
+   él. Así nadie puede «regalar» a otro un identificador elegido por él y
+   esperar a que entre (fijación de sesión). */
+ini_set('session.use_strict_mode', '1');
 session_name('hermagas');
 session_start();
 
@@ -26,7 +30,24 @@ function campo_token(): string
   return '<input type="hidden" name="token" value="' . e($_SESSION['token']) . '">';
 }
 
-function token_valido(): bool
+/* Campo trampa contra robots (revisión de seguridad del 30/11/2026).
+   Un campo «web» que las personas no ven (css: .campo-trampa) ni alcanzan
+   con el tabulador. Los programas que rellenan formularios solos lo
+   rellenan; si llega con algo, la petición se descarta (es_robot()). */
+function campo_trampa(): string
 {
-  return hash_equals($_SESSION['token'], (string) ($_POST['token'] ?? ''));
+  return '<div class="campo-trampa" aria-hidden="true"><label for="campo-web">' . t('Deje este campo vacío') . '</label>'
+       . '<input id="campo-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>';
+}
+
+function es_robot(): bool
+{
+  return campo('web') !== '';
+}
+
+/* $enviado: el token que trae la petición (por defecto, el del formulario) */
+function token_valido(mixed $enviado = null): bool
+{
+  $enviado ??= $_POST['token'] ?? '';
+  return is_string($enviado) && hash_equals($_SESSION['token'], $enviado);
 }

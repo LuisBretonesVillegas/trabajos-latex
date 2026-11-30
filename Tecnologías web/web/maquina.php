@@ -9,7 +9,7 @@ require RAIZ . '/php/catalogo.php';
 /* La máquina de la dirección. El contenido de la ficha lo pinta js/ficha.js,
    pero el título y la descripción para los buscadores los pone ya el
    servidor; y si la máquina no existe, la respuesta es un 404 de verdad. */
-$maquina = maquina_por_direccion((string) ($_GET['maquina'] ?? ''), idioma());
+$maquina = maquina_por_direccion(is_string($_GET['maquina'] ?? null) ? $_GET['maquina'] : '', idioma());
 if (!$maquina) http_response_code(404);
 
 $pagina = [

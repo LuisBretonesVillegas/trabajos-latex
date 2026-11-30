@@ -9,7 +9,7 @@
 
 require __DIR__ . '/php/arranque.php';
 
-$elegido = (string) ($_GET['idioma'] ?? '');
+$elegido = is_string($_GET['idioma'] ?? null) ? $_GET['idioma'] : '';
 if (isset(IDIOMAS[$elegido])) guardar_idioma($elegido);
 
 /* Solo se vuelve a una página de nuestra web (ver direccion_vuelta()).

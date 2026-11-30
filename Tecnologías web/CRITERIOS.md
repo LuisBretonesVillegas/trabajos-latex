@@ -448,7 +448,10 @@ Estado según el repositorio (30/11/2026):
 - [ ] **5 elementos de seguridad de la lista de clase.** Hechos al menos 8 (SP5, apartado 7):
       consultas preparadas (PDO), escapado contra XSS, token CSRF, contraseñas con bcrypt, cookie de
       sesión HttpOnly/SameSite, identificador nuevo al entrar, límite de intentos, mismo mensaje de
-      error, permisos por rol y cierre por inactividad. **Falta cotejarlos con la lista de clase**,
+      error, permisos por rol y cierre por inactividad. Revisión de seguridad del 30/11/2026
+      (`INFORME-SEGURIDAD.md`): 10 fallos arreglados y añadidos CSP con nonce, protección contra
+      marcos, límite de intentos por IP y usuario en la base de datos, campo trampa contra robots,
+      sesión estricta y `.htaccess`. **Falta cotejarlos con la lista de clase**,
       que no está en el proyecto.
 - [x] *Responsive*: escritorio y móvil (SP5, apartado 4.5); comprobado a 1280 y 360 px.
 - [ ] *Pago del carrito y anotación de la venta*: pendiente (SP7, fase 5: pasarela simulada).

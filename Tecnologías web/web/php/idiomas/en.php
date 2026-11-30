@@ -71,7 +71,7 @@ return array_merge(require __DIR__ . '/en-js.php', [
   'Esta página es solo para la administración.' => 'This page is for the administration only.',
   'Esta página es solo para clientes.' => 'This page is for customers only.',
   'Entre con su cuenta para ver esta página.' => 'Sign in with your account to see this page.',
-  'Demasiados intentos fallidos. Espere un minuto y vuelva a probar.' => 'Too many failed attempts. Wait a minute and try again.',
+  'Demasiados intentos fallidos. Espere 15 minutos y vuelva a probar.' => 'Too many failed attempts. Wait 15 minutes and try again.',
   'El correo o la contraseña no son correctos.' => 'The email or the password is not correct.',
   'El usuario o la contraseña no son correctos.' => 'The username or the password is not correct.',
   'Esta cuenta está desactivada. Llámenos al 950 00 00 00 si necesita usarla.' => 'This account is disabled. Call us on +34 950 00 00 00 if you need to use it.',
@@ -107,6 +107,7 @@ return array_merge(require __DIR__ . '/en-js.php', [
   'Según la avería' => 'Depending on the fault',
 
   'Artículo quitado de la cesta.' => 'Item removed from the basket.',
+  'Deje este campo vacío' => 'Leave this field empty',
 
   /* ---------------- Textos que se repiten en varias páginas ---------------- */
   'Inicio' => 'Home',

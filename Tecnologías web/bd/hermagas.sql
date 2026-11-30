@@ -60,6 +60,19 @@ CREATE TABLE usuarios (
   FOREIGN KEY (idioma) REFERENCES idiomas(codigo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Intentos fallidos de entrar (contra la fuerza bruta, 30/11/2026).
+-- Se cuentan por dirección IP y por usuario en los últimos 15 minutos
+-- (php/usuarios.php). Antes se contaban en la sesión, y bastaba con
+-- borrar la cookie para seguir probando contraseñas.
+CREATE TABLE intentos_acceso (
+  id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip        VARCHAR(45)  NOT NULL,                -- IPv4 o IPv6
+  login     VARCHAR(120) NOT NULL,
+  momento   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX ix_intentos_ip (ip, momento),
+  INDEX ix_intentos_login (login, momento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Clientes registrados
 CREATE TABLE clientes (
   id                INT UNSIGNED PRIMARY KEY,      -- = usuarios.id

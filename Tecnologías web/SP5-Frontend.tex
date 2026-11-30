@@ -801,16 +801,19 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   \endhead
   \bottomrule
   \endlastfoot
-  XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & En el navegador, los datos se escriben como texto (\texttt{textContent}), nunca como HTML. En el servidor, todo dato se escapa al escribirlo en la página (función \texttt{e()}, con \texttt{htmlspecialchars}). Cabecera \emph{Content-Security-Policy}; las páginas no llevan estilos ni guiones en línea para poder activarla & Hecho, salvo la cabecera CSP \\
+  XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & En el navegador, los datos se escriben como texto (\texttt{textContent}), nunca como HTML. En el servidor, todo dato se escapa al escribirlo en la página (función \texttt{e()}, con \texttt{htmlspecialchars}). Cabecera \emph{Content-Security-Policy}: solo se ejecutan guiones de la propia web, y el único guion dentro de la página lleva un \emph{nonce} distinto en cada petición & Hecho \\
+  \emph{Clickjacking} & Meter la web (por ejemplo, el panel) en un marco invisible de otra web para que se pulse sin querer & Cabeceras \texttt{X-Frame-Options} y \texttt{frame-ancestors} & Hecho \\
+  Redirección abierta & Un enlace de nuestra web que, tras entrar o cambiar de idioma, lleva a una web falsa & Solo se vuelve a direcciones de la propia web (sin \texttt{//} ni \texttt{\textbackslash}) & Hecho \\
+  Exposición de información & Errores, versiones y ficheros internos que ayudan a preparar un ataque & Errores de PHP solo en el ordenador de desarrollo, sin \texttt{X-Powered-By}, sin listado de carpetas y \nolinkurl{php/} cerrada al navegador & Hecho \\
   Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas con PDO: los datos van aparte del texto de la consulta, nunca pegados en él & Hecho \\
   Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios de la cesta con los de la base de datos y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha, los listados y la cesta; falta en pedidos \\
   CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario, comparado en el servidor, y \emph{cookie} de sesión \texttt{SameSite} & Hecho \\
   Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt (\texttt{password\_hash}), nunca en claro. HTTPS en toda la web & Hecho el cifrado; HTTPS, al publicar \\
-  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. Tras cinco fallos seguidos, un minuto de espera & Hecho por sesión; falta por dirección IP \\
+  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. En el servidor, como mucho 5 fallos contra un usuario y 20 desde una dirección IP en 15 minutos, contados en la base de datos & Hecho \\
   Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Hecho \\
   Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre tras \qty{2}{\hour} sin actividad & Hecho \\
   Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho en el navegador; servidor, al conectar el panel \\
-  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto y límite de envíos por dirección IP & Pendiente \\
+  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto en «Crear una cuenta» y «Solicitar presupuesto»; para pedir presupuesto hay que tener cuenta & Hecho \\
   Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho \\
 \end{longtable}
 \finfilasazules

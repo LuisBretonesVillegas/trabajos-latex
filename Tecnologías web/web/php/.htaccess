@@ -1,0 +1,6 @@
+# Hermagas SL · Carpeta php/: código que solo se incluye desde las páginas
+# (marcos, consultas, configuración con contraseñas, traducciones).
+# Nadie tiene que poder pedir estos ficheros por su dirección: abiertos
+# sueltos daban avisos de PHP con rutas del servidor (revisión de
+# seguridad del 30/11/2026). PHP los sigue incluyendo con require.
+Require all denied

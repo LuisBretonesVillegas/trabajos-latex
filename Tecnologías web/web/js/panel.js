@@ -234,7 +234,7 @@ const ESTADOS_PANEL = {
   finalizado: ['Finalizado', 'gris']
 };
 
-const FOTOS_SERVICIO = { elevacion_operador: 'grua-con-operador.jpg', transporte: 'transporte.jpg', reparacion: 'taller.jpg' };
+const FOTOS_SERVICIO = { elevacion_operador: 'grua-con-operador.jpg', transporte: 'transporte.jpg', reparacion_montaje: 'taller.jpg' };
 
 const importe = (valor) => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' }).format(valor);
 const fechaCorta = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
