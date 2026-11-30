@@ -302,7 +302,7 @@ El subproblema 5 pide pasar el diseño de la web de Hermagas SL (árboles, diagr
 
 El documento es a la vez el \textbf{Entregable 5} (análisis de los \emph{stacks} tecnológicos) y el \textbf{cuaderno de trabajo} de la programación: cada tanda de páginas que se programa se anota en el registro de la \cref{sec:sp5-registro}, y la \cref{sec:sp5-implementacion} dice en todo momento qué páginas están hechas y cuáles faltan. El código está en la carpeta \nolinkurl{web/}, junto a este documento.
 
-\textbf{Estado a 16 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas. Lo que depende del servidor todavía no funciona: la cesta enseña artículos de ejemplo, no se inicia sesión de verdad y los formularios validan los datos pero no los guardan. Eso corresponde al \emph{backend}, que se hará con Node.js (\cref{sec:sp5-stack-hermagas}).
+\textbf{Estado a 23 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas. Por indicación de los profesores, el \emph{backend} se hace en PHP con MySQL (\cref{sec:sp5-stack-hermagas}), y ya está empezado: las páginas son \texttt{.php}, se entra y se crea cuenta de verdad, el catálogo, los servicios y los trabajos salen de la base de datos, la cesta guarda los artículos y la solicitud de presupuesto se guarda. Falta la compra con pago, los formularios del panel y los listados del panel y del área del cliente (\cref{sec:sp5-siguientes}).
 
 % ---------------------------------------------------------------
 \section{Tecnologías nativas del frontend}
@@ -365,7 +365,7 @@ La web de Hermagas se programa con HTML, CSS y JavaScript sin \emph{frameworks} 
   Tipografías & Oswald para títulos y Barlow para texto, las del mockup, servidas por Google Fonts con \texttt{display=swap} para que el texto se vea mientras cargan. \\
   Iconos & SVG de trazo guardados en \nolinkurl{css/iconos.css} y pintados con \texttt{mask}: toman el color y el tamaño del texto. No se descarga ninguna fuente de iconos. \\
   Fotografías & Las del mockup (Unsplash y Pexels, licencia gratuita), reducidas a \qty{960}{\px} de ancho y con \texttt{loading="lazy"}: solo se descargan al acercarse a ellas. \\
-  Datos del catálogo & Mientras no haya servidor, salen de \nolinkurl{js/datos.js}, con los mismos nombres de campo que las columnas de la base de datos (\nolinkurl{HermagasSLTW.sql}). \\
+  Datos del catálogo & Salen de la base de datos: \nolinkurl{js/maquinas.php} escribe la lista de máquinas publicadas con los mismos nombres de campo que las columnas, y el navegador la filtra y la ordena. Hasta el 23/11/2026 eran de ejemplo, en \nolinkurl{js/datos.js}, que ahora solo guarda los textos de los valores cerrados (tipos, estados y modalidades). \\
   Accesibilidad & Enlace «Saltar al contenido», foco del teclado siempre visible, texto alternativo en las fotos, etiquetas en todos los campos, contraste comprobado y \texttt{aria-expanded} en todo lo que se despliega. \\
 \end{longtable}
 \finfilasazules
@@ -457,22 +457,22 @@ No hay un \emph{stack} «mejor» en general; las recomendaciones coinciden en el
   \bottomrule
   \endlastfoot
   Frontend & HTML5, CSS3 y JavaScript nativos & Lo pide el subproblema y basta para esta web (\cref{sec:sp5-por-que-nativo}). \\
-  Backend & Node.js con Express & Un solo lenguaje, JavaScript, en el navegador y en el servidor: los filtros de los formularios y las funciones de formato se escriben una vez y sirven en los dos lados. Es la tecnología web más usada entre programadores (\cref{sec:sp5-mas-extendido}). Express genera las páginas en el servidor con plantillas, lo que favorece el posicionamiento en buscadores. \\
-  Base de datos & MySQL (InnoDB, \texttt{utf8mb4}) & El modelo de datos ya está hecho en MySQL (\nolinkurl{HermagasSLTW.sql}): datos muy relacionados (clientes, presupuestos, pedidos, alquileres), con claves ajenas y restricciones \texttt{CHECK}. Por eso no se usa MongoDB, la base de datos habitual de los \emph{stacks} MERN y MEAN. \\
-  Servidor & Linux con Node.js & Un alojamiento con Node.js o un servidor virtual pequeño. \\
+  Backend & PHP 8 sin \emph{framework} & Lo han indicado los profesores. Es el lenguaje de servidor más extendido (\cref{sec:sp5-mas-extendido}) y lo admite cualquier alojamiento, incluso los más baratos. Genera las páginas en el servidor, así que los buscadores las leen completas. Trae de serie lo que necesita la web: sesiones, cifrado de contraseñas (\texttt{password\_hash}) y acceso a la base de datos con sentencias preparadas (PDO). \\
+  Base de datos & MySQL o MariaDB (InnoDB, \texttt{utf8mb4}) & El modelo de datos ya está hecho en MySQL (\nolinkurl{HermagasSLTW.sql}): datos muy relacionados (clientes, presupuestos, pedidos, alquileres), con claves ajenas y restricciones \texttt{CHECK}. Por eso no se usa MongoDB, la base de datos habitual de los \emph{stacks} MERN y MEAN. \\
+  Servidor & Linux con Apache & El alojamiento compartido habitual. Para desarrollar, XAMPP (Apache, PHP y MariaDB) en cada ordenador del equipo; se justifica en el SP6. \\
 \end{longtable}
 \finfilasazules
 
-Es decir, \textbf{Node.js, Express y MySQL con frontend nativo}: la parte de servidor de un \emph{stack} MERN, pero con una base de datos relacional y sin \emph{framework} en el navegador. El grupo valoró también PHP (LAMP), que es la opción más extendida y la más barata de alojar; se eligió Node.js por trabajar con un solo lenguaje en toda la web.
+Es decir, \textbf{LAMP con frontend nativo}: Linux, Apache, MySQL y PHP en el servidor, y HTML, CSS y JavaScript sin \emph{framework} en el navegador.
 
-El \emph{backend} se programará en los subproblemas siguientes; en este solo se deja preparado el \emph{frontend} para conectarlo (\cref{sec:sp5-conexion}). El montaje de las páginas ya se hace con Node.js (\cref{sec:sp5-montaje}).
+\textbf{Cambio de stack.} El 16 de noviembre de 2026 el grupo había elegido Node.js con Express, por trabajar con un solo lenguaje (JavaScript) en el navegador y en el servidor. El 23 de noviembre de 2026 los profesores indicaron que el \emph{backend} se hiciera en PHP, y se cambió. El \emph{frontend} no se ha visto afectado: es el mismo HTML, CSS y JavaScript; solo han cambiado la forma de juntar las partes comunes de las páginas (\cref{sec:sp5-montaje}) y los filtros del servidor, que se escriben en PHP (\cref{sec:sp5-implementacion-filtros}).
 
 \subsection{Puntos fuertes y débiles de nuestra solución}
 \label{sec:sp5-fuertes-debiles}
 
-\textbf{Puntos fuertes.} Un solo lenguaje en el navegador y en el servidor. Carga rápida y sin dependencias en el navegador. Código que cualquiera del equipo puede leer. Las páginas las generará el servidor, así que los buscadores las leen completas. Un único modelo de datos relacional con las reglas del negocio dentro. La cabecera, el menú y el pie se escriben una sola vez.
+\textbf{Puntos fuertes.} Carga rápida y sin dependencias, ni en el navegador ni en el servidor: no hay librerías que actualizar. Alojamiento barato y fácil de encontrar. Código que cualquiera del equipo puede leer. Las páginas las genera el servidor, así que los buscadores las leen completas. Un único modelo de datos relacional con las reglas del negocio dentro. La cabecera, el menú y el pie se escriben una sola vez.
 
-\textbf{Puntos débiles.} El alojamiento con Node.js es algo menos habitual y menos barato que el de PHP. El servidor traerá dependencias (Express y sus módulos) que hay que mantener actualizadas. El catálogo y la ficha de máquina se pintan con JavaScript y hoy no se ven con JavaScript desactivado (se avisa con \texttt{noscript}); con el servidor saldrán ya escritos en el HTML. No hay pruebas automáticas: se prueba a mano en el navegador. Los datos de las páginas son de ejemplo hasta que exista el servidor.
+\textbf{Puntos débiles.} Los filtros de los formularios están escritos dos veces, en JavaScript (\nolinkurl{js/validacion.js}) y en PHP (\nolinkurl{php/validacion.php}): si se cambia uno hay que cambiar el otro. PHP permite mezclar HTML y lógica en el mismo fichero, así que hay que mantener el orden (consultas en \nolinkurl{php/}, páginas solo con lo que enseñan). El catálogo y la ficha de máquina se pintan con JavaScript y no se ven con JavaScript desactivado (se avisa con \texttt{noscript}). No hay pruebas automáticas del navegador: se prueba a mano y con capturas. Parte de los datos (panel y área del cliente) siguen siendo de ejemplo hasta terminar el \emph{backend}.
 
 % ---------------------------------------------------------------
 \section{Implementación del diseño}
@@ -494,43 +494,42 @@ El \emph{backend} se programará en los subproblemas siguientes; en este solo se
   \endhead
   \bottomrule
   \endlastfoot
-  \nolinkurl{*.html} & Las 20 páginas del Visitante, ya montadas. Se abren sin servidor. \\
+  \nolinkurl{*.php} & Las 20 páginas del Visitante, con su contenido propio, y dos que solo reciben formularios (\nolinkurl{cesta-anadir.php} y \nolinkurl{salir.php}). \\
   \nolinkurl{cliente/} & Las 6 páginas del Cliente registrado. \\
   \nolinkurl{admin/} & Las 20 páginas del Administrador. \\
-  \nolinkurl{plantillas/marcos/} & Lo común a un grupo de páginas: \nolinkurl{sitio.html} (cabecera, menú y pie), \nolinkurl{suelta.html} (accesos), \nolinkurl{panel-admin.html} y \nolinkurl{panel-cliente.html} (barra superior y menú lateral). \\
-  \nolinkurl{plantillas/paginas/} & El contenido propio de cada página. \textbf{Es lo que se edita.} \\
-  \nolinkurl{herramientas/montar.js} & Programa de Node.js que mete cada página en su marco (\cref{sec:sp5-montaje}). \\
+  \nolinkurl{php/marcos/} & Lo común a un grupo de páginas, partido en «arriba» y «abajo»: \nolinkurl{sitio-*.php} (cabecera, menú y pie), \nolinkurl{suelta-*.php} (accesos), \nolinkurl{panel-admin-*.php} y \nolinkurl{panel-cliente-*.php} (barra superior y menú lateral). \nolinkurl{abrir.php} y \nolinkurl{cerrar.php} eligen el marco de cada página (\cref{sec:sp5-montaje}). \\
+  \nolinkurl{php/} & Código común del servidor: conexión a la base de datos, sesión, usuarios, cesta, consultas del catálogo y filtros de los formularios en el servidor. \\
   \nolinkurl{css/base.css} & Variables de diseño, tipografía y componentes comunes: botones, etiquetas y campos. \\
   \nolinkurl{css/iconos.css} & Los iconos. \\
   \nolinkurl{css/sitio.css} & Cabecera, menú, capas, pie, Inicio, catálogo y acceso. \\
   \nolinkurl{css/paginas.css} & Fichas, servicios, contacto, cesta, textos legales y página 404. \\
   \nolinkurl{css/panel.css} & Paneles: barra superior, menú lateral, contadores, tablas y formularios. \\
-  \nolinkurl{js/datos.js} & Máquinas de ejemplo, con los campos de la base de datos. \\
-  \nolinkurl{js/datos-panel.js} & Presupuestos, pedidos, clientes, alquileres, trabajos y servicios de ejemplo. \\
+  \nolinkurl{js/maquinas.php} & Lista de las máquinas publicadas, escrita por el servidor desde la base de datos. \\
+  \nolinkurl{js/datos.js} & Textos de los valores cerrados de la base de datos (tipos, estados, modalidades). \\
+  \nolinkurl{js/datos-panel.js} & Presupuestos, pedidos, clientes, alquileres, trabajos y servicios de ejemplo para el panel, hasta que sus listados salgan de la base de datos. \\
   \nolinkurl{js/sitio.js} & Comportamiento común del sitio: menús, capas, \emph{cookies} y tarjeta de máquina. \\
   \nolinkurl{js/inicio.js} & Carrusel de máquinas destacadas. \\
   \nolinkurl{js/catalogo.js} & Filtros, orden y paginación del catálogo. \\
   \nolinkurl{js/ficha.js} & Galería de fotos, cálculo del importe y ficha de máquina. \\
-  \nolinkurl{js/cesta.js} & Quitar artículos y botones de la cesta según su contenido. \\
+  \nolinkurl{js/cesta.js} & Resumen y botones de la cesta según su contenido. \\
   \nolinkurl{js/validacion.js} & Filtros de todos los formularios. \\
   \nolinkurl{js/panel.js} & Menú lateral, filtros de los listados y formularios de «Editar». \\
   \nolinkurl{img/} & Logotipo en SVG y fotografías. \\
 \end{longtable}
 \finfilasazules
 
-Para ver la web basta abrir \nolinkurl{web/index.html} en el navegador; no necesita servidor ni instalación. Los paneles se abren desde \nolinkurl{web/cliente/index.html} y \nolinkurl{web/admin/index.html}.
+Las páginas son \texttt{.php}, así que necesitan un servidor con PHP y MySQL: en el ordenador de cada miembro del equipo es XAMPP, con la web en \url{http://localhost/hermagas/}. Los paneles se abren desde \nolinkurl{cliente/index.php} y \nolinkurl{admin/index.php}, después de entrar con una cuenta del rol correspondiente.
 
-\subsection{Montaje de las páginas con Node.js}
+\subsection{Partes comunes de las páginas: marcos}
 \label{sec:sp5-montaje}
 
-HTML no tiene una forma de incluir un fichero dentro de otro, así que la cabecera, el menú y el pie habría que copiarlos en las \num{46} páginas, y cambiar una opción del menú obligaría a tocarlas todas. Para evitarlo, cada página se escribe una sola vez con su contenido propio y una ficha con su título, su descripción y sus guiones; el programa \nolinkurl{herramientas/montar.js} la mete en su marco y escribe el \texttt{.html} final:
+HTML no tiene una forma de incluir un fichero dentro de otro, así que la cabecera, el menú y el pie habría que copiarlos en las \num{46} páginas, y cambiar una opción del menú obligaría a tocarlas todas. Para evitarlo, lo común se escribe una sola vez en un \textbf{marco} y cada página tiene solo su contenido propio.
 
-\begin{lstlisting}[language=bash,numbers=none]
-cd web
-node herramientas/montar.js
-\end{lstlisting}
+Del 16 al 23 de noviembre de 2026, un programa de Node.js (\nolinkurl{herramientas/montar.js}) metía cada página en su marco y escribía el \texttt{.html} final. Con el paso a PHP ese programa se ha retirado: ahora cada página pide su marco con \texttt{require} y es el servidor el que las junta en cada visita. Así puede además meter en el marco lo que depende de quien visita la página: «Acceder» o «Mi área» en la cabecera, el número de artículos de la cesta, o impedir la entrada a los paneles sin el rol correcto. Se comprobó que las \num{46} páginas PHP daban el mismo HTML que las \texttt{.html} montadas.
 
-No usa ninguna librería: solo Node.js. El resultado son páginas HTML normales, sin nada que el navegador tenga que montar. Cuando exista el servidor, este mismo reparto en marcos y páginas pasará a ser sus plantillas.
+\lstinputlisting[language=PHP,firstline=4,lastline=15,
+  caption={Principio de una página: sus datos propios y la petición de su marco (\texttt{web/contacto.php}).},
+  label={lst:sp5-marco}]{web/contacto.php}
 
 \subsection{Páginas programadas}
 \label{sec:sp5-estado}
@@ -539,7 +538,7 @@ La numeración es la de los árboles de contenidos del subproblema 4.
 
 \filasazules
 \begin{longtable}{L{2.5cm}L{1.2cm}L{5.3cm}L{6cm}}
-  \caption{Páginas programadas a 16 de noviembre de 2026.\label{tab:sp5-estado}}\\
+  \caption{Páginas programadas a 23 de noviembre de 2026.\label{tab:sp5-estado}}\\
   \toprule
   \rowcolor{white}\textbf{Perfil} & \textbf{N.º} & \textbf{Página} & \textbf{Fichero} \\
   \midrule
@@ -550,32 +549,32 @@ La numeración es la de los árboles de contenidos del subproblema 4.
   \endhead
   \bottomrule
   \endlastfoot
-  Visitante & \O & Inicio & \nolinkurl{index.html} \\
-  Visitante & 1 & Venta y alquiler de maquinaria & \nolinkurl{maquinaria.html} \\
-  Visitante & 1.1 & Ficha de la máquina & \nolinkurl{maquina.html} \\
-  Visitante & 2 & Servicios para maquinaria & \nolinkurl{servicios.html} \\
-  Visitante & 2.1 a 2.3 & Elevación, transporte y reparación & \nolinkurl{servicio-elevacion.html}, \nolinkurl{servicio-transporte.html}, \nolinkurl{servicio-reparacion.html} \\
-  Visitante & 3 & Quiénes somos y contacto & \nolinkurl{contacto.html} \\
-  Visitante & 4 & Cesta: artículos, entrega, datos y confirmaciones & \nolinkurl{cesta.html}, \nolinkurl{cesta-entrega.html}, \nolinkurl{cesta-datos.html}, \nolinkurl{cesta-gracias.html}, \nolinkurl{cesta-presupuesto.html}, \nolinkurl{cesta-solicitud.html} \\
-  Visitante & 4.1 & Acceso de clientes & \nolinkurl{acceso.html}, \nolinkurl{acceso-cesta.html} \\
-  Visitante & 5 & Aviso legal, privacidad y cookies & \nolinkurl{legal.html} \\
-  Visitante & --- & Mapa del sitio, error 404 y página provisional & \nolinkurl{mapa-del-sitio.html}, \nolinkurl{404.html}, \nolinkurl{proximamente.html} \\
-  Cliente & \O & Panel de cliente & \nolinkurl{cliente/index.html} \\
-  Cliente & 1 y 1.1 & Mis presupuestos y conversación & \nolinkurl{cliente/presupuestos.html}, \nolinkurl{cliente/presupuesto.html} \\
-  Cliente & 2 y 2.1 & Mis pedidos y alquileres y detalle & \nolinkurl{cliente/pedidos.html}, \nolinkurl{cliente/pedido.html} \\
-  Cliente & 3 & Mi cuenta & \nolinkurl{cliente/cuenta.html} \\
-  Administrador & --- & Acceso a la administración & \nolinkurl{admin/acceso.html} \\
-  Administrador & \O & Panel & \nolinkurl{admin/index.html} \\
-  Administrador & 1 y 1.1 & Catálogo; alta y edición de máquinas y servicios & \nolinkurl{admin/catalogo.html}, \nolinkurl{admin/maquina-nueva.html}, \nolinkurl{admin/maquinas-editar.html}, \nolinkurl{admin/servicio-nuevo.html}, \nolinkurl{admin/servicios-editar.html} \\
-  Administrador & 2 y 2.1 & Trabajos destacados; alta y edición & \nolinkurl{admin/trabajos.html}, \nolinkurl{admin/trabajo-nuevo.html}, \nolinkurl{admin/trabajos-editar.html} \\
-  Administrador & 3 y 3.1 & Presupuestos solicitados; responder & \nolinkurl{admin/presupuestos.html}, \nolinkurl{admin/presupuestos-responder.html} \\
-  Administrador & 4 y 4.1 & Seguimiento de pedidos; cambiar estado & \nolinkurl{admin/pedidos.html}, \nolinkurl{admin/pedidos-estado.html} \\
-  Administrador & 5 y 5.1 & Clientes registrados; alta y edición & \nolinkurl{admin/clientes.html}, \nolinkurl{admin/cliente-nuevo.html}, \nolinkurl{admin/clientes-editar.html} \\
-  Administrador & 6 y 6.1 & Alquileres de clientes; alta y edición & \nolinkurl{admin/alquileres.html}, \nolinkurl{admin/alquiler-nuevo.html}, \nolinkurl{admin/alquileres-editar.html} \\
+  Visitante & \O & Inicio & \nolinkurl{index.php} \\
+  Visitante & 1 & Venta y alquiler de maquinaria & \nolinkurl{maquinaria.php} \\
+  Visitante & 1.1 & Ficha de la máquina & \nolinkurl{maquina.php} \\
+  Visitante & 2 & Servicios para maquinaria & \nolinkurl{servicios.php} \\
+  Visitante & 2.1 a 2.3 & Elevación, transporte y reparación & \nolinkurl{servicio-elevacion.php}, \nolinkurl{servicio-transporte.php}, \nolinkurl{servicio-reparacion.php} \\
+  Visitante & 3 & Quiénes somos y contacto & \nolinkurl{contacto.php} \\
+  Visitante & 4 & Cesta: artículos, entrega, datos y confirmaciones & \nolinkurl{cesta.php}, \nolinkurl{cesta-entrega.php}, \nolinkurl{cesta-datos.php}, \nolinkurl{cesta-gracias.php}, \nolinkurl{cesta-presupuesto.php}, \nolinkurl{cesta-solicitud.php} \\
+  Visitante & 4.1 & Acceso de clientes & \nolinkurl{acceso.php}, \nolinkurl{acceso-cesta.php} \\
+  Visitante & 5 & Aviso legal, privacidad y cookies & \nolinkurl{legal.php} \\
+  Visitante & --- & Mapa del sitio, error 404 y página provisional & \nolinkurl{mapa-del-sitio.php}, \nolinkurl{404.php}, \nolinkurl{proximamente.php} \\
+  Cliente & \O & Panel de cliente & \nolinkurl{cliente/index.php} \\
+  Cliente & 1 y 1.1 & Mis presupuestos y conversación & \nolinkurl{cliente/presupuestos.php}, \nolinkurl{cliente/presupuesto.php} \\
+  Cliente & 2 y 2.1 & Mis pedidos y alquileres y detalle & \nolinkurl{cliente/pedidos.php}, \nolinkurl{cliente/pedido.php} \\
+  Cliente & 3 & Mi cuenta & \nolinkurl{cliente/cuenta.php} \\
+  Administrador & --- & Acceso a la administración & \nolinkurl{admin/acceso.php} \\
+  Administrador & \O & Panel & \nolinkurl{admin/index.php} \\
+  Administrador & 1 y 1.1 & Catálogo; alta y edición de máquinas y servicios & \nolinkurl{admin/catalogo.php}, \nolinkurl{admin/maquina-nueva.php}, \nolinkurl{admin/maquinas-editar.php}, \nolinkurl{admin/servicio-nuevo.php}, \nolinkurl{admin/servicios-editar.php} \\
+  Administrador & 2 y 2.1 & Trabajos destacados; alta y edición & \nolinkurl{admin/trabajos.php}, \nolinkurl{admin/trabajo-nuevo.php}, \nolinkurl{admin/trabajos-editar.php} \\
+  Administrador & 3 y 3.1 & Presupuestos solicitados; responder & \nolinkurl{admin/presupuestos.php}, \nolinkurl{admin/presupuestos-responder.php} \\
+  Administrador & 4 y 4.1 & Seguimiento de pedidos; cambiar estado & \nolinkurl{admin/pedidos.php}, \nolinkurl{admin/pedidos-estado.php} \\
+  Administrador & 5 y 5.1 & Clientes registrados; alta y edición & \nolinkurl{admin/clientes.php}, \nolinkurl{admin/cliente-nuevo.php}, \nolinkurl{admin/clientes-editar.php} \\
+  Administrador & 6 y 6.1 & Alquileres de clientes; alta y edición & \nolinkurl{admin/alquileres.php}, \nolinkurl{admin/alquiler-nuevo.php}, \nolinkurl{admin/alquileres-editar.php} \\
 \end{longtable}
 \finfilasazules
 
-\textbf{Qué funciona y qué no sin servidor.} Funciona todo lo que ocurre en el navegador: la navegación completa sin enlaces rotos, los menús y las capas, los filtros del catálogo y de los listados, la galería y el cálculo del importe de las fichas, la validación de todos los formularios y el relleno de los formularios de «Editar» con datos de ejemplo. No funciona lo que necesita guardar o leer datos: la cesta enseña siempre los mismos artículos de ejemplo, «Entrar» pasa al panel sin comprobar la contraseña y ningún formulario guarda nada. Cuando un formulario es correcto, pasa a la página siguiente del flujo o avisa de que los datos se guardarán cuando esté el servidor.
+\textbf{Qué funciona y qué falta.} Funciona todo lo que ocurre en el navegador: la navegación completa sin enlaces rotos, los menús y las capas, los filtros del catálogo y de los listados, la galería y el cálculo del importe de las fichas, la validación de todos los formularios y el relleno de los formularios de «Editar». Con el servidor PHP funcionan ya: entrar, crear cuenta y salir; los paneles, que solo se abren con el rol correcto; el catálogo, la ficha de máquina, los servicios y los trabajos de Inicio, leídos de la base de datos; añadir y quitar artículos de la cesta; y la solicitud de presupuesto, que se guarda. Falta lo que corresponde a los subproblemas siguientes: los pasos de entrega, datos y pago de la compra, el formulario de contacto, «Mi cuenta», los formularios del panel (que todavía no guardan) y los listados del panel y del área del cliente, que enseñan datos de ejemplo.
 
 \subsection{Del mockup al código}
 \label{sec:sp5-mockup-codigo}
@@ -616,14 +615,17 @@ El mockup solo se hizo para escritorio; la versión de móvil sigue los wirefram
 
 \captura{movil-paneles.png}{Móvil (\qty{375}{\px}): catálogo filtrado con sus pastillas, filtros como capa lateral y menú lateral del panel de administración.}{fig:sp5-movil-paneles}
 
-\subsection{Preparado para conectar el servidor}
+\subsection{Conexión con el servidor}
 \label{sec:sp5-conexion}
 
+El \emph{frontend} se programó preparado para conectarlo al servidor, y eso ha permitido hacerlo sin rehacer páginas:
+
 \begin{itemize}
-  \item Los campos de los formularios se llaman como las columnas de la base de datos (\texttt{razon\_social}, \texttt{cif}, \texttt{contacto}, \texttt{telefono}, \texttt{login}).
+  \item Los campos de los formularios se llaman como las columnas de la base de datos (\texttt{razon\_social}, \texttt{cif}, \texttt{contacto}, \texttt{telefono}, \texttt{login}), así que el servidor los recibe con el nombre con el que los guarda.
   \item Los valores de los filtros del catálogo son los de los \texttt{ENUM} de la base de datos (\nolinkurl{plataforma_elevadora}, \nolinkurl{segunda_mano_revisada}\ldots).
-  \item La dirección de cada máquina se genera con una función \texttt{slug} a partir de su nombre, como indica el comentario de la base de datos, en lugar de guardarla.
-  \item Solo se muestran las máquinas con \texttt{estado\_publicacion = 'publicada'}.
+  \item La dirección de cada máquina se genera con una función \texttt{slug} a partir de su nombre, como indica el comentario de la base de datos, en lugar de guardarla. Desde que los datos son reales lleva también el número de la máquina, porque hay dos con el mismo nombre.
+  \item Solo se muestran las máquinas con \texttt{estado\_publicacion = 'publicada'}; ahora lo filtra la consulta del servidor.
+  \item Los formularios que guardan datos llevan el atributo \texttt{data-servidor}: el navegador los valida, los envía, y \nolinkurl{js/validacion.js} pone junto a cada campo los errores que devuelva el servidor, con el mismo aspecto que los suyos.
 \end{itemize}
 
 % ---------------------------------------------------------------
@@ -658,7 +660,7 @@ Antes de programar un formulario hay que saber qué información va del usuario 
 \end{longtable}
 \finfilasazules
 
-Están programados todos; ninguno guarda datos hasta que exista el servidor.
+Están programados todos. A 23 de noviembre de 2026 ya se envían al servidor y se guardan o se comprueban en la base de datos los de crear cuenta, entrar (cliente y administrador), añadir a la cesta desde las fichas y solicitar presupuesto; los demás se conectarán al terminar el \emph{backend}.
 
 \subsection{Cómo se diseña un formulario}
 \label{sec:sp5-diseno-formularios}
@@ -716,7 +718,7 @@ Un filtro tiene dos partes: \textbf{limpiar} (dejar el dato en un formato único
 \end{longtable}
 \finfilasazules
 
-El máximo de 72 caracteres de la contraseña es el que admite bcrypt, el algoritmo con el que el servidor la guardará cifrada.
+El máximo de 72 caracteres de la contraseña es el que admite bcrypt, el algoritmo con el que el servidor la guarda cifrada (\texttt{password\_hash} de PHP).
 
 En el \textbf{catálogo}, la entrada llega por la dirección de la página (\texttt{?modalidad=alquiler\&tipo=grua}), que cualquiera puede escribir a mano. Se filtra igual que un formulario, con \textbf{listas cerradas}: solo se aceptan los valores conocidos de modalidad, tipo, estado y orden; lo demás se ignora. El texto buscado se recorta a 60 caracteres y la página tiene que ser un entero positivo (\cref{lst:sp5-url}).
 
@@ -727,13 +729,13 @@ Los filtros se aplican en tres niveles, de más simple a más completo:
 
 \textbf{1. Atributos de HTML5.} El propio campo declara su tipo, si es obligatorio y su longitud máxima (\cref{lst:sp5-campo}). Funcionan aunque falle JavaScript. El atributo \texttt{data-filtro} indica qué filtro de JavaScript le corresponde, y \texttt{aria-describedby} une el campo con su mensaje de error para los lectores de pantalla.
 
-\lstinputlisting[language=HTML,firstline=71,lastline=77,
-  caption={Campo «CIF o NIF» del formulario de creación de cuenta (\texttt{plantillas/paginas/acceso.html}).},
-  label={lst:sp5-campo}]{web/plantillas/paginas/acceso.html}
+\lstinputlisting[language=HTML,firstline=99,lastline=104,gobble=12,
+  caption={Campo «CIF o NIF» del formulario de creación de cuenta (\texttt{web/acceso.php}).},
+  label={lst:sp5-campo}]{web/acceso.php}
 
 \textbf{2. JavaScript.} \nolinkurl{js/validacion.js} tiene un objeto \texttt{FILTROS} con un filtro por tipo de dato (\cref{lst:sp5-filtro-cif}). Cada campo se limpia y se comprueba al salir de él y, si ya estaba en rojo, se vuelve a comprobar mientras se corrige. Al enviar se comprueban todos. Añadir un formulario nuevo no necesita más JavaScript: basta poner \texttt{data-validar} en el formulario y \texttt{data-filtro} en sus campos.
 
-\lstinputlisting[language=JavaScript,firstline=79,lastline=89,
+\lstinputlisting[language=JavaScript,firstline=83,lastline=93,
   caption={Filtro del CIF o NIF: limpieza y validación (\texttt{web/js/validacion.js}).},
   label={lst:sp5-filtro-cif}]{web/js/validacion.js}
 
@@ -743,7 +745,11 @@ Los filtros se aplican en tres niveles, de más simple a más completo:
 
 Dos reglas generales completan los filtros: un campo \textbf{opcional} que se deja vacío es correcto, y un campo \textbf{oculto} no se comprueba (por ejemplo, la dirección de la obra cuando se elige la recogida en el taller, o las fechas cuando se elige «Compra»).
 
-\textbf{3. Servidor.} Repetirá todos los filtros antes de guardar (\cref{sec:sp5-cliente-servidor}). Como el servidor será Node.js, los filtros de \nolinkurl{js/validacion.js} se podrán usar tal cual en él, sin escribirlos dos veces. Pendiente del \emph{backend}.
+\textbf{3. Servidor.} Repite todos los filtros antes de guardar (\cref{sec:sp5-cliente-servidor}). Están en \nolinkurl{php/validacion.php}: los mismos filtros que \nolinkurl{js/validacion.js}, con las mismas reglas y los mismos mensajes, escritos en PHP (\cref{lst:sp5-filtro-cif-php}). Además rechaza el texto que no es UTF-8 válido y los campos enviados como lista, que desde el navegador no pueden llegar pero sí desde otro programa. Si encuentra errores, devuelve el formulario con cada mensaje junto a su campo y con lo escrito (salvo las contraseñas, que nunca se devuelven), igual que el navegador. Hecho en los formularios ya conectados (\cref{sec:sp5-intercambio}).
+
+\lstinputlisting[language=PHP,firstline=67,lastline=71,gobble=4,
+  caption={El mismo filtro del CIF o NIF, repetido en el servidor (\texttt{web/php/validacion.php}).},
+  label={lst:sp5-filtro-cif-php}]{web/php/validacion.php}
 
 Las \cref{fig:sp5-errores,fig:sp5-correcto} muestran el resultado. Los filtros se han probado con datos válidos y no válidos: NIF, NIE y CIF con el control correcto e incorrecto, teléfonos con prefijo y con separadores, correos sin dominio y un intento de escribir etiquetas HTML en el nombre.
 
@@ -776,13 +782,13 @@ Las \cref{fig:sp5-errores,fig:sp5-correcto} muestran el resultado. Los filtros s
   ¿Se puede saltar? & Sí: desactivando JavaScript, cambiando el HTML o enviando la petición con otra herramienta & No: está fuera del alcance del usuario \\
   Qué puede comprobar & Formato, longitud, obligatorios, coincidencia de campos & Lo mismo y además lo que depende de los datos guardados: que el correo o el CIF no estén ya registrados, que la máquina exista, que el precio sea el real, permisos \\
   Coste & Ninguna petición al servidor & Una petición por envío \\
-  Tecnologías & Atributos de HTML5 (\texttt{required}, \texttt{type}, \texttt{pattern}, \texttt{maxlength}), la API de validación del navegador y JavaScript. Con \emph{frameworks}: validadores de Angular, React Hook Form o esquemas como Zod & En Node.js: las mismas funciones de JavaScript del cliente, o librerías como express-validator, Joi o Zod, y sentencias preparadas con el módulo \texttt{mysql2}. En otros \emph{stacks}: \texttt{filter\_var} y PDO (PHP), formularios de Django (Python), Bean Validation (Java) \\
+  Tecnologías & Atributos de HTML5 (\texttt{required}, \texttt{type}, \texttt{pattern}, \texttt{maxlength}), la API de validación del navegador y JavaScript. Con \emph{frameworks}: validadores de Angular, React Hook Form o esquemas como Zod & En PHP (el de Hermagas): funciones propias con expresiones regulares (\texttt{preg\_match}), \texttt{mb\_check\_encoding} y sentencias preparadas con PDO; o los validadores de Laravel y Symfony. En otros \emph{stacks}: express-validator, Joi o Zod (Node.js), formularios de Django (Python), Bean Validation (Java) \\
 \end{longtable}
 \finfilasazules
 
 \textbf{Conclusión: en los dos, porque hacen cosas distintas.} La validación en el cliente es una cuestión de usabilidad y la del servidor es una cuestión de seguridad. OWASP lo resume así: la validación de la entrada debe hacerse siempre en el servidor, y la del cliente solo se añade por comodidad del usuario. Si hubiera que elegir una, sería la del servidor.
 
-En Hermagas habrá además una tercera barrera, la propia \textbf{base de datos}, que ya rechaza lo que no cumple sus reglas: columnas \texttt{NOT NULL}, longitudes máximas, valores cerrados con \texttt{ENUM}, correo y CIF únicos (\texttt{UNIQUE}) y restricciones \texttt{CHECK} (por ejemplo, que un importe no sea negativo).
+En Hermagas hay además una tercera barrera, la propia \textbf{base de datos}, que ya rechaza lo que no cumple sus reglas: columnas \texttt{NOT NULL}, longitudes máximas, valores cerrados con \texttt{ENUM}, correo y CIF únicos (\texttt{UNIQUE}) y restricciones \texttt{CHECK} (por ejemplo, que un importe no sea negativo).
 
 % ---------------------------------------------------------------
 \section{Medidas de seguridad}
@@ -803,21 +809,21 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   \endhead
   \bottomrule
   \endlastfoot
-  XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & Los datos se escriben en la página como texto (\texttt{textContent}), nunca como HTML. En el servidor, plantillas que escapan la salida. Cabecera \emph{Content-Security-Policy} (módulo \texttt{helmet}); las páginas no llevan estilos ni guiones en línea para poder activarla & Hecho en el frontend; resto, backend \\
-  Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas (\texttt{mysql2}): los datos nunca se pegan en el texto de la consulta & Backend \\
-  Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha y los listados; resto, backend \\
-  CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario y \emph{cookie} de sesión \texttt{SameSite} & Backend \\
-  Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt, nunca en claro. HTTPS en toda la web & Backend \\
-  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. Límite de intentos y espera creciente en el servidor & Hecho el mínimo; resto, backend \\
-  Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Backend \\
-  Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{Secure} y \texttt{SameSite}; cambiar el identificador al entrar; cierre por inactividad & Backend \\
-  Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho el aviso en el frontend; resto, backend \\
-  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto y límite de envíos por dirección IP & Backend \\
-  Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho el \texttt{noindex}; resto, backend \\
+  XSS (\emph{cross-site scripting}) & Escribir código JavaScript en un campo para que se ejecute en el navegador de otro usuario o del administrador & En el navegador, los datos se escriben como texto (\texttt{textContent}), nunca como HTML. En el servidor, todo dato se escapa al escribirlo en la página (función \texttt{e()}, con \texttt{htmlspecialchars}). Cabecera \emph{Content-Security-Policy}; las páginas no llevan estilos ni guiones en línea para poder activarla & Hecho, salvo la cabecera CSP \\
+  Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas con PDO: los datos van aparte del texto de la consulta, nunca pegados en él & Hecho \\
+  Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios de la cesta con los de la base de datos y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha, los listados y la cesta; falta en pedidos \\
+  CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario, comparado en el servidor, y \emph{cookie} de sesión \texttt{SameSite} & Hecho \\
+  Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt (\texttt{password\_hash}), nunca en claro. HTTPS en toda la web & Hecho el cifrado; HTTPS, al publicar \\
+  Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. Tras cinco fallos seguidos, un minuto de espera & Hecho por sesión; falta por dirección IP \\
+  Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error & Mismo mensaje para «usuario no existe» y «contraseña incorrecta» & Hecho \\
+  Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre por inactividad & Hecho, salvo el cierre por inactividad \\
+  Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho en el navegador; servidor, al conectar el panel \\
+  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto y límite de envíos por dirección IP & Pendiente \\
+  Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho \\
 \end{longtable}
 \finfilasazules
 
-La medida contra XSS ya aplicada está en la función con la que se crea todo el HTML dinámico (\cref{lst:sp5-crear}): el texto se asigna con \texttt{textContent}, de modo que si el nombre de una máquina contuviera una etiqueta \texttt{<script>} se vería escrita en la tarjeta, sin ejecutarse.
+En el navegador, la medida contra XSS está en la función con la que se crea todo el HTML dinámico (\cref{lst:sp5-crear}): el texto se asigna con \texttt{textContent}, de modo que si el nombre de una máquina contuviera una etiqueta \texttt{<script>} se vería escrita en la tarjeta, sin ejecutarse. En el servidor hace lo mismo la función \texttt{e()} de \nolinkurl{php/funciones.php}. Se ha probado creando una cuenta con \texttt{<script>} en un campo: el servidor la rechaza con el mensaje del filtro.
 
 \lstinputlisting[language=JavaScript,firstline=43,lastline=50,
   caption={Creación de elementos sin \texttt{innerHTML} (\texttt{web/js/sitio.js}).},
@@ -900,9 +906,9 @@ El menú lateral del panel del Administrador tiene \textbf{tres niveles}:
 
 Los niveles 1 y 2 se despliegan y se recogen con su flecha (\cref{fig:sp5-plegado}). En el HTML son listas anidadas (\cref{lst:sp5-lateral-html}): cada botón indica en \texttt{aria-controls} qué lista controla y en \texttt{aria-expanded} si está abierta.
 
-\lstinputlisting[language=HTML,firstline=56,lastline=77,
-  caption={Primer grupo del menú lateral: grupo, sección «Catálogo» y sus subopciones (\texttt{plantillas/marcos/panel-admin.html}).},
-  label={lst:sp5-lateral-html}]{web/plantillas/marcos/panel-admin.html}
+\lstinputlisting[language=HTML,firstline=59,lastline=80,gobble=4,
+  caption={Primer grupo del menú lateral: grupo, sección «Catálogo» y sus subopciones (\texttt{web/php/marcos/panel-admin-arriba.php}).},
+  label={lst:sp5-lateral-html}]{web/php/marcos/panel-admin-arriba.php}
 
 El JavaScript es el mismo para todos los niveles (\cref{lst:sp5-lateral-js}): muestra u oculta la lista, actualiza \texttt{aria-expanded} (con lo que el CSS gira la flecha) y guarda el estado en el navegador, para que el administrador encuentre el menú como lo dejó. Un nivel nunca se recoge al cargar si dentro está la página actual.
 
@@ -962,7 +968,7 @@ Las capas permiten dar acceso a mucha información sin cambiar de página y sin 
 
 El orden de las capas está definido una sola vez, como variables (\cref{lst:sp5-capas}), para que no haya números de \texttt{z-index} sueltos por el CSS.
 
-\lstinputlisting[language=CSS,firstline=37,lastline=41,gobble=2,
+\lstinputlisting[language=CSS,firstline=52,lastline=56,gobble=2,
   caption={Orden de las capas (\texttt{web/css/base.css}).},
   label={lst:sp5-capas}]{web/css/base.css}
 
@@ -990,7 +996,7 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
   16/11/2026 & \textbf{Tanda 1.} Estructura de la carpeta \nolinkurl{web/}. Logotipo y fotografías descargados del archivo de Figma. Estilos base con las variables del mockup, iconos, cabecera con menú de dos niveles, pie, capas (búsqueda, menú del móvil, velo, \emph{cookies}, «Ir arriba»). Páginas: Inicio, catálogo con filtros, acceso de clientes con formularios validados y panel del Administrador con menú lateral de tres niveles. Página provisional para los enlaces pendientes. \\
   16/11/2026 & \textbf{Pruebas de la tanda 1.} Sintaxis de todo el JavaScript. Filtros de los formularios con datos válidos y no válidos. Capturas en Edge a \qty{1280}{\px} y a \qty{375}{\px} de las cuatro páginas y de cada capa abierta. Corregidos: el velo tapaba el menú del móvil (\cref{sec:sp5-capas}) y el logotipo se montaba con los botones de la cabecera en el móvil. \\
   16/11/2026 & \textbf{Cambio en el panel del Administrador.} El menú lateral pasa a recoger todas las operaciones de cada sección (ver, dar de alta, editar, responder, cambiar estado): ya no habrá acciones en cada fila de los listados. Aplicado al menú; las páginas a las que lleva se programan en la tanda del Administrador. Tablas del informe con filas alternas en blanco y azul claro, como en el SP4. \\
-  16/11/2026 & \textbf{Cambio de stack.} El \emph{backend} será Node.js con Express en lugar de PHP. Se añade \nolinkurl{herramientas/montar.js}, que monta las páginas con Node.js a partir de marcos y páginas, para no repetir la cabecera, el menú y el pie. \\
+  16/11/2026 & \textbf{Cambio de stack.} El \emph{backend} será Node.js con Express en lugar de PHP (cambiado otra vez a PHP el 23/11/2026). Se añade \nolinkurl{herramientas/montar.js}, que monta las páginas con Node.js a partir de marcos y páginas, para no repetir la cabecera, el menú y el pie. \\
   16/11/2026 & \textbf{Tanda 2: resto del Visitante.} Ficha de máquina, Servicios y sus tres fichas, Quiénes somos y contacto, cesta completa (artículos, entrega, datos, presupuesto y confirmaciones), acceso desde la cesta, textos legales, mapa del sitio y página 404. Filtros nuevos: fechas, código postal y textos. \\
   16/11/2026 & \textbf{Tanda 3: Cliente registrado.} Panel, mis presupuestos y conversación del presupuesto, mis pedidos y alquileres y su detalle, y mi cuenta. \\
   16/11/2026 & \textbf{Tanda 4: Administrador.} Acceso, panel y las seis secciones, con listados de consulta y una página por operación del menú (altas, «Editar…», «Responder presupuestos» y «Cambiar estado de pedidos»). Filtros nuevos: importe, año y fotos. \\
@@ -999,6 +1005,11 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
   23/11/2026 & \textbf{Formularios.} Al enviar, el botón muestra una rueda de carga y no se puede pulsar dos veces (\texttt{aria-busy}). Si hay errores, los campos mal rellenados dan una sacudida corta y el aviso se repite con animación en cada intento (\nolinkurl{js/validacion.js}). \\
   23/11/2026 & \textbf{Inicio y textos.} Portada más alta y titular más grande; se quita la franja naranja. Las máquinas destacadas pasan delante de los servicios («Máquinas disponibles esta semana»). WhatsApp pasa a ser un botón secundario con borde. El punto medio «·» se sustituye por coma en los textos y por «|» en los títulos de página. Nuevo icono de la pestaña (\nolinkurl{img/favicon.svg}). \\
   23/11/2026 & \textbf{Correcciones.} El aviso de \emph{cookies} y un apartado de \nolinkurl{legal.html} tenían el mismo \texttt{id}: el aviso pasa a ser \texttt{aviso-cookies}. Las tarjetas de servicio, los contadores del panel y los formularios de «Mi cuenta» alinean sus botones al fondo. El campo de subir fotos ya no ensancha la página en el móvil. \\
+  23/11/2026 & \textbf{Cambio de stack: backend en PHP}, por indicación de los profesores; sustituye a Node.js con Express (\cref{sec:sp5-stack-hermagas}). Servidor de desarrollo XAMPP (Apache, PHP y MariaDB). Las \num{46} páginas pasan de \texttt{.html} a \texttt{.php} y piden su marco con \texttt{require}; se retiran \nolinkurl{herramientas/montar.js} y \nolinkurl{plantillas/} (\cref{sec:sp5-montaje}). Comprobado que dan el mismo HTML que antes. \\
+  23/11/2026 & \textbf{Usuarios y sesiones.} Entrar, crear cuenta y salir funcionan con la base de datos. Filtros repetidos en el servidor (\nolinkurl{php/validacion.php}), \emph{token} contra CSRF, contraseñas con \texttt{password\_hash} y paneles solo para el rol correcto. Los errores del servidor salen junto a cada campo como los del navegador. Probado con 19 comprobaciones automáticas, entre ellas un \texttt{<script>} en un campo. \\
+  23/11/2026 & \textbf{Datos desde la base de datos.} Catálogo, ficha de máquina, servicios y trabajos de Inicio. La dirección de la ficha lleva el número de la máquina. Ficha inexistente: error 404. \\
+  23/11/2026 & \textbf{Cesta y solicitud de presupuesto.} Añadir y quitar artículos desde las fichas, con los precios recalculados en el servidor; número de artículos en la cabecera. La solicitud de presupuesto exige haber entrado como cliente y se guarda en la base de datos. \\
+  30/11/2026 & \textbf{Informe al día.} Este documento se actualiza con el cambio a PHP: \emph{stack}, organización del código, marcos, estado de las páginas, filtros en el servidor y estado de las medidas de seguridad. \\
 \end{longtable}
 \finfilasazules
 
@@ -1006,7 +1017,9 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
 \label{sec:sp5-siguientes}
 
 \begin{enumerate}
-  \item \textbf{Backend con Node.js, Express y MySQL}: sesiones, cesta, presupuestos, pedidos, panel y validación en el servidor.
+  \item \textbf{Terminar el backend en PHP y MySQL} (SP7): compra con pago con tarjeta, formularios y listados del panel, «Mis presupuestos» y «Mis pedidos» del cliente, «Mi cuenta» y formulario de contacto; y las medidas de seguridad pendientes (\cref{tab:sp5-seguridad}).
+  \item \textbf{Selector de idioma} (español e inglés), que pidió revisar el profesor en la primera sesión del SP6. La base de datos ya está preparada para varios idiomas; falta el selector y los textos de la interfaz.
+  \item \textbf{Publicar la web} en el hosting y servirla con HTTPS (SP6).
   \item \textbf{Datos reales de Hermagas}: teléfono, correo, dirección, horario, razón social y CIF. Hoy son los de relleno del mockup; en los textos legales están marcados como «pendiente».
   \item \textbf{Fotografías y fichas reales} de las máquinas, y mapa real del taller.
   \item \textbf{Revisión con las herramientas de los criterios de evaluación}: accesibilidad (WCAG), prueba de adaptación al móvil y SEO.
@@ -1017,7 +1030,7 @@ Todas las capas se pueden manejar con el teclado: se cierran con Escape, el foco
 \section{Fuentes consultadas}
 \label{sec:sp5-fuentes}
 
-Consultadas el 16 de noviembre de 2026.
+Consultadas el 16 de noviembre de 2026; las de PHP, el 23 de noviembre de 2026.
 
 \begin{itemize}
   \item MDN Web Docs (Mozilla). \emph{Learn web development}: \url{https://developer.mozilla.org/es/docs/Learn_web_development}
@@ -1030,8 +1043,10 @@ Consultadas el 16 de noviembre de 2026.
   \item OWASP. \emph{Top 10}: \url{https://owasp.org/www-project-top-ten/}
   \item Dan McKinley. \emph{Choose Boring Technology}: \url{https://boringtechnology.club/}
   \item W3C WAI. \emph{ARIA Authoring Practices Guide, Disclosure (Show/Hide) pattern}: \url{https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/}
-  \item Node.js. \emph{Documentación}: \url{https://nodejs.org/es/docs}
-  \item Express. \emph{Production Best Practices: Security}: \url{https://expressjs.com/en/advanced/best-practice-security.html}
+  \item Manual de PHP. \emph{password\_hash}: \url{https://www.php.net/manual/es/function.password-hash.php}
+  \item Manual de PHP. \emph{Sentencias preparadas y procedimientos almacenados (PDO)}: \url{https://www.php.net/manual/es/pdo.prepared-statements.php}
+  \item Manual de PHP. \emph{Sesiones y seguridad}: \url{https://www.php.net/manual/es/features.session.security.management.php}
+  \item OWASP. \emph{Cross-Site Request Forgery Prevention Cheat Sheet}: \url{https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html}
 \end{itemize}
 
 \end{document}

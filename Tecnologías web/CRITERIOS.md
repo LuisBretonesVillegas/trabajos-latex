@@ -256,9 +256,11 @@ El código de la web está en `web/`; el informe, en `SP5-Frontend.tex`.
       páginas, y la lógica llega con el backend.
 - [x] ~~Backend decidido: Node.js (con Express) + MySQL, no PHP (cambio del 16/11/2026).~~
       Sustituido por el requisito del 23/11/2026 (siguiente punto).
-- [ ] **Backend en PHP** (lo han indicado los profesores, 23/11/2026): PHP + MySQL (LAMP).
-      Prevalece sobre la decisión del grupo del 16/11/2026. Pendiente: adaptar el SP5
-      (apartado del stack de Hermagas, puntos débiles y estado del 16/11, que dicen Node.js con Express).
+- [x] **Backend en PHP** (lo han indicado los profesores, 23/11/2026): PHP + MySQL (LAMP).
+      Prevalece sobre la decisión del grupo del 16/11/2026. SP5 adaptado el 30/11/2026: stack
+      (apartado 3.5, con el cambio explicado), puntos fuertes y débiles, estado, ficheros `.php`,
+      marcos con `require` en lugar de `montar.js`, filtros en el servidor, tabla de seguridad,
+      registro, siguientes tandas y fuentes. Los listados apuntan a los ficheros actuales.
 - [ ] Datos reales de Hermagas (teléfono, correo, dirección, horario, razón social y CIF):
       llegarán más adelante. Mientras tanto se usan los de relleno del mockup.
 - [ ] El profesor no ha dado todavía rúbrica de la fase de implementación. Cuando la dé, añadirla aquí.
