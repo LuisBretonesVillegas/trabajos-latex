@@ -1,0 +1,6 @@
+# P13 — Sensibilidad del visor y diafragma usado.
+#   dVB_V        : sensibilidad del visor en modo «Backing Volts» (último dígito), en V
+#   diafragma_mm : diámetro del diafragma usado en el ensayo 2 (7, 10, 14 o 20), en mm
+# Ejemplo:  0.01,10
+dVB_V,diafragma_mm
+0.001,14

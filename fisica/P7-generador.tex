@@ -20,7 +20,7 @@
 \autores{Luis Bretones Villegas \\ Santiago López Martínez \\ Alejandro Sánchez Manzanares}
 \fecharealizacion{12/11/2026}
 \fechaentrega{19/11/2026}
-\codigo{} % en blanco a petición: se rellena a mano (GTAXPY)
+\codigo{GTB3P7}
 
 \input{secciones/p7-generado.tex}
 
@@ -104,7 +104,8 @@ voltímetro). Con ese valor se completa la \cref{tab:metodo1}.
   \[
     S_r^2 = \frac{\sum (r_i-\bar r)^2}{N-1} = \RUnoVarianza
   \]
-  Tomando como error la varianza, como pide el guion\footnotemark:
+  Tomando como error la varianza, $\Delta r = S_r^2$, como pide el
+  guion\footnotemark:
   \begin{center}
     \textbf{Método 1:}\\[2pt]
     $V_0 = \VzeroUno$ \ (\IRVzeroUno)\\
@@ -277,11 +278,21 @@ Derivando \eqref{eq:potencia} respecto de $R$:
   \frac{dP}{dR} = V_0^2\,\frac{r - R}{(R + r)^3} = 0
   \;\Longleftrightarrow\; R = r ,
   \qquad
-  P_{\max} = \frac{V_0^2}{4r} = \PMaxTeo \ \text{(Método 2)} .
+  P_{\max,\text{teó}} = \frac{V_0^2}{4r} .
+\]
+Es la potencia máxima \emph{teórica}. Con $V_0$ y $r$ del Método 2 y
+propagando errores:
+\[
+  \Delta P_{\max,\text{teó}}
+  = \left|\frac{\partial P_{\max}}{\partial V_0}\right|\Delta V_0
+  + \left|\frac{\partial P_{\max}}{\partial r}\right|\Delta r
+  = \frac{V_0}{2r}\,\Delta V_0 + \frac{V_0^2}{4r^2}\,\Delta r
+  \;\Longrightarrow\;
+  P_{\max,\text{teó}} = \PMaxTeo .
 \]
 En la \cref{fig:potencia} el máximo experimental es
 $P = \PMaxExp$ en $R/r = \XMaxExp$ (a un \ERXMax\ de $R/r = 1$), y difiere
-un \ERPMax\ de $P_{\max}$ teórica. Los puntos siguen la curva teórica:
+un \ERPMax\ de $P_{\max,\text{teó}}$. Los puntos siguen la curva teórica:
 crecen hasta $R/r \approx 1$ y decrecen después.
 No hay ningún punto justo en $R/r = 1$, porque el reóstato se movió a
 saltos, pero los dos puntos vecinos del máximo ($R/r \approx 0{,}57$ y

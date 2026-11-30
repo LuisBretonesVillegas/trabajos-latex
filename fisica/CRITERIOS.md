@@ -111,6 +111,45 @@ Documento: `P7-generador.tex`. Datos en `datos/`, cálculos con
 - **Eje R/r de la gráfica de potencia lineal**, no logarítmico: la guía pide
   «escalas uniformes».
 
+---
+
+## P13 — Efecto fotoeléctrico. Constante de Planck (Opción A)
+
+Documento: `P13-fotoelectrico.tex`. Datos en `datos/p13-*.csv`, cálculos con
+`codigo/p13_calculos.py` (gráficas con `codigo/p13_excel.ps1`).
+Sesión: 26/11/2026 → entrega 03/12/2026.
+
+Ensayo 1 (sin diafragma):
+- [ ] Tabla `color | λ (nm) | f (10¹⁴ Hz) | V_B (V) | E_B (eV)` para los 5
+      filtros (azul 428, verde 460, amarillo 492, naranja 530, rojo 590 nm).
+- [ ] Gráfica E_B (eV) frente a la frecuencia del filtro.
+- [ ] Ajuste lineal por mínimos cuadrados `E_B = a f + b`.
+- [ ] Energía de extracción del material `φ ± Δφ`.
+- [ ] Constante de Planck `h ± Δh`.
+- [ ] Longitud de onda umbral del material.
+- [ ] Cuestión: con los datos anteriores, buscar información sobre el material
+      del cátodo.
+
+Ensayo 2 (verificación de la independencia de la intensidad, con un diafragma
+en la ranura estrecha):
+- [ ] Misma tabla para los 5 filtros.
+- [ ] Gráfica E_B frente a f.
+- [ ] Ajuste lineal `E_B = a f + b`.
+- [ ] `φ ± Δφ` y `h ± Δh`.
+- [ ] Cuestión: discutir las discrepancias entre los dos ensayos; ¿son
+      comparables desde el punto de vista de los errores?
+
+### Decisiones tomadas (23/11/2026)
+
+- λ se toma **exacta** (la da el guion sin incertidumbre): f sin barra de
+  error horizontal; ΔE_B = ΔV_B = sensibilidad del visor.
+- E_B en eV = |V_B| en V (el visor marca V_B negativo).
+- h se da en J·s (y en eV·s); se compara con el valor exacto del SI
+  6,62607015·10⁻³⁴ J·s (error absoluto y relativo).
+- λ₀ solo para el ensayo 1 (el guion solo la pide ahí).
+- Mismo aspecto y autores que P7. El código de seguimiento queda como
+  FALTA hasta que Luis lo dé.
+
 ## Tutorial_Excel (gráficas y regresión)
 
 - [ ] Datos en dos columnas contiguas (x, y) con cabecera con magnitud y unidades.

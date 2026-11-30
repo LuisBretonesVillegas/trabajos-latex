@@ -26,4 +26,7 @@ Desde esta carpeta:
 ```
 python codigo/p7_calculos.py
 latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build P7-generador.tex
+
+python codigo/p13_calculos.py
+latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build P13-fotoelectrico.tex
 ```

@@ -386,10 +386,11 @@ def main():
     )
     n_max = max(range(N), key=lambda n: P[n])
     Pteo = 1000 * b ** 2 / (4 * r2)                           # mW
+    dPteo = Pteo * (2 * db / abs(b) + dr2 / abs(r2))          # |∂P/∂V0|ΔV0 + |∂P/∂r|Δr
     m["PMaxExp"] = qty(P[n_max], dP[n_max], r"\milli\watt")
     m["XMaxExp"] = rf"\num{{{c_x[n_max]}}}"
     m["ERXMax"] = rf"\qty{{{abs(xs[n_max] - 1) * 100:.0f}}}{{\percent}}"
-    m["PMaxTeo"] = rf"\qty{{{cifras(Pteo, 3)}}}{{\milli\watt}}"
+    m["PMaxTeo"] = qty(Pteo, dPteo, r"\milli\watt")
     m["ERPMax"] = rf"\qty{{{abs(P[n_max] - Pteo) / Pteo * 100:.1f}}}{{\percent}}"
     m["CurvaVzero"], m["CurvaR"] = repr(b), repr(r2)
     validos = [x for x in xs if math.isfinite(x) and x > 0]

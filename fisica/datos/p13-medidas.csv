@@ -1,0 +1,13 @@
+# P13 — Voltaje de frenado para cada filtro (lectura de «Backing Volts»).
+#   VB1_V : ensayo 1, sin diafragma, en V
+#   VB2_V : ensayo 2, con el diafragma en la ranura estrecha, en V
+# Copia los valores TAL CUAL de la hoja firmada (con signo «-» si lo marca el
+# visor: se usa su valor absoluto). Color y longitud de onda vienen del guion.
+# Vale "," con punto decimal o ";" con coma decimal. Ejemplo de fila:
+#   Azul,428,-0.95,-0.94
+color,lambda_nm,VB1_V,VB2_V
+Azul,428,-1.204,-1.214
+Verde,460,-0.993,-0.995
+Amarillo,492,-0.822,-0.824
+Naranja,530,-0.694,-0.694
+Rojo,590,-0.482,-0.477

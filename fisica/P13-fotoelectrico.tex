@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+% ============================================================
+%  P13 — Efecto fotoeléctrico. Constante de Planck (Opción A)
+%  Estructura y límites: ver CRITERIOS.md
+%    Portada · Resumen (≤ 1 cara) · Tratamiento de datos (≤ 2 caras)
+%    · Análisis y conclusiones (≤ 2 caras) · Hoja de toma de datos
+%
+%  Flujo de trabajo:
+%    1. Rellena datos/p13-constantes.csv y datos/p13-medidas.csv
+%    2. python codigo/p13_calculos.py   (calcula y hace las gráficas en Excel;
+%       deja datos/p13-graficas.xlsx y figuras/p13-regresion-{1,2}.png)
+%    3. latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error
+%              -outdir=build P13-fotoelectrico.tex
+% ============================================================
+\usepackage{informe-fisica}
+
+\titulo{EFECTO FOTOELÉCTRICO.\\CONSTANTE DE PLANCK}
+% Orden alfabético por primer apellido. Quitad a quien no asista a la sesión
+% de laboratorio: no puede figurar como autor (guía, «Plazo de entrega»).
+\autores{Luis Bretones Villegas \\ Santiago López Martínez \\ Alejandro Sánchez Manzanares}
+\fecharealizacion{26/11/2026}
+\fechaentrega{03/12/2026}
+\codigo{GTB3P7}
+
+\input{secciones/p13-generado.tex}
+
+% Gráfica de Excel del ensayo #1, o un hueco FALTA si aún no hay datos.
+\newcommand{\graficaensayo}[1]{%
+  \IfFileExists{figuras/p13-regresion-#1.png}
+    {\includegraphics[width=0.68\linewidth]{p13-regresion-#1.png}}
+    {\fbox{\parbox{0.75\linewidth}{\centering\vspace{1.8cm}\todo{FALTA: datos del ensayo #1
+      (rellena datos/p13-medidas.csv y ejecuta codigo/p13\_calculos.py)}\vspace{1.8cm}}}}}
+
+\begin{document}
+
+\portada
+
+% ============================================================
+%  1. RESUMEN EXTENDIDO  (máx. 1 cara)
+% ============================================================
+\section{Resumen}
+\label{sec:resumen}
+
+\textbf{Objetivos.} Estudiar el efecto fotoeléctrico y determinar la constante
+de Planck $h$, la energía de extracción $\phi$ del cátodo y su longitud de onda
+umbral $\lambda_0$; comprobar que el resultado no depende de la intensidad de
+la luz.
+
+\textbf{Fundamento.} La luz se absorbe en cuantos (fotones) de energía $hf$.
+Cada fotón cede toda su energía a un electrón del cátodo, que gasta $\phi$ en
+liberarse y sale con energía cinética máxima $E_c = hf - \phi$. Solo hay
+emisión si $f > f_0 = \phi/h$ (frecuencia umbral), sea cual sea la intensidad.
+Si se polariza el cátodo positivo respecto del ánodo, la corriente se anula
+cuando la diferencia de potencial alcanza el potencial de frenado $V_B$, que
+compensa justo esa energía cinética, $E_B = e\,|V_B| = E_c$:
+\begin{equation}
+  E_B = h\,f - \phi ,
+  \qquad f = \frac{c}{\lambda} .
+  \label{eq:frenado}
+\end{equation}
+$E_B$ es lineal en $f$: la pendiente es $h$ y la ordenada en el origen, $-\phi$.
+La intensidad cambia el número de fotones, no su energía, así que no debe
+alterar $V_B$.
+
+\textbf{Material.} Unidad integrada \emph{Photoelectric effect -- Planck's
+constant} (Industrial Equipment \& Control, cat.\ AP2341-001) con fototubo
+de vacío (cátodo de cesio sobre óxido de plata y ánodo de varilla), batería de
+\qty{9}{\volt}, selector de voltaje de frenado (de \qty{0}{\volt} a unos
+\qty{-1.5}{\volt}) y visor digital que mide la corriente (escala baja,
+hasta \qty{200}{\nano\ampere}) o el voltaje de frenado (sensibilidad
+$\Delta V_B = \DatDeltaVB$); lámpara halógena de \qty{12}{\volt} con
+transformador; 5 filtros de color (azul \qty{428}{\nano\metre}, verde
+\qty{460}{\nano\metre}, amarillo \qty{492}{\nano\metre}, naranja
+\qty{530}{\nano\metre} y rojo \qty{590}{\nano\metre}); 4 diafragmas de
+\qtylist{7;10;14;20}{\milli\metre}.
+
+\textbf{Método.} Con la lámpara caliente y el selector en \emph{Experiment
+1a--d}, se coloca cada filtro en la ranura ancha y se sube el voltaje de
+frenado hasta que la corriente es nula (o lo más próxima a cero posible); se
+pasa el visor a \emph{Backing Volts} y se anota $V_B$. Se repite todo con un
+diafragma de \DatDiafragma{} en la ranura estrecha (ensayo 2), que reduce la
+intensidad del haz.
+
+\textbf{Tratamiento de datos.} Para cada filtro, $f = c/\lambda$ y
+$E_B = e|V_B|$, que en \si{\electronvolt} vale lo mismo que $|V_B|$ en
+\si{\volt} ($\Delta E_B = \Delta V_B$; $\lambda$ se toma exacta, la da el
+guion). Ajuste por mínimos cuadrados $E_B = a f + b$ (Excel, línea de
+tendencia y \texttt{ESTIMACION.LINEAL}); por \eqref{eq:frenado}, $h = a$ y
+$\phi = -b$, con $\Delta h = \Delta a$ y $\Delta\phi = \Delta b$. Umbral:
+$f_0 = -b/a$ y $\lambda_0 = c/f_0$. Las incertidumbres de las magnitudes
+indirectas se propagan con
+$\Delta F = \sum_k \left|\partial F/\partial x_k\right| \Delta x_k$.
+
+% ============================================================
+%  2. TRATAMIENTO DE DATOS Y RESULTADOS  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Tratamiento de datos y resultados}
+\label{sec:tratamiento}
+
+Ecuación teórica \eqref{eq:frenado} frente a la experimental, y propagación de
+errores (\qty{1}{\electronvolt}/\SI{e14}{\hertz} $=\qty{1.602176634e-33}{\joule\second}$):
+\[
+  \underbrace{E_B = h\,f - \phi}_{\text{teórica}}
+  \;\longleftrightarrow\;
+  \underbrace{E_B = a\,f + b}_{\text{experimental}}
+  \;\Longrightarrow\;
+  \begin{cases}
+    h = a, & \Delta h = \left|\dfrac{\partial h}{\partial a}\right| \Delta a = \Delta a\\[8pt]
+    \phi = -b,  & \Delta \phi = \left|\dfrac{\partial \phi}{\partial b}\right| \Delta b = \Delta b
+  \end{cases}
+\]
+Umbral, con $f_0 = -b/a$ y $\lambda_0 = c/f_0 = -c\,a/b$:
+\[
+  \Delta f_0 = \frac{\Delta b}{|a|} + \frac{|b|\,\Delta a}{a^2} ,
+  \qquad
+  \Delta\lambda_0 = \left|\frac{\partial\lambda_0}{\partial a}\right|\Delta a
+                  + \left|\frac{\partial\lambda_0}{\partial b}\right|\Delta b
+                  = \frac{c}{|b|}\,\Delta a + \frac{c\,|a|}{b^2}\,\Delta b .
+\]
+
+% Tabla de datos de un ensayo con sus resultados al lado.
+% #1 = Uno/Dos, #2 = número, #3 = líneas extra de resultados
+\newcommand{\datosyresultados}[3]{%
+  \noindent
+  \begin{minipage}[c]{0.55\linewidth}
+    \centering\small
+    \captionsetup{hypcap=false}%
+    \captionof{table}{Frecuencia de cada filtro y voltaje y energía de frenado (ensayo #2).}
+    \label{tab:ensayo#2}
+    \csname Tabla#1\endcsname
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.42\linewidth}
+    \centering
+    \textbf{Ensayo #2:}\\[3pt]
+    $\phi = \csname Phi#1\endcsname$\ (\csname IRPhi#1\endcsname)\\[3pt]
+    $h = \csname H#1\endcsname$\ (\csname IRH#1\endcsname)\\[3pt]
+    $h = \csname HeVs#1\endcsname$#3
+  \end{minipage}\par\medskip}
+
+% Tabla de la regresión de un ensayo. #1 = Uno/Dos, #2 = número
+\newcommand{\tablaregresion}[2]{%
+  \begin{table}[H]
+    \centering\small
+    \caption{Regresión $E_B = a\,f + b$, ensayo #2 ($f$ en \SI{e14}{\hertz}, $E_B$ en \si{\electronvolt}).}
+    \label{tab:regresion#2}
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline
+      Pendiente $a$ & Error pendiente $\Delta a$ & Ordenada $b$ & Error ordenada $\Delta b$ & $R^2$ \\
+      (\si{\electronvolt}/\SI{e14}{\hertz}) & (\si{\electronvolt}/\SI{e14}{\hertz}) & (\si{\electronvolt}) & (\si{\electronvolt}) & \\
+      \hline
+      \csname RegA#1\endcsname & \csname RegDA#1\endcsname & \csname RegB#1\endcsname
+        & \csname RegDB#1\endcsname & \csname RegRdos#1\endcsname \\
+      \hline
+    \end{tabular}
+  \end{table}}
+
+\subsection{Ensayo 1: sin diafragma}
+
+\datosyresultados{Uno}{1}{\\[3pt] $f_0 = \FUmbral$\\[3pt] $\lambda_0 = \LambdaUmbral$}
+
+\begin{figure}[H]
+  \centering
+  \graficaensayo{1}
+  \caption{$E_B$ frente a $f$, ensayo 1 (Excel). Barras de error $\pm\Delta E_B$
+    menores que el símbolo cuando no se ven.}
+  \label{fig:ensayo1}
+\end{figure}
+
+\tablaregresion{Uno}{1}
+
+\clearpage
+\subsection{Ensayo 2: con diafragma de \DatDiafragma}
+
+\datosyresultados{Dos}{2}{}
+
+\begin{figure}[H]
+  \centering
+  \graficaensayo{2}
+  \caption{$E_B$ frente a $f$, ensayo 2 (Excel).}
+  \label{fig:ensayo2}
+\end{figure}
+
+\tablaregresion{Dos}{2}
+
+Los resultados se obtienen con las mismas expresiones que en el ensayo 1.
+
+% ============================================================
+%  3. ANÁLISIS Y CONCLUSIONES  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Análisis y conclusiones}
+\label{sec:analisis}
+
+\subsection{Comparación con el valor de referencia de \texorpdfstring{$h$}{h}}
+
+Desde 2019 la constante de Planck tiene en el SI el valor exacto
+$h = \qty{6.62607015e-34}{\joule\second}$
+($=\qty{4.135667696e-15}{\electronvolt\second}$). Respecto de él:
+
+\begin{center}
+  \begin{tabular}{lll}
+    Ensayo 1: & $EA = \EAHUno$ ; & $ER = \ERHUno$ (\ClasHUno) \\
+    Ensayo 2: & $EA = \EAHDos$ ; & $ER = \ERHDos$ (\ClasHDos)
+  \end{tabular}
+\end{center}
+
+\subsection{Cuestión 1. Material del cátodo}
+
+Según el guion, el cátodo es de \textbf{cesio sobre óxido de plata}
+(Ag--O--Cs), el fotocátodo clásico de respuesta espectral S-1. Valores de
+referencia: el cesio puro tiene la menor energía de extracción de los metales,
+$\phi \approx \qty{2.1}{\electronvolt}$ ($\lambda_0 \approx
+\qty{580}{\nano\metre}$), y la plata pura $\phi \approx
+\qtyrange{4.3}{4.7}{\electronvolt}$ (umbral en el ultravioleta). La capa
+Ag--O--Cs baja la energía de extracción a $\phi \approx
+\qty{1.1}{\electronvolt}$ y es sensible hasta el infrarrojo cercano
+($\lambda_0 \approx \qty{1100}{\nano\metre}$); por eso se usa en fototubos
+para todo el visible, y por eso los cinco filtros, incluido el rojo, arrancan
+electrones.
+
+Con nuestros datos, $\phi = \PhiUno$ y $\lambda_0 = \LambdaUmbral$, en
+\RegionUmbral. Ambos quedan entre los del cesio puro y los de la capa
+Ag--O--Cs, pero más cerca de esta: $\phi$ está muy por debajo de
+\qty{2.1}{\electronvolt}, y el umbral pasa del visible, cosa que el cesio
+puro no hace. Esto es compatible con el cátodo de Ag--O--Cs que indica el
+guion.
+
+Hay que tener en cuenta que el $\phi$ que se obtiene con el potencial de
+frenado no es exactamente el del cátodo: el ánodo es de otro metal y entre
+ambos hay un potencial de contacto, de modo que la ordenada en el origen
+recoge la energía de extracción \emph{del ánodo}. La pendiente $h$ no se ve
+afectada, porque ese potencial es el mismo para todos los filtros.
+
+\subsection{Cuestión 2. Independencia de la intensidad}
+
+Al poner el diafragma llega menos luz al cátodo: hay menos fotones por
+segundo, y por tanto menos fotoelectrones y menos corriente, pero cada fotón
+lleva la misma energía $hf$. Según \eqref{eq:frenado}, $E_B$ no depende de la
+intensidad y las dos rectas deberían coincidir.
+
+\begin{center}
+  \begin{tabular}{lll}
+    Ensayo 1 (sin diafragma): & $h = \HUno$ ; & $\phi = \PhiUno$ \\
+    Ensayo 2 (con diafragma): & $h = \HDos$ ; & $\phi = \PhiDos$
+  \end{tabular}
+\end{center}
+
+Para $h$, los dos ensayos \CompH. Para $\phi$, \CompPhi.
+Por tanto, sí son comparables desde el punto de vista de los errores. Filtro
+a filtro, los $V_B$ de los dos ensayos se diferencian como mucho en
+\qty{0.010}{\volt} (azul), y en los demás en menos de \qty{0.005}{\volt}.
+
+Algo parecido vimos en el laboratorio. Como nos sobró tiempo, volvimos a
+tomar los datos, porque no estábamos seguros de haber leído bien los
+voltajes, y al repetirlos $V_B$ cambiaba en unas milésimas de voltio. Pensamos
+en dos causas: que el aparato se fuese calentando durante la sesión, y que el
+ajuste a mano del mando hasta que el visor marca \num{0.0} de corriente no
+fuese tan preciso como la última cifra del visor. Al final nos quedamos con
+las medidas más coherentes entre sí. Esto quiere decir que la repetibilidad
+real de $V_B$ es de unas milésimas de voltio, algo peor que la sensibilidad
+$\Delta V_B = \DatDeltaVB$, así que los errores de $h$ y $\phi$ seguramente
+están algo subestimados. Aun así, la diferencia entre los dos ensayos es
+mucho menor que esos errores, de modo que la intensidad no cambia el
+resultado.
+
+Las posibles discrepancias entre ensayos no vienen de la física del efecto,
+sino del procedimiento: con menos luz la corriente es más pequeña y es más
+difícil decidir cuándo es «nula», y la corriente parásita del ánodo y la de
+fugas pesan más en proporción.
+
+\subsection{Fuentes de incertidumbre}
+
+\begin{itemize}
+  \item \textbf{Sensibilidad del visor} ($\Delta V_B$), que fija la
+        incertidumbre de cada medida directa (\emph{accidental}).
+  \item \textbf{Filtros no monocromáticos} (\emph{sistemático}): dejan pasar
+        una banda de frecuencias, no solo la $\lambda$ nominal. Los fotones
+        más energéticos de la banda frenan con más voltaje, así que $V_B$
+        corresponde a una frecuencia algo mayor que la nominal.
+  \item \textbf{Emisión del ánodo y corrientes de fuga} (\emph{sistemático}):
+        aunque la pantalla protege el ánodo, algo de luz lo alcanza y emite
+        electrones en sentido contrario; con la corriente de fugas, hace que el
+        cero de corriente no coincida exactamente con el corte real.
+  \item \textbf{Potencial de contacto} entre ánodo y cátodo
+        (\emph{sistemático}): desplaza la ordenada en el origen, y con ella
+        $\phi$ y $\lambda_0$, pero no la pendiente.
+  \item \textbf{Criterio de «corriente nula»} y deriva de la lámpara
+        (\emph{accidentales}): el ajuste del mando es manual y la intensidad
+        de la lámpara puede variar durante la sesión.
+\end{itemize}
+
+\subsection{Conclusiones}
+
+Con el ensayo 1 hemos obtenido $h = \HUno$, $\phi = \PhiUno$ y
+$\lambda_0 = \LambdaUmbral$. El valor de $h$ tiene el orden de magnitud
+correcto, pero queda un \ERHUno{} por debajo del valor del SI, más de lo
+aceptable. Lo atribuimos a los errores sistemáticos de la lista anterior, que
+las barras de error no recogen. Con el diafragma los resultados son
+compatibles con los del ensayo 1. Así hemos comprobado que $V_B$ depende de la
+frecuencia de la luz y no de su intensidad. Esto no lo explica el modelo
+ondulatorio de la luz y sí la idea de que la luz llega en fotones de
+energía $hf$.
+
+% La hoja de toma de datos original firmada por el profesor se grapa al final
+% del informe impreso (apartado 4 de la guía).
+
+\end{document}
