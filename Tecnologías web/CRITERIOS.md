@@ -313,9 +313,10 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
 - [x] Informe para el cliente sobre el hosting recomendado: costes y condiciones de mantenimiento.
       (SP6, apartado 11: Raiola Networks, Hosting SSD Inicio; primer año 66,50 € con IVA y dominio.)
 - [ ] «En su caso», contratar el hosting y alojar la web del cliente (y en entregables: «servicio de
-      hosting comercial contratado y web publicada»). **Ambiguo: confirmar con el profesor si es
-      obligatorio contratar (cuesta dinero) o vale un hosting gratuito.** Decisión del grupo mientras
-      tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12. Estado a 23/11/2026: cuenta
+      hosting comercial contratado y web publicada»). **Aclarado por el profesor (30/11/2026): vale
+      un hosting gratuito, pero tiene que ser profesional.** Pendiente: qué cuenta como
+      «profesional» y si InfinityFree lo es (se encarga de buscarlo un compañero). Decisión del
+      grupo mientras tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12. Estado a 23/11/2026: cuenta
       creada (`hermagas.ct.ws`) y base de datos importada en utf8mb4. Falta: poner la contraseña en
       `config.local.php` y subirlo a `htdocs/php/`, subir el contenido de `web/` a `htdocs`,
       activar el SSL, comprobar la web y poner su dirección en el SP6 (apartado 12).
