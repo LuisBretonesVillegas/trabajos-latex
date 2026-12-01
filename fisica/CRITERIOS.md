@@ -154,7 +154,7 @@ en la ranura estrecha):
 
 Documento: `P2-coaxial.tex`. Datos en `datos/p2-*.csv`, cálculos con
 `codigo/p2_calculos.py` (gráficas con `codigo/p2_excel.ps1`).
-Sesión: pendiente de fecha.
+Sesión: 03/12/2026 → entrega 10/12/2026.
 
 Toma de datos (guion, apartado 5):
 - [ ] Aro a potencial cero; equipotenciales de 3, 4, 5, 6, 8, 10 y 12 V.

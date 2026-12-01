@@ -1,7 +1,7 @@
 # P2 — Lo que falta
 
 Informe: `P2-coaxial.tex`. Todo lo que falta sale en rojo como **[FALTA…]** en el PDF.
-Sesión: **fecha por confirmar** → entrega una semana después.
+Sesión: **jueves 03/12/2026** → entrega **jueves 10/12/2026**.
 
 ## 1. Apuntar en el laboratorio (en la hoja a mano que firma el profesor)
 
@@ -38,7 +38,6 @@ así que **llevad esta lista impresa o copiada en el guion**.
         profesor** cómo quiere que se mida el campo exterior.
 - [ ] Ver si el cable que alimenta el hilo **deforma** alguna línea y si las
       lecturas **fluctúan** (sirve para «Fuentes de incertidumbre»).
-- [ ] **Fecha** de la sesión.
 - [ ] Apuntar **quién ha asistido**: solo pueden firmar el informe quienes
       vinieron a la sesión.
 - [ ] Que el profesor **firme o selle la hoja** antes de iros.
@@ -61,7 +60,7 @@ así que **llevad esta lista impresa o copiada en el guion**.
 
 ## 3. Rellenar en `P2-coaxial.tex`
 
-- [ ] **Portada**: fecha de realización y de entrega (+1 semana).
+- [x] **Portada**: fecha de realización (03/12/2026) y de entrega (10/12/2026).
 - [ ] **Portada**: quitar a quien no haya asistido; revisar el código de
       seguimiento (`GTB3P7`, el mismo que en P7 y P13).
 - [ ] **Resumen**: modelo del voltímetro (FALTA de «Material»).
