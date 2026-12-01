@@ -29,4 +29,7 @@ latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build 
 
 python codigo/p13_calculos.py
 latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build P13-fotoelectrico.tex
+
+python codigo/p2_calculos.py
+latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build P2-coaxial.tex
 ```

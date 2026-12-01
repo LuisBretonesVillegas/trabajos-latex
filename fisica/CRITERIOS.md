@@ -150,6 +150,57 @@ en la ranura estrecha):
 - Mismo aspecto y autores que P7. El código de seguimiento queda como
   FALTA hasta que Luis lo dé.
 
+## P2 — Líneas equipotenciales en un cable coaxial
+
+Documento: `P2-coaxial.tex`. Datos en `datos/p2-*.csv`, cálculos con
+`codigo/p2_calculos.py` (gráficas con `codigo/p2_excel.ps1`).
+Sesión: pendiente de fecha.
+
+Toma de datos (guion, apartado 5):
+- [ ] Aro a potencial cero; equipotenciales de 3, 4, 5, 6, 8, 10 y 12 V.
+- [ ] Potencial de cada electrodo, medido pinchando con la sonda.
+- [ ] Potencial en varios puntos exteriores al aro.
+- [ ] Posición exacta de los electrodos dibujada en el papel de plantilla.
+
+Procesado (guion, apartado 6):
+- [ ] Parte 1: representar las equipotenciales sobre el papel de plantilla,
+      trazando la línea que se ajusta a los puntos y **etiquetándola con su valor**.
+- [ ] Parte 2: V frente a r (distancia radial al electrodo central); observar
+      que **no** es lineal.
+- [ ] Parte 2: V frente a log r con ajuste por mínimos cuadrados
+      `V(r) = A + B log r`; verificar que es lineal.
+- [ ] Campo eléctrico en **dos puntos interiores** del cable.
+- [ ] Campo eléctrico en **un punto exterior** al aro.
+- [ ] Bibliografía: comprobar que la relación teórica V–r del coaxial es
+      logarítmica, **citando título, autor, edición y página**.
+
+### Decisiones tomadas (01/12/2026)
+
+- **Logaritmo neperiano** (`ln r`, r en cm). El guion pone «log r» sin base y
+  la guía «Teoría de la medida» no la fija; el único logaritmo de los
+  documentos del profesor es el neperiano del Tutorial_Excel (ejemplo de
+  conductividad, `ln σ = a·(1/T) + b`), y la línea de tendencia
+  «Logarítmica» de Excel también usa ln. Así `B = a` sin factores.
+- **Campo eléctrico**, según el propio guion (la guía no dice nada): puntos
+  interiores con el **método a** (`E = |V1 − V2|/d`, entre dos equipotenciales
+  vecinas), comparado con `−dV/dr` del ajuste y con la teoría; punto exterior
+  con el **método c** (`E = ΔV_max/Δr` con dos puntas), porque el guion lo
+  indica para puntos no próximos a equipotenciales trazadas y fuera del aro
+  no hay ninguna. **Requiere medirlo en el laboratorio.**
+- **Parte 1**: el papel dibujado a mano se grapa con la hoja de datos y,
+  además, el informe incluye la gráfica de los puntos en Excel (pedido por
+  Luis).
+- **r de cada equipotencial**: media de las distancias de sus puntos al centro
+  del hilo, con `Δr = S/√N` (guía, N medidas); si sale menor que la
+  sensibilidad de la plantilla, se toma la sensibilidad (se marca con * en
+  la tabla).
+- **Valor de referencia**: B teórica `−(V_h − V_R)/ln(R/a)` con los radios y
+  potenciales medidos de los electrodos (error absoluto y relativo de B y de
+  E interior). Fuera del aro, la referencia es E = 0.
+- **Bibliografía**: Tipler y Mosca, *Física para la ciencia y la tecnología*,
+  vol. 2, 6.ª ed., Reverté, 2010. La **página** hay que comprobarla en un
+  ejemplar (FALTA).
+
 ## Tutorial_Excel (gráficas y regresión)
 
 - [ ] Datos en dos columnas contiguas (x, y) con cabecera con magnitud y unidades.

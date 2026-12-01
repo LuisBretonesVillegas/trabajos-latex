@@ -1,0 +1,7 @@
+# P2 — Puntos interiores donde se calcula el campo (método a del guion):
+# cada punto está entre dos equipotenciales vecinas V1 y V2 (en V).
+# Por defecto, uno cerca del electrodo central y otro cerca del aro, para que
+# se vea que E disminuye como 1/r. Se pueden cambiar.
+punto,V1_V,V2_V
+1,10,8
+2,4,3

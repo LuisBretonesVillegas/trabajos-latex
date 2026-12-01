@@ -1,0 +1,5 @@
+# P2 — Potencial en puntos exteriores al aro (paso 8 del guion).
+#   x_cm, y_cm : coordenadas del punto en la plantilla, en cm
+#   V_V        : lectura del voltímetro, en V
+# Ejemplo de fila:  2.0,10.0,0.01
+x_cm,y_cm,V_V

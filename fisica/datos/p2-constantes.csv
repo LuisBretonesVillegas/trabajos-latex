@@ -1,0 +1,28 @@
+# P2 — Constantes de la sesión (una por fila: clave,valor). Copia de la hoja firmada.
+# Longitudes en cm, leídas en la plantilla graduada del fondo de la cubeta.
+#   dV_V      : sensibilidad del voltímetro en la escala de 20 V alterna (último dígito), en V
+#   dx_cm     : sensibilidad de la plantilla (división más pequeña), en cm
+#   xc_cm     : coordenada x del centro del electrodo central (varilla), en cm
+#   yc_cm     : coordenada y del centro del electrodo central, en cm
+#   Dhilo_cm  : diámetro del electrodo central (varilla), en cm
+#   Daro_cm   : diámetro del aro, en cm
+#   Vhilo_V   : potencial medido pinchando en el electrodo central, en V
+#   Varo_V    : potencial medido pinchando en el aro (debería ser 0), en V
+#   sep_cm    : separación entre las dos puntas (método c, punto exterior), en cm
+#   dVmax_V   : mayor diferencia de potencial entre las puntas al girarlas, en V
+#   xext_cm   : coordenada x del punto exterior donde se aplica el método c, en cm
+#   yext_cm   : coordenada y de ese punto, en cm
+# Vale "," con punto decimal o ";" con coma decimal.
+clave,valor
+dV_V,
+dx_cm,
+xc_cm,
+yc_cm,
+Dhilo_cm,
+Daro_cm,
+Vhilo_V,
+Varo_V,
+sep_cm,
+dVmax_V,
+xext_cm,
+yext_cm,

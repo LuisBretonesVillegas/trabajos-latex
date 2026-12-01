@@ -1,0 +1,8 @@
+# P2 — Puntos de cada línea equipotencial (aro a 0 V).
+#   V_V  : valor de la equipotencial (3, 4, 5, 6, 8, 10 o 12), en V
+#   x_cm : coordenada x del punto en la plantilla, en cm
+#   y_cm : coordenada y del punto en la plantilla, en cm
+# Una fila por punto, TAL CUAL de la hoja firmada. Unos 8 puntos por línea,
+# repartidos alrededor del electrodo central. Ejemplo de fila:
+#   3,12.5,4.0
+V_V,x_cm,y_cm

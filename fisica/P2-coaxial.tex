@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+% ============================================================
+%  P2 — Líneas equipotenciales en un cable coaxial
+%  Estructura y límites: ver CRITERIOS.md
+%    Portada · Resumen (≤ 1 cara) · Tratamiento de datos (≤ 2 caras)
+%    · Análisis y conclusiones (≤ 2 caras) · Hoja de toma de datos
+%
+%  Flujo de trabajo:
+%    1. Rellena datos/p2-constantes.csv, p2-medidas.csv, p2-exterior.csv
+%       (y, si quieres otros puntos, p2-campo.csv)
+%    2. python codigo/p2_calculos.py   (calcula y hace las gráficas en Excel;
+%       deja datos/p2-graficas.xlsx y figuras/p2-*.png)
+%    3. latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error
+%              -outdir=build P2-coaxial.tex
+% ============================================================
+\usepackage{informe-fisica}
+
+\titulo{LÍNEAS EQUIPOTENCIALES\\EN UN CABLE COAXIAL}
+% Orden alfabético por primer apellido. Quitad a quien no asista a la sesión
+% de laboratorio: no puede figurar como autor (guía, «Plazo de entrega»).
+\autores{Luis Bretones Villegas \\ Santiago López Martínez \\ Alejandro Sánchez Manzanares}
+\fecharealizacion{\todo{FALTA: fecha}}
+\fechaentrega{\todo{FALTA: fecha + 1 semana}}
+\codigo{GTB3P7}
+
+\input{secciones/p2-generado.tex}
+
+% Gráfica de Excel, o un hueco FALTA si aún no hay datos.
+% #1 = fichero (sin .png), #2 = ancho
+\newcommand{\graficaexcel}[2]{%
+  \IfFileExists{figuras/#1.png}
+    {\includegraphics[width=#2]{#1.png}}
+    {\fbox{\parbox{0.9#2}{\centering\vspace{1.5cm}\todo{FALTA: datos
+      (rellena datos/p2-*.csv y ejecuta codigo/p2\_calculos.py)}\vspace{1.5cm}}}}}
+
+\begin{document}
+
+\portada
+
+% ============================================================
+%  1. RESUMEN EXTENDIDO  (máx. 1 cara)
+% ============================================================
+\section{Resumen}
+\label{sec:resumen}
+
+\textbf{Objetivos.} Determinar las líneas equipotenciales en el interior y el
+exterior de un cable coaxial, comprobar que el potencial depende
+logarítmicamente de la distancia al conductor central y calcular el campo
+eléctrico en puntos interiores y exteriores.
+
+\textbf{Fundamento.} El campo creado por unos electrodos en una cubeta con
+agua del grifo (un electrolito débil) es esencialmente el mismo que en el
+vacío, lo que permite medir potenciales con un voltímetro. Un cable coaxial
+es un conductor central de radio $a$ a potencial $V_h$ rodeado por un
+conductor cilíndrico de radio $R$ a potencial $V_R$ (aquí $V_R = 0$). Por la
+simetría, las equipotenciales son circunferencias centradas en el hilo y el
+campo es radial:
+\begin{equation}
+  E(r) = \frac{V_h - V_R}{\ln(R/a)}\,\frac{1}{r},
+  \qquad
+  V(r) = A + B\ln r ,
+  \quad
+  B = -\frac{V_h - V_R}{\ln(R/a)} ,
+  \label{eq:coaxial}
+\end{equation}
+para $a \le r \le R$, ya que $\vec E = -\nabla V$, es decir,
+$E = -\,dV/dr$. Fuera del aro no hay carga ni corriente: $V = V_R$ y $E = 0$.
+
+\textbf{Material.} Cubeta con plantilla graduada en el fondo (sensibilidad
+$\Delta x = \DatDeltaX$) y un par de centímetros de agua; electrodo central
+(varilla, radio $a = \DatRadioHilo$) y electrodo en forma de aro (radio
+$R = \DatRadioAro$) sobre soportes aislantes; fuente de alimentación de
+tensión alterna de unos \qty{12}{\volt}; voltímetro \todo{FALTA: modelo} en
+alterna, escala de \qty{20}{\volt} (sensibilidad $\Delta V = \DatDeltaV$),
+con sonda de prueba; cables; papel de plantilla graduado.
+
+\textbf{Método.} Con el aro a potencial cero (COM del voltímetro) y el centro
+del hilo en \DatCentro, se buscan con la sonda los puntos de
+$V = 3, 4, 5, 6, 8, 10$ y \qty{12}{\volt}, unos ocho por línea alrededor del
+hilo, y se anotan sus coordenadas. Se mide el potencial de los dos electrodos
+($V_h = \DatVhilo$, $V_R = \DatVaro$) y el de varios puntos exteriores al aro.
+Para el campo fuera del aro se usan dos puntas separadas $\Delta r = \DatSep$
+que se giran hasta leer la mayor diferencia de potencial.
+
+\textbf{Tratamiento de datos.} Distancia de cada punto al hilo,
+$r_i = \sqrt{(x_i - x_c)^2 + (y_i - y_c)^2}$; por línea, $r = \bar r_i$ con
+$\Delta r = S/\sqrt N$ (y nunca menor que $\Delta x$). Ajuste por mínimos
+cuadrados $V = a\ln r + b$ (Excel, línea de tendencia y
+\texttt{ESTIMACION.LINEAL}; $r$ en \si{\centi\metre}), que por
+\eqref{eq:coaxial} da $B = a$ y $A = b$. Campo entre dos equipotenciales
+(método a del guion): $E = |V_1 - V_2|/d$. Campo fuera del aro (método c):
+$E = \Delta V_{\max}/\Delta r$. Incertidumbres de las magnitudes indirectas,
+$\Delta F = \sum_k \left|\partial F/\partial x_k\right| \Delta x_k$.
+
+% ============================================================
+%  2. TRATAMIENTO DE DATOS Y RESULTADOS  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Tratamiento de datos y resultados}
+\label{sec:tratamiento}
+
+\subsection{Parte 1: líneas equipotenciales}
+
+\noindent
+\begin{minipage}[c]{0.57\linewidth}
+  \centering
+  \graficaexcel{p2-equipotenciales}{\linewidth}
+  \captionsetup{hypcap=false}%
+  \captionof{figure}{Puntos medidos de cada equipotencial y circunferencia
+    de radio medio $r$ que se ajusta a ellos (Excel). El dibujo a mano sobre
+    el papel de plantilla se adjunta con la hoja de datos.}
+  \label{fig:equipotenciales}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\linewidth}
+  \centering\small
+  \captionsetup{hypcap=false}%
+  \captionof{table}{Radio medio de cada equipotencial ($N$ puntos).}
+  \label{tab:ep}
+  \TablaEP\par\smallskip
+  {\footnotesize $\Delta(\ln r) = \Delta r / r$.
+  \textsuperscript{*}\,$S/\sqrt N < \Delta x$: se toma $\Delta r = \Delta x$.}
+\end{minipage}
+
+\subsection{Parte 2: dependencia del potencial con la distancia}
+
+\noindent
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \graficaexcel{p2-v-r}{\linewidth}
+  \captionsetup{hypcap=false}%
+  \captionof{figure}{$V$ frente a $r$: no es lineal (línea de tendencia
+    logarítmica de Excel).}
+  \label{fig:v-r}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \graficaexcel{p2-v-lnr}{\linewidth}
+  \captionsetup{hypcap=false}%
+  \captionof{figure}{$V$ frente a $\ln r$ y recta de regresión. Barras de
+    error $\pm\Delta(\ln r)$ y $\pm\Delta V$.}
+  \label{fig:v-lnr}
+\end{minipage}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Resultados de la regresión $V = a\ln r + b$ ($r$ en \si{\centi\metre}, $V$ en \si{\volt}).}
+  \label{tab:regresion}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+    Pendiente $a$ & Error pendiente $\Delta a$ & Ordenada $b$ & Error ordenada $\Delta b$ & $R^2$ \\
+    (\si{\volt}) & (\si{\volt}) & (\si{\volt}) & (\si{\volt}) & \\
+    \hline
+    \RegA & \RegDA & \RegB & \RegDB & \RegRdos \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Comparación de la ecuación teórica \eqref{eq:coaxial} con la experimental, y
+valor teórico de $B$ con su incertidumbre ($\Delta a = \Delta R = \Delta x/2$,
+porque se miden diámetros):
+\[
+  \underbrace{V = A + B\ln r}_{\text{teórica}}
+  \;\longleftrightarrow\;
+  \underbrace{V = a\ln r + b}_{\text{experimental}}
+  \;\Longrightarrow\;
+  B = a, \quad A = b
+\]
+\[
+  B = \BExp \ (\IRBExp), \qquad A = \AExp
+\]
+\begin{align*}
+  \Delta B_{\text{teó}}
+  &= \left|\frac{\partial B}{\partial V_h}\right|\Delta V_h
+   + \left|\frac{\partial B}{\partial V_R}\right|\Delta V_R
+   + \left|\frac{\partial B}{\partial R}\right|\Delta R
+   + \left|\frac{\partial B}{\partial a}\right|\Delta a \\
+  &= \frac{2\,\Delta V}{\ln(R/a)}
+   + \frac{|V_h - V_R|}{\ln^2(R/a)}\left(\frac{\Delta R}{R} + \frac{\Delta a}{a}\right)
+  \;\Longrightarrow\;
+  B_{\text{teó}} = \BTeo .
+\end{align*}
+
+\subsection{Campo eléctrico}
+
+\textbf{Puntos interiores} (método a). Entre dos equipotenciales circulares
+la recta más corta es radial, así que $d = |r_2 - r_1|$ y el punto está en
+$r = (r_1 + r_2)/2$:
+\[
+  E_a = \frac{|V_1 - V_2|}{d},
+  \quad
+  \Delta E_a = \frac{\Delta V_1 + \Delta V_2}{d} + \frac{|V_1 - V_2|}{d^2}\,\Delta d,
+  \quad \Delta d = \Delta r_1 + \Delta r_2 .
+\]
+Se compara con el campo que da el ajuste, $E_{\text{aj}} = -dV/dr = |a|/r$
+($\Delta E_{\text{aj}} = \Delta a/r + |a|\,\Delta r/r^2$), y con el teórico
+$E_{\text{teó}} = |B_{\text{teó}}|/r$ de \eqref{eq:coaxial}.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Campo eléctrico en dos puntos interiores del cable. $ER$: error
+    relativo de $E_a$ respecto de $E_{\text{teó}}$.}
+  \label{tab:campo}
+  \TablaCampo
+\end{table}
+
+\textbf{Punto exterior} (método c), en \DatPuntoExt: con las puntas
+separadas $\Delta r = \DatSep$, la mayor lectura fue
+$\Delta V_{\max} = \DatDVmax$:
+\[
+  E = \frac{\Delta V_{\max}}{\Delta r},
+  \quad
+  \Delta E = \frac{\Delta V}{\Delta r} + \frac{\Delta V_{\max}}{(\Delta r)^2}\,\Delta x
+  \;\Longrightarrow\;
+  E_{\text{ext}} = \EExt .
+\]
+
+% ============================================================
+%  3. ANÁLISIS Y CONCLUSIONES  (máx. 2 caras)
+% ============================================================
+\seccioninforme{Análisis y conclusiones}
+\label{sec:analisis}
+
+\subsection{Forma de las equipotenciales}
+
+Las equipotenciales son circunferencias concéntricas con el electrodo
+central (\cref{fig:equipotenciales}), como exige la simetría del cable. Están
+muy juntas cerca del hilo y se separan al acercarse al aro: el campo es
+intenso cerca del conductor central y se debilita hacia fuera. Las líneas de
+campo son radiales, perpendiculares a las equipotenciales y a la superficie
+de los dos electrodos. \todo{FALTA: comprobar con los datos reales si alguna
+línea se deforma (p.\,ej.\ cerca del cable que alimenta el hilo) y comentarlo}
+
+\subsection{Dependencia logarítmica}
+
+$V$ frente a $r$ no sigue una recta (\cref{fig:v-r}): la pendiente es muy
+grande cerca del hilo y cada vez menor hacia el aro. En cambio, $V$ frente a
+$\ln r$ sí es lineal (\cref{fig:v-lnr}), con $R^2 = \RegRdos$: el potencial
+depende logarítmicamente de la distancia, como predice \eqref{eq:coaxial}.
+
+La relación teórica se obtiene con el teorema de Gauss para una carga
+lineal $\lambda$: $E = \lambda/(2\pi\varepsilon_0 r)$, e integrando,
+$V(r) = V_h - \frac{\lambda}{2\pi\varepsilon_0}\ln(r/a)$, que es de la forma
+$A + B\ln r$ (P.\,A.~Tipler y G.~Mosca, \emph{Física para la ciencia y la
+tecnología}, vol.~2, 6.ª~ed., Reverté, 2010, p.~\todo{FALTA: página}).
+
+Comparación de la pendiente con su valor teórico:
+$B = \BExp$ frente a $B_{\text{teó}} = \BTeo$, con $EA = \EAB$ y
+$ER = \ERB$ (\ClasB); los dos valores son \CompB.
+Además, la recta extrapolada al radio del hilo da $V(a) = \VajHilo$, y
+$V_h = \DatVhilo$: son \CompVHilo. Al radio del aro da $V(R) = \VajAro$, y
+$V_R = \DatVaro$: son \CompVAro.
+
+\subsection{Campo eléctrico}
+
+En los dos puntos interiores (\cref{tab:campo}) el campo es mayor en el punto
+más cercano al hilo, y los tres valores ($E_a$, $E_{\text{aj}}$ y
+$E_{\text{teó}}$) decrecen como $1/r$. El método a da el valor medio del campo
+entre dos equipotenciales, por eso su incertidumbre es mayor donde las líneas
+están muy juntas ($d$ pequeño, con $\Delta d$ comparable a $d$).
+
+Fuera del aro, todos los puntos medidos tienen un potencial de como mucho
+\VExtMax{} (\cref{tab:exterior}), prácticamente el del aro, y el método c da
+$E_{\text{ext}} = \EExt$, \CompExt{} con el $E = 0$ teórico. El aro, a
+potencial constante, encierra toda la carga y apantalla el exterior. Es el
+principio del cable coaxial y de la jaula de Faraday.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Potencial en puntos exteriores al aro.}
+  \label{tab:exterior}
+  \TablaExterior
+\end{table}
+
+\subsection{Fuentes de incertidumbre}
+
+\begin{itemize}
+  \item \textbf{Sensibilidad} del voltímetro ($\Delta V$) y de la plantilla
+        ($\Delta x$), que fija la de las medidas directas.
+  \item \textbf{Posición de la sonda} (\emph{accidental}): se clava a mano y
+        no siempre en vertical; cerca del hilo, un milímetro de error cambia
+        mucho el potencial.
+  \item \textbf{Paralaje} al leer las coordenadas en la plantilla a través
+        del agua (\emph{accidental}).
+  \item \textbf{Geometría real} (\emph{sistemático}): el hilo y el aro pueden
+        no ser concéntricos ni perfectamente circulares, el fondo puede no
+        estar nivelado (distinta profundidad de agua) y el cable que alimenta
+        el hilo perturba el campo.
+  \item \textbf{Polarización de los electrodos} y deriva de la fuente
+        (\emph{sistemático}): se usa alterna para reducirla, pero la tensión
+        puede variar durante la sesión.
+\end{itemize}
+
+\subsection{Conclusiones}
+
+\todo{FALTA: 3--4 líneas propias con los resultados reales}
+
+% La hoja de toma de datos original firmada por el profesor y el papel de
+% plantilla con las equipotenciales dibujadas a mano se grapan al final del
+% informe impreso (apartado 4 de la guía).
+
+\end{document}
