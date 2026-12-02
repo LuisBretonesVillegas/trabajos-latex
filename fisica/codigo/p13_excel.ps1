@@ -99,10 +99,15 @@ function New-GraficaRegresion($ws, [string]$k, [double]$Esc, [double]$x, [double
     $ax = $ch.Axes($xlCategory)
     $ax.MinimumScale = [double]4.5; $ax.MaximumScale = [double]7.5; $ax.MajorUnit = [double]0.5
     $ch.Axes($xlValue).MinimumScale = [double]0
-    # Etiqueta arriba a la izquierda (la recta sube: esa esquina queda libre)
+    # Ecuacion y R2 AL LADO de la grafica (fuera del area de trazado), para
+    # que no queden encima de la cuadricula: se estrecha el area de trazado
+    # y la etiqueta va en el hueco de la derecha.
     $pa = $ch.PlotArea
-    $tl.DataLabel.Left = [double]($pa.InsideLeft + 0.04 * $pa.InsideWidth)
-    $tl.DataLabel.Top  = [double]($pa.InsideTop + 0.05 * $pa.InsideHeight)
+    $hueco = [double](125 * $Esc)
+    $pa.Width = [double]($ch.ChartArea.Width - $pa.Left - $hueco)
+    $dl = $tl.DataLabel
+    $dl.Left = [double]($pa.Left + $pa.Width + 8 * $Esc)
+    $dl.Top  = [double]($pa.InsideTop + 0.05 * $pa.InsideHeight)
     return $co
 }
 
