@@ -150,7 +150,9 @@ en la ranura estrecha):
 - Mismo aspecto y autores que P7. El código de seguimiento queda como
   FALTA hasta que Luis lo dé.
 - **Bibliografía de la cuestión 1** (02/12/2026, la pidió el compañero):
-  citada en línea, como el Tipler en P2. Cs y Ag: Michaelson, *J. Appl.
+  con número volado (paquete `cite`, opción `super`) y sección «Bibliografía»
+  debajo de las Conclusiones (lo pidió Luis: la plantilla no trae
+  bibliografía). Cs y Ag: Michaelson, *J. Appl.
   Phys.* 48, 4729 (1977). Ag–O–Cs: Hamamatsu, *Photomultiplier Tubes: Basics
   and Applications*, 4.ª ed., 2017, pp. 33 y 37 (400–1200 nm, comprobado en
   el PDF). Por eso λ₀ ≈ 1200 nm y φ ≈ 1,0 eV (antes ponía 1100 nm/1,1 eV, de

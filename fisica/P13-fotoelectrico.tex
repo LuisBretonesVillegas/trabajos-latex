@@ -13,6 +13,7 @@
 %              -outdir=build P13-fotoelectrico.tex
 % ============================================================
 \usepackage{informe-fisica}
+\usepackage[super]{cite} % citas con número volado; lista al final (Bibliografía)
 
 \titulo{EFECTO FOTOELÉCTRICO.\\CONSTANTE DE PLANCK}
 % Orden alfabético por primer apellido. Quitad a quien no asista a la sesión
@@ -210,15 +211,12 @@ Según el guion, el cátodo es de \textbf{cesio sobre óxido de plata}
 referencia: el cesio puro tiene la menor energía de extracción de los metales,
 $\phi \approx \qty{2.1}{\electronvolt}$ ($\lambda_0 \approx
 \qty{580}{\nano\metre}$), y la plata pura $\phi \approx
-\qty{4.3}{\electronvolt}$ (umbral en el ultravioleta) (H.\,B.~Michaelson,
-«The work function of the elements and its periodicity», \emph{J.~Appl.\
-Phys.}~\textbf{48}, 4729--4733, 1977). La capa Ag--O--Cs es sensible desde
-\qty{400}{\nano\metre} hasta el infrarrojo cercano, $\lambda_0 \approx
-\qty{1200}{\nano\metre}$, lo que equivale a $\phi \approx
-\qty{1.0}{\electronvolt}$ (Hamamatsu Photonics, \emph{Photomultiplier Tubes:
-Basics and Applications}, 4.ª~ed., 2017, pp.~33 y~37, tabla~4-1); por eso se
-usa en fototubos para todo el visible, y por eso los cinco filtros, incluido
-el rojo, arrancan electrones.
+\qty{4.3}{\electronvolt}$ (umbral en el ultravioleta)\cite{michaelson}. La
+capa Ag--O--Cs es sensible desde \qty{400}{\nano\metre} hasta el infrarrojo
+cercano, $\lambda_0 \approx \qty{1200}{\nano\metre}$, lo que equivale a
+$\phi \approx \qty{1.0}{\electronvolt}$\cite{hamamatsu}; por eso se usa en
+fototubos para todo el visible, y por eso los cinco filtros, incluido el rojo,
+arrancan electrones.
 
 Con nuestros datos, $\phi = \PhiUno$ y $\lambda_0 = \LambdaUmbral$, en
 \RegionUmbral. Ambos quedan entre los del cesio puro y los de la capa
@@ -302,6 +300,22 @@ compatibles con los del ensayo 1. Así hemos comprobado que $V_B$ depende de la
 frecuencia de la luz y no de su intensidad. Esto no lo explica el modelo
 ondulatorio de la luz y sí la idea de que la luz llega en fotones de
 energía $hf$.
+
+% Bibliografía debajo de las conclusiones, con título del mismo nivel que
+% «Conclusiones» (thebibliography usa \section*; en este grupo se cambia por
+% \subsection*).
+\begingroup
+\renewcommand{\refname}{Bibliografía}
+\renewcommand{\section}[2]{\subsection*{#2}}
+\begin{thebibliography}{9}
+  \bibitem{michaelson} H.\,B.~Michaelson, «The work function of the elements
+    and its periodicity», \emph{Journal of Applied Physics}, vol.~48,
+    n.º~11, pp.~4729--4733, 1977.
+  \bibitem{hamamatsu} Hamamatsu Photonics K.\,K., \emph{Photomultiplier Tubes:
+    Basics and Applications}, 4.ª~ed., 2017, apdo.~4.1 (p.~33) y tabla~4-1
+    (p.~37).
+\end{thebibliography}
+\endgroup
 
 % La hoja de toma de datos original firmada por el profesor se grapa al final
 % del informe impreso (apartado 4 de la guía).
