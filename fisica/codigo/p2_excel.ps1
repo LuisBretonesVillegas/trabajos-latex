@@ -144,7 +144,11 @@ function New-Mapa($ws, [double]$Esc, [double]$x, [double]$y) {
     # leyenda a la derecha solo con las lineas (no con las series de puntos)
     $ch.HasLegend = $true
     $ch.Legend.Position = -4152          # xlLegendPositionRight
-    $ch.Legend.Font.Size = [double](9 * $Esc)
+    # En el informe el mapa se reduce mas que las otras graficas: letra mayor
+    # para que ejes, leyenda y titulo se lean igual de bien.
+    $ch.ChartArea.Font.Size = [double](13 * $Esc)
+    $ch.ChartTitle.Font.Size = [double](14 * $Esc)
+    $ch.Legend.Font.Size = [double](13 * $Esc)
     # Excel ordena la leyenda por tipo: primero las 1 + n lineas (aro y EP),
     # luego las n series de puntos y al final el electrodo central
     $n = $ep.Count
@@ -194,10 +198,16 @@ function New-Grafica($ws, [double]$Esc, [double]$x, [double]$y, [bool]$log) {
     $ch.Axes($xlCategory).TickLabels.NumberFormatLocal = '0' + $script:dec + '0'
     $ch.Axes($xlValue).MinimumScale = [double]0
     $ch.Axes($xlCategory).Crosses = 4    # eje V a la izquierda (xlAxisCrossesMinimum)
-    # la recta baja: la esquina superior derecha queda libre para la ecuacion
+    # Ecuacion y R2 FUERA de la cuadricula: se baja el area de trazado y la
+    # etiqueta va en la franja libre entre el titulo y la grafica (las dos
+    # graficas van lado a lado en el informe: no se les puede quitar anchura).
     $pa = $ch.PlotArea
-    $tl.DataLabel.Left = [double]($pa.InsideLeft + 0.50 * $pa.InsideWidth)
-    $tl.DataLabel.Top  = [double]($pa.InsideTop + 0.04 * $pa.InsideHeight)
+    $hueco = [double](40 * $Esc)
+    $pa.Top = [double]($pa.Top + $hueco)
+    $pa.Height = [double]($pa.Height - $hueco)
+    $dl = $tl.DataLabel
+    $dl.Left = [double]($pa.InsideLeft + ($pa.InsideWidth - $dl.Width) / 2)
+    $dl.Top  = [double]($pa.Top - $dl.Height - 2 * $Esc)
     return $co
 }
 
