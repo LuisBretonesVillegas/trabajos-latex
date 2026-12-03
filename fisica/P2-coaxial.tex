@@ -70,17 +70,16 @@ $E = -\,dV/dr$. Fuera del aro no hay carga ni corriente: $V = V_R$ y $E = 0$.
 $\Delta x = \DatDeltaX$) y un par de centímetros de agua; electrodo central
 (varilla, radio $a = \DatRadioHilo$) y electrodo en forma de aro (radio
 $R = \DatRadioAro$) sobre soportes aislantes; fuente de alimentación de
-tensión alterna de unos \qty{12}{\volt}; voltímetro \todo{FALTA: modelo} en
+tensión alterna de unos \qty{12}{\volt}; voltímetro digital Mastech MY64 en
 alterna, escala de \qty{20}{\volt} (sensibilidad $\Delta V = \DatDeltaV$),
 con sonda de prueba; cables; papel de plantilla graduado.
 
 \textbf{Método.} Con el aro a potencial cero (COM del voltímetro) y el centro
 del hilo en \DatCentro, se buscan con la sonda los puntos de
 $V = 3, 4, 5, 6, 8, 10$ y \qty{12}{\volt}, unos ocho por línea alrededor del
-hilo, y se anotan sus coordenadas. Se mide el potencial de los dos electrodos
-($V_h = \DatVhilo$, $V_R = \DatVaro$) y el de varios puntos exteriores al aro.
-Para el campo fuera del aro se usan dos puntas separadas $\Delta r = \DatSep$
-que se giran hasta leer la mayor diferencia de potencial.
+hilo, y se anotan sus coordenadas. Se mide el potencial del hilo ($V_h = \DatVhilo$; el aro, en COM, está a
+$V_R = 0$) y el de cuatro puntos exteriores al aro, a \qty{3}{\centi\metre}
+de cada esquina de la plantilla.
 
 \textbf{Tratamiento de datos.} Distancia de cada punto al hilo,
 $r_i = \sqrt{(x_i - x_c)^2 + (y_i - y_c)^2}$; por línea, $r = \bar r_i$ con
@@ -88,8 +87,8 @@ $\Delta r = S/\sqrt N$ (y nunca menor que $\Delta x$). Ajuste por mínimos
 cuadrados $V = a\ln r + b$ (Excel, línea de tendencia y
 \texttt{ESTIMACION.LINEAL}; $r$ en \si{\centi\metre}), que por
 \eqref{eq:coaxial} da $B = a$ y $A = b$. Campo entre dos equipotenciales
-(método a del guion): $E = |V_1 - V_2|/d$. Campo fuera del aro (método c):
-$E = \Delta V_{\max}/\Delta r$. Incertidumbres de las magnitudes indirectas,
+(método a del guion): $E = |V_1 - V_2|/d$; fuera del aro, el mismo método
+entre el aro y el punto exterior. Incertidumbres de las magnitudes indirectas,
 $\Delta F = \sum_k \left|\partial F/\partial x_k\right| \Delta x_k$.
 
 % ============================================================
@@ -202,16 +201,20 @@ $E_{\text{teó}} = |B_{\text{teó}}|/r$ de \eqref{eq:coaxial}.
   \TablaCampo
 \end{table}
 
-\textbf{Punto exterior} (método c), en \DatPuntoExt: con las puntas
-separadas $\Delta r = \DatSep$, la mayor lectura fue
-$\Delta V_{\max} = \DatDVmax$:
+\textbf{Puntos exteriores} (método a, entre el aro y el punto). La recta más
+corta de un punto a distancia $\rho$ del hilo al aro es radial, así que
+$d = \rho - R$ con $\rho = \sqrt{(x - x_c)^2 + (y - y_c)^2}$
+(\cref{tab:exterior}):
 \[
-  E = \frac{\Delta V_{\max}}{\Delta r},
+  E = \frac{|V - V_R|}{d},
   \quad
-  \Delta E = \frac{\Delta V}{\Delta r} + \frac{\Delta V_{\max}}{(\Delta r)^2}\,\Delta x
-  \;\Longrightarrow\;
-  E_{\text{ext}} = \EExt .
+  \Delta E = \frac{\Delta V + \Delta V_R}{d} + \frac{|V - V_R|}{d^2}\,\Delta d,
+  \quad
+  \Delta d = \Delta\rho + \Delta R
+  = 2\,\frac{|x - x_c| + |y - y_c|}{\rho}\,\Delta x + \frac{\Delta x}{2} .
 \]
+En el punto de mayor potencial, \DatPuntoExt\ ($d = \DatDExt$):
+$E_{\text{ext}} = \EExt$ (\IRExt).
 
 % ============================================================
 %  3. ANÁLISIS Y CONCLUSIONES  (máx. 2 caras)
@@ -226,8 +229,15 @@ central (\cref{fig:equipotenciales}), como exige la simetría del cable. Están
 muy juntas cerca del hilo y se separan al acercarse al aro: el campo es
 intenso cerca del conductor central y se debilita hacia fuera. Las líneas de
 campo son radiales, perpendiculares a las equipotenciales y a la superficie
-de los dos electrodos. \todo{FALTA: comprobar con los datos reales si alguna
-línea se deforma (p.\,ej.\ cerca del cable que alimenta el hilo) y comentarlo}
+de los dos electrodos. Las líneas cercanas al hilo (10 y \qty{12}{\volt})
+son casi circunferencias, pero las de 3 a \qty{8}{\volt} se deforman: salen
+algo apuntadas en la dirección horizontal y achatadas en la vertical (la de
+\qty{8}{\volt} va de \qty{2.8}{\centi\metre} de radio arriba y abajo a
+\qty{3.4}{\centi\metre} a la derecha), y la de \qty{3}{\volt} llega a
+\qty{7.6}{\centi\metre} por la izquierda y a \qty{6.2}{\centi\metre} en
+diagonal. Por eso $\Delta r$ crece en las líneas exteriores (\cref{tab:ep}).
+La causa más probable es que el hilo y el aro no son del todo concéntricos ni
+la profundidad del agua es uniforme.
 
 \subsection{Dependencia logarítmica}
 
@@ -258,10 +268,14 @@ entre dos equipotenciales, por eso su incertidumbre es mayor donde las líneas
 están muy juntas ($d$ pequeño, con $\Delta d$ comparable a $d$).
 
 Fuera del aro, todos los puntos medidos tienen un potencial de como mucho
-\VExtMax{} (\cref{tab:exterior}), prácticamente el del aro, y el método c da
-$E_{\text{ext}} = \EExt$, \CompExt{} con el $E = 0$ teórico. El aro, a
-potencial constante, encierra toda la carga y apantalla el exterior. Es el
-principio del cable coaxial y de la jaula de Faraday.
+\VExtMax{} (\cref{tab:exterior}), prácticamente el del aro. El campo
+exterior, $E_{\text{ext}} = \EExt$, es \CompExt{} con el $E = 0$ teórico,
+pero es solo un \PctExt{} del campo justo dentro del aro
+($|a|/R = \EIntAro$): el aro, a potencial constante, apantalla casi por
+completo el exterior. Es el principio del cable coaxial y de la jaula de
+Faraday. El pequeño campo que queda puede deberse a que el aro real no es un
+conductor cerrado ideal ni está perfectamente en contacto con el agua en
+todo su contorno.
 
 \begin{table}[H]
   \centering\small
@@ -279,7 +293,8 @@ principio del cable coaxial y de la jaula de Faraday.
         no siempre en vertical; cerca del hilo, un milímetro de error cambia
         mucho el potencial.
   \item \textbf{Paralaje} al leer las coordenadas en la plantilla a través
-        del agua (\emph{accidental}).
+        del agua (\emph{accidental}), y al pasar los puntos al papel y leer
+        sus coordenadas sobre la línea trazada (\emph{accidental}).
   \item \textbf{Geometría real} (\emph{sistemático}): el hilo y el aro pueden
         no ser concéntricos ni perfectamente circulares, el fondo puede no
         estar nivelado (distinta profundidad de agua) y el cable que alimenta

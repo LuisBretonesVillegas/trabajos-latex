@@ -2,4 +2,9 @@
 #   x_cm, y_cm : coordenadas del punto en la plantilla, en cm
 #   V_V        : lectura del voltímetro, en V
 # Ejemplo de fila:  2.0,10.0,0.01
+#   Puntos a 3 cm (en x y en y) de cada esquina de la plantilla.
 x_cm,y_cm,V_V
+3,17,0.09
+22,17,0.14
+3,3,0.05
+22,3,0.15

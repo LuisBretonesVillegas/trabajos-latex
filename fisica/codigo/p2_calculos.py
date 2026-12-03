@@ -27,8 +27,9 @@ Criterios aplicados (ver CRITERIOS.md, apartado P2):
   - ajuste V = a·ln r + b (r en cm; logaritmo neperiano, como el Tutorial_Excel);
     Δ(ln r) = Δr/r;
   - teoría: V(r) = A + B ln r con B = −(V_hilo − V_aro)/ln(R/a);
-  - campo interior por el método a del guion, E = |V1 − V2|/d; exterior por el
-    método c, E = ΔV_max/Δr;
+  - campo por el método a del guion, E = |V1 − V2|/d: en el interior entre dos
+    equipotenciales vecinas; en el exterior entre el aro (V_R) y cada punto
+    medido fuera de él, a la distancia d = ρ − R (no se midió con dos puntas);
   - resultados finales: error con 1 cifra significativa y magnitud redondeada
     en la misma posición (redondeo «mitad hacia arriba»).
 """
@@ -148,7 +149,7 @@ def compara(x1, dx1, x2, dx2):
 MACROS = [
     # datos de la sesión
     "DatDeltaV", "DatDeltaX", "DatCentro", "DatRadioHilo", "DatRadioAro",
-    "DatVhilo", "DatVaro", "DatSep", "DatDVmax", "DatPuntoExt", "NumLineas",
+    "DatVhilo", "DatVaro", "DatPuntoExt", "DatDExt", "NumLineas",
     "NumPuntos",
     # tablas
     "TablaEP", "TablaCampo", "TablaExterior",
@@ -157,7 +158,7 @@ MACROS = [
     "BExp", "AExp", "IRBExp", "BTeo", "EAB", "ERB", "ClasB", "CompB",
     "VajHilo", "VajAro", "CompVHilo", "CompVAro",
     # campo
-    "EExt", "IRExt", "VExtMax", "CompExt",
+    "EExt", "IRExt", "VExtMax", "CompExt", "EIntAro", "PctExt",
 ]
 
 
@@ -234,16 +235,10 @@ def main():
                      if {"Vhilo_V", "dV_V"} <= c.keys() else FALTA)
     m["DatVaro"] = (qty(c["Varo_V"], c["dV_V"], r"\volt")
                     if {"Varo_V", "dV_V"} <= c.keys() else FALTA)
-    m["DatSep"] = dat("sep_cm", r"\centi\metre")
-    m["DatDVmax"] = dat("dVmax_V", r"\volt")
     if {"xc_cm", "yc_cm"} <= c.keys():
         m["DatCentro"] = rf"$(\num{{{k['xc_cm']}}}, \num{{{k['yc_cm']}}})$~\si{{\centi\metre}}"
     else:
         m["DatCentro"] = r"\todo{FALTA: centro del electrodo central}"
-    if {"xext_cm", "yext_cm"} <= c.keys():
-        m["DatPuntoExt"] = rf"$(\num{{{k['xext_cm']}}}, \num{{{k['yext_cm']}}})$~\si{{\centi\metre}}"
-    else:
-        m["DatPuntoExt"] = r"\todo{FALTA: punto exterior}"
     geom = {"Dhilo_cm", "Daro_cm", "dx_cm"} <= c.keys()
     if geom:
         a_h, R_a, dlen = c["Dhilo_cm"] / 2, c["Daro_cm"] / 2, c["dx_cm"] / 2
@@ -356,26 +351,46 @@ def main():
                 r"{$E_{\text{teó}}$ (\si{\volt\per\metre})} & {$ER$ (\si{\percent})} \\ \midrule "
                 + " ".join(filas_t) + r" \bottomrule\end{tabular}")
 
-    # ---- exterior
+    # ---- exterior: método a entre el aro (V_R) y cada punto, d = ρ − R
     _, filas_e = leer_csv(F_EXT)
     filas_e = [f for f in filas_e if f["V_V"]]
-    if filas_e and "dV_V" in c:
-        Vs = [num(f["V_V"], F_EXT, "V_V") for f in filas_e]
-        m["VExtMax"] = rf"\qty{{{max(abs(v) for v in Vs):g}}}{{\volt}}"
-        celdas = [rf"({f['x_cm']}, {f['y_cm']}) & {f['V_V']} \\" for f in filas_e]
+    if filas_e and "dV_V" in c and geom and centro and "Varo_V" in c:
+        dV = c["dV_V"]
+        filas_t, ext = [], []
+        for f in filas_e:
+            x, y = num(f["x_cm"], F_EXT, "x_cm"), num(f["y_cm"], F_EXT, "y_cm")
+            V = num(f["V_V"], F_EXT, "V_V")
+            ux, uy = x - c["xc_cm"], y - c["yc_cm"]
+            rho = math.hypot(ux, uy)
+            d = rho - R_a
+            # Δd = Δρ + ΔR: el punto y el centro con Δx cada uno; ΔR = Δx/2
+            dd = 2 * (abs(ux) + abs(uy)) / rho * c["dx_cm"] + dlen
+            U = abs(V - c["Varo_V"])
+            E = U / d * 100                                              # V/m
+            dE = (2 * dV / d + U * dd / d ** 2) * 100
+            ext.append((V, x, y, d, dd, E, dE))
+            filas_t.append(rf"({f['x_cm']}, {f['y_cm']}) & {f['V_V']} & "
+                           rf"{pm(d, dd)} & {pm(E, dE)} \\")
+        m["VExtMax"] = rf"\qty{{{max(abs(e[0]) for e in ext):g}}}{{\volt}}"
         m["TablaExterior"] = (
-            r"\begin{tabular}{c S[table-format=1.2]}\toprule "
-            r"{$(x, y)$ (\si{\centi\metre})} & {$V$ (\si{\volt})} \\ \midrule "
-            + " ".join(celdas) + r" \bottomrule\end{tabular}")
-    else:
-        m["TablaExterior"] = r"\todo{FALTA: potenciales exteriores (datos/p2-exterior.csv)}"
-    if {"sep_cm", "dVmax_V", "dV_V", "dx_cm"} <= c.keys():
-        sep = c["sep_cm"]
-        E = c["dVmax_V"] / sep * 100
-        dE = (c["dV_V"] / sep + c["dVmax_V"] * c["dx_cm"] / sep ** 2) * 100
+            r"\begin{tabular}{c S[table-format=1.2] S[table-format=1.1(1)] "
+            r"S[table-format=1(1)]}\toprule "
+            r"{$(x, y)$ (\si{\centi\metre})} & {$V$ (\si{\volt})} & "
+            r"{$d$ (\si{\centi\metre})} & {$E$ (\si{\volt\per\metre})} \\ \midrule "
+            + " ".join(filas_t) + r" \bottomrule\end{tabular}")
+        # se informa el punto de mayor potencial: el caso más desfavorable
+        V, x, y, d, dd, E, dE = max(ext, key=lambda e: abs(e[0]))
+        m["DatPuntoExt"] = rf"$(\num{{{x:g}}}, \num{{{y:g}}})$~\si{{\centi\metre}}"
+        m["DatDExt"] = qty(d, dd, r"\centi\metre")
         m["EExt"] = qty(E, dE, r"\volt\per\metre")
         m["IRExt"] = increl(E, dE) if E else r"—"
         m["CompExt"] = "compatible" if E <= dE else "no compatible"
+        if ajuste:
+            Ein = abs(ajuste[0]) / R_a * 100
+            m["EIntAro"] = rf"\qty{{{cifras(Ein, 2)}}}{{\volt\per\metre}}"
+            m["PctExt"] = rf"\qty{{{E / Ein * 100:.0f}}}{{\percent}}"
+    else:
+        m["TablaExterior"] = r"\todo{FALTA: potenciales exteriores (datos/p2-exterior.csv)}"
 
     escribir_tex(m, hay)
 

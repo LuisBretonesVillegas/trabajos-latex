@@ -1,40 +1,41 @@
 % ARCHIVO GENERADO por codigo/p2_calculos.py — NO EDITAR A MANO.
 % Cambia los datos en datos/p2-*.csv y vuelve a ejecutar el script.
 \newif\ifPdosAjuste
-\PdosAjustefalse
-\newcommand{\DatDeltaV}{\todo{FALTA}}
-\newcommand{\DatDeltaX}{\todo{FALTA}}
-\newcommand{\DatCentro}{\todo{FALTA: centro del electrodo central}}
-\newcommand{\DatRadioHilo}{\todo{FALTA}}
-\newcommand{\DatRadioAro}{\todo{FALTA}}
-\newcommand{\DatVhilo}{\todo{FALTA}}
-\newcommand{\DatVaro}{\todo{FALTA}}
-\newcommand{\DatSep}{\todo{FALTA}}
-\newcommand{\DatDVmax}{\todo{FALTA}}
-\newcommand{\DatPuntoExt}{\todo{FALTA: punto exterior}}
-\newcommand{\NumLineas}{\todo{FALTA}}
-\newcommand{\NumPuntos}{\todo{FALTA}}
-\newcommand{\TablaEP}{\todo{FALTA: puntos de las equipotenciales (datos/p2-medidas.csv)}}
-\newcommand{\TablaCampo}{\todo{FALTA}}
-\newcommand{\TablaExterior}{\todo{FALTA: potenciales exteriores (datos/p2-exterior.csv)}}
-\newcommand{\RegA}{\todo{FALTA}}
-\newcommand{\RegDA}{\todo{FALTA}}
-\newcommand{\RegB}{\todo{FALTA}}
-\newcommand{\RegDB}{\todo{FALTA}}
-\newcommand{\RegRdos}{\todo{FALTA}}
-\newcommand{\BExp}{\todo{FALTA}}
-\newcommand{\AExp}{\todo{FALTA}}
-\newcommand{\IRBExp}{\todo{FALTA}}
-\newcommand{\BTeo}{\todo{FALTA}}
-\newcommand{\EAB}{\todo{FALTA}}
-\newcommand{\ERB}{\todo{FALTA}}
-\newcommand{\ClasB}{\todo{FALTA}}
-\newcommand{\CompB}{\todo{FALTA}}
-\newcommand{\VajHilo}{\todo{FALTA}}
-\newcommand{\VajAro}{\todo{FALTA}}
-\newcommand{\CompVHilo}{\todo{FALTA}}
-\newcommand{\CompVAro}{\todo{FALTA}}
-\newcommand{\EExt}{\todo{FALTA}}
-\newcommand{\IRExt}{\todo{FALTA}}
-\newcommand{\VExtMax}{\todo{FALTA}}
-\newcommand{\CompExt}{\todo{FALTA}}
+\PdosAjustetrue
+\newcommand{\DatDeltaV}{\qty{0.01}{\volt}}
+\newcommand{\DatDeltaX}{\qty{0.1}{\centi\metre}}
+\newcommand{\DatCentro}{$(\num{12.5}, \num{10})$~\si{\centi\metre}}
+\newcommand{\DatRadioHilo}{\qty{1.60 \pm 0.05}{\centi\metre}}
+\newcommand{\DatRadioAro}{\qty{9.60 \pm 0.05}{\centi\metre}}
+\newcommand{\DatVhilo}{\qty{13.39 \pm 0.01}{\volt}}
+\newcommand{\DatVaro}{\qty{0.00 \pm 0.01}{\volt}}
+\newcommand{\DatPuntoExt}{$(\num{22}, \num{3})$~\si{\centi\metre}}
+\newcommand{\DatDExt}{\qty{2.2 \pm 0.3}{\centi\metre}}
+\newcommand{\NumLineas}{7}
+\newcommand{\NumPuntos}{56}
+\newcommand{\TablaEP}{\begin{tabular}{S[table-format=2] c S[table-format=1.1(1)]@{}l S[table-format=-1.2(2)]}\toprule {$V$ (\si{\volt})} & {$N$} & {$r$ (\si{\centi\metre})} & & {$\ln r$} \\ \midrule 3 & 8 & 6.7 \pm 0.2 &  & 1.90 \pm 0.02 \\ 4 & 8 & 5.3 \pm 0.2 &  & 1.67 \pm 0.03 \\ 5 & 8 & 4.3 \pm 0.1 & \textsuperscript{*} & 1.45 \pm 0.02 \\ 6 & 8 & 3.7 \pm 0.1 & \textsuperscript{*} & 1.30 \pm 0.03 \\ 8 & 8 & 3.0 \pm 0.1 & \textsuperscript{*} & 1.10 \pm 0.03 \\ 10 & 8 & 2.2 \pm 0.1 & \textsuperscript{*} & 0.80 \pm 0.05 \\ 12 & 8 & 1.8 \pm 0.1 & \textsuperscript{*} & 0.60 \pm 0.05 \\ \bottomrule\end{tabular}}
+\newcommand{\TablaCampo}{\begin{tabular}{c S[table-format=1.1(1)] S[table-format=3(3)] S[table-format=3(3)] S[table-format=3] S[table-format=2.1]}\toprule {Entre EP (\si{\volt})} &{$r$ (\si{\centi\metre})} & {$E_a$ (\si{\volt\per\metre})} & {$E_{\text{aj}}$ (\si{\volt\per\metre})} & {$E_{\text{teó}}$ (\si{\volt\per\metre})} & {$ER$ (\si{\percent})} \\ \midrule 10--8 & 2.6 \pm 0.1 & 260 \pm 70 & 270 \pm 30 & 287 & \num{9.5} \\ 4--3 & 6.0 \pm 0.2 & 70 \pm 20 & 120 \pm 10 & 125 & \num{41.2} \\ \bottomrule\end{tabular}}
+\newcommand{\TablaExterior}{\begin{tabular}{c S[table-format=1.2] S[table-format=1.1(1)] S[table-format=1(1)]}\toprule {$(x, y)$ (\si{\centi\metre})} & {$V$ (\si{\volt})} & {$d$ (\si{\centi\metre})} & {$E$ (\si{\volt\per\metre})} \\ \midrule (3, 17) & 0.09 & 2.2 \pm 0.3 & 4 \pm 2 \\ (22, 17) & 0.14 & 2.2 \pm 0.3 & 6 \pm 2 \\ (3, 3) & 0.05 & 2.2 \pm 0.3 & 2 \pm 1 \\ (22, 3) & 0.15 & 2.2 \pm 0.3 & 7 \pm 2 \\ \bottomrule\end{tabular}}
+\newcommand{\RegA}{\num{-7.0}}
+\newcommand{\RegDA}{\num{0.4}}
+\newcommand{\RegB}{\num{15.7}}
+\newcommand{\RegDB}{\num{0.6}}
+\newcommand{\RegRdos}{\num{0.9803}}
+\newcommand{\BExp}{\qty{-7.0 \pm 0.4}{\volt}}
+\newcommand{\AExp}{\qty{15.7 \pm 0.6}{\volt}}
+\newcommand{\IRBExp}{\qty{5.7}{\percent}}
+\newcommand{\BTeo}{\qty{-7.5 \pm 0.2}{\volt}}
+\newcommand{\EAB}{\qty{0.45}{\volt}}
+\newcommand{\ERB}{\qty{6.1}{\percent}}
+\newcommand{\ClasB}{medida no aceptable}
+\newcommand{\CompB}{compatibles}
+\newcommand{\VajHilo}{\qty{12 \pm 1}{\volt}}
+\newcommand{\VajAro}{\qty{0 \pm 2}{\volt}}
+\newcommand{\CompVHilo}{compatibles}
+\newcommand{\CompVAro}{compatibles}
+\newcommand{\EExt}{\qty{7 \pm 2}{\volt\per\metre}}
+\newcommand{\IRExt}{\qty{29}{\percent}}
+\newcommand{\VExtMax}{\qty{0.15}{\volt}}
+\newcommand{\CompExt}{no compatible}
+\newcommand{\EIntAro}{\qty{73}{\volt\per\metre}}
+\newcommand{\PctExt}{\qty{9}{\percent}}

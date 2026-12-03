@@ -209,6 +209,19 @@ Procesado (guion, apartado 6):
   vol. 2, 6.ª ed., Reverté, 2010. La **página** hay que comprobarla en un
   ejemplar (FALTA).
 
+### Decisiones tomadas tras la sesión (03/12/2026)
+
+- **Puntos de las equipotenciales**: no se apuntaron en una tabla. Se leen
+  sobre la foto del papel dibujado (`datos/p2-fotos/plantilla-dibujada.jpg`):
+  cruce de cada línea con 8 rayos desde el centro (12,5; 10) cm, cada 45°,
+  calibrado con la cuadrícula. Lo autorizó Luis.
+- **Sensibilidad de las posiciones**: Δx = 0,1 cm (regla), por decisión de
+  Luis. Radios: hilo 1,6 cm y aro 9,6 cm. V_h = 13,39 V; aro en COM (V_R = 0).
+  Voltímetro Mastech MY64, escala 20 V~ (ΔV = 0,01 V).
+- **Campo exterior**: **no se midió con dos puntas** (método c). Se usa el
+  **método a entre el aro y el punto exterior**, `E = |V − V_R|/(ρ − R)`
+  (lo eligió Luis). Puntos exteriores a 3 cm de cada esquina de la plantilla.
+
 ## Tutorial_Excel (gráficas y regresión)
 
 - [ ] Datos en dos columnas contiguas (x, y) con cabecera con magnitud y unidades.

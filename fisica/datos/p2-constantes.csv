@@ -7,22 +7,16 @@
 #   Dhilo_cm  : diámetro del electrodo central (varilla), en cm
 #   Daro_cm   : diámetro del aro, en cm
 #   Vhilo_V   : potencial medido pinchando en el electrodo central, en V
-#   Varo_V    : potencial medido pinchando en el aro (debería ser 0), en V
-#   sep_cm    : separación entre las dos puntas (método c, punto exterior), en cm
-#   dVmax_V   : mayor diferencia de potencial entre las puntas al girarlas, en V
-#   xext_cm   : coordenada x del punto exterior donde se aplica el método c, en cm
-#   yext_cm   : coordenada y de ese punto, en cm
+#   Varo_V    : potencial del aro: está conectado a COM, así que es 0 por definición, en V
+# Sesión 03/12/2026: voltímetro Mastech MY64 (20 V~). Radios del hilo (1,6 cm)
+# y del aro (9,6 cm) medidos con regla; posiciones con sensibilidad 0,1 cm.
 # Vale "," con punto decimal o ";" con coma decimal.
 clave,valor
-dV_V,
-dx_cm,
-xc_cm,
-yc_cm,
-Dhilo_cm,
-Daro_cm,
-Vhilo_V,
-Varo_V,
-sep_cm,
-dVmax_V,
-xext_cm,
-yext_cm,
+dV_V,0.01
+dx_cm,0.1
+xc_cm,12.5
+yc_cm,10
+Dhilo_cm,3.2
+Daro_cm,19.2
+Vhilo_V,13.39
+Varo_V,0
