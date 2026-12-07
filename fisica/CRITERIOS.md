@@ -162,7 +162,7 @@ en la ranura estrecha):
 
 Documento: `P2-coaxial.tex`. Datos en `datos/p2-*.csv`, cálculos con
 `codigo/p2_calculos.py` (gráficas con `codigo/p2_excel.ps1`).
-Sesión: 03/12/2026 → entrega 10/12/2026.
+Sesión: 03/12/2026 → entrega 17/12/2026 (fecha que dio Luis el 07/12/2026).
 
 Toma de datos (guion, apartado 5):
 - [ ] Aro a potencial cero; equipotenciales de 3, 4, 5, 6, 8, 10 y 12 V.
@@ -206,8 +206,8 @@ Procesado (guion, apartado 6):
   potenciales medidos de los electrodos (error absoluto y relativo de B y de
   E interior). Fuera del aro, la referencia es E = 0.
 - **Bibliografía**: Tipler y Mosca, *Física para la ciencia y la tecnología*,
-  vol. 2, 6.ª ed., Reverté, 2010. La **página** hay que comprobarla en un
-  ejemplar (FALTA).
+  vol. 2, 6.ª ed., Reverté, 2010. **Sin página**: Luis decidió (07/12/2026)
+  no ponerla, aunque el guion la pide.
 
 ### Decisiones tomadas tras la sesión (03/12/2026)
 

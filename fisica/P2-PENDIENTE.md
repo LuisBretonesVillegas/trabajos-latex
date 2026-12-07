@@ -1,7 +1,7 @@
 # P2 — Lo que falta
 
 Informe: `P2-coaxial.tex`. Todo lo que falta sale en rojo como **[FALTA…]** en el PDF.
-Sesión: **jueves 03/12/2026** → entrega **jueves 10/12/2026**.
+Sesión: **jueves 03/12/2026** → entrega **jueves 17/12/2026**.
 
 ## Hecho (03/12/2026)
 
@@ -10,15 +10,11 @@ Sesión: **jueves 03/12/2026** → entrega **jueves 10/12/2026**.
       4 puntos exteriores.
 - [x] Gráficas de Excel, regresión y campos calculados. Compila sin errores.
 - [x] Campo exterior por el método a (aro → punto), porque no se midió con dos puntas.
+- [x] Conclusiones (texto de Luis, redactado) y bibliografía sin página (decisión de Luis).
 - [x] Comentario de la forma de las equipotenciales (salen deformadas).
 
 ## Falta
 
-- [ ] **Bibliografía**: buscar en un ejemplar del Tipler–Mosca, vol. 2, 6.ª ed.
-      (biblioteca), la **página** donde sale el potencial de una carga lineal o
-      de un cable coaxial (capítulo de potencial eléctrico). Si usáis otro
-      libro, cambiad título, autor, edición y página.
-- [ ] **Conclusiones**: 3–4 líneas propias.
 - [ ] **Portada**: quitar a quien no haya asistido; revisar el código de
       seguimiento (`GTB3P7`).
 - [ ] **Papel de plantilla**: escribir a mano junto a cada línea su valor
@@ -32,4 +28,4 @@ Sesión: **jueves 03/12/2026** → entrega **jueves 10/12/2026**.
 - [ ] Ningún **[FALTA…]** rojo en el PDF.
 - [ ] **Hoja original firmada** y **papel de plantilla dibujado** grapados al final.
 - [ ] Entregar **impreso**, en la sesión de grupo de trabajo, como mucho
-      el 10/12/2026.
+      el 17/12/2026.
