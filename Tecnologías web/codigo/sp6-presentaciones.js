@@ -1,5 +1,5 @@
 /* =====================================================================
-   Hermagas SL · Presentaciones del SP6 (PowerPoint)
+   Hermagas SL: Presentaciones del SP6 (PowerPoint)
    Genera los dos PowerPoint que pide el enunciado del SP6:
      presentaciones/SP6-1-Lenguajes-y-servidores.pptx
      presentaciones/SP6-2-Hosting.pptx
@@ -41,7 +41,7 @@ const FUENTE_TITULOS = 'Arial';
 const FUENTE_TEXTO = 'Calibri';
 
 const SALIDA = path.join(__dirname, '..', 'presentaciones');
-const PIE = 'Hermagas SL  ·  SP6  ·  Tecnologías Web, Grupo 12';
+const PIE = 'Hermagas SL  |  SP6  |  Tecnologías Web, Grupo 12';
 
 /* ---------- Diseños de diapositiva comunes a las dos presentaciones ---------- */
 
@@ -61,7 +61,7 @@ function prepararPresentacion(titulo) {
       { text: { text: 'SP6', options: { x: 0.8, y: 1.55, w: 1.1, h: 0.5, align: 'center', valign: 'middle', fontFace: FUENTE_TITULOS, fontSize: 18, bold: true, color: MARINO, margin: 0 } } },
       { placeholder: { options: { name: 'titulo', type: 'title', x: 0.8, y: 2.3, w: 11.7, h: 1.9, fontFace: FUENTE_TITULOS, fontSize: 44, bold: true, color: BLANCO, align: 'left', valign: 'top', margin: 0 }, text: '' } },
       { placeholder: { options: { name: 'subtitulo', type: 'body', x: 0.8, y: 4.3, w: 11.7, h: 1.0, fontFace: FUENTE_TEXTO, fontSize: 22, color: SOBRE_MARINO, align: 'left', valign: 'top', margin: 0 }, text: '' } },
-      { text: { text: 'Tecnologías Web  ·  Grupo 12  ·  Universidad de Almería', options: { x: 0.8, y: 6.4, w: 11.7, h: 0.4, fontFace: FUENTE_TEXTO, fontSize: 14, color: SOBRE_MARINO, margin: 0 } } },
+      { text: { text: 'Tecnologías Web  |  Grupo 12  |  Universidad de Almería', options: { x: 0.8, y: 6.4, w: 11.7, h: 0.4, fontFace: FUENTE_TEXTO, fontSize: 14, color: SOBRE_MARINO, margin: 0 } } },
     ],
   });
 
@@ -534,10 +534,10 @@ function presentacionHosting() {
   /* 10. Nuestra publicación */
   pres.addSection({ title: 'Nuestra publicación' });
   s = pres.addSlide({ masterName: 'CONTENIDO', sectionTitle: 'Nuestra publicación' });
-  s.addText('Mientras tanto: hosting gratuito y versión común', { placeholder: 'titulo' });
-  bloque(s, 0.6, 1.45, 4.3, 3.0, 'InfinityFree',
-    'Gratis, PHP 8.4 y MariaDB 11.4 como nuestro XAMPP, HTTPS y sin anuncios.\n\nSirve para enseñar la web y como servidor común del equipo; no para el negocio: sin copias, correo ni soporte.', 15);
-  const pasosPublicar = ['git pull', 'Probar en XAMPP', 'Anotar en la guía', 'commit y push', 'Avisar al grupo', 'Subir por FTP', 'Base de datos, si cambió', 'Comprobar'];
+  s.addText('Mientras tanto: servidor gratuito y versión común', { placeholder: 'titulo' });
+  bloque(s, 0.6, 1.45, 4.3, 3.6, 'Oracle Cloud, Always Free',
+    'Máquina virtual gratuita en Madrid: Apache, PHP y MariaDB como nuestro XAMPP, con HTTPS y copias diarias.\n\nLa instala un script (servidor/instalar-oracle.sh). Más profesional que un hosting gratuito compartido, pero sin soporte: la mantenemos nosotros.', 15);
+  const pasosPublicar = ['git pull', 'Probar en XAMPP', 'Anotar en la guía', 'commit y push', 'Avisar al grupo', 'Subir y ejecutar el script', 'Base de datos, si cambió', 'Comprobar'];
   pasosPublicar.forEach((texto, i) => {
     const x = 5.3 + (i % 2) * 3.7;
     const y = 1.45 + Math.floor(i / 2) * 1.05;
@@ -546,7 +546,7 @@ function presentacionHosting() {
     s.addText(texto, { x: x + 0.8, y, w: 2.5, h: 0.85, valign: 'middle', fontFace: FUENTE_TEXTO, fontSize: 15, bold: true, color: MARINO, margin: 0, isTextBox: true });
   });
   conclusion(s, 'Solo se publica lo que ya está en git: cualquiera puede rehacer la versión común.', 5.9);
-  s.addNotes('El procedimiento completo está en el informe y en la guía del equipo. El fichero con las contraseñas del hosting nunca se sube desde un portátil.');
+  s.addNotes('El 11/12/2026 cambiamos InfinityFree por Oracle Cloud: el profesor pide un hosting gratuito pero profesional. El procedimiento completo está en el informe y en la guía del equipo. Las contraseñas del servidor las crea el script allí y nunca salen de él.');
 
   /* 11. Cierre */
   pres.addSection({ title: 'Resumen' });
@@ -561,7 +561,7 @@ function presentacionHosting() {
       { text: pequeno, options: { fontSize: 16, color: SOBRE_MARINO } },
     ], { x: x + 0.2, y: 2.1, w: 3.2, h: 2.0, align: 'center', valign: 'middle', fontFace: FUENTE_TEXTO, margin: 0, isTextBox: true });
   });
-  s.addText('Fuentes: webs oficiales de Raiola Networks, Webempresa, Hostinger, SiteGround, InfinityFree y OVHcloud (23/11/2026). Detalle en el informe SP6-Servidores.', {
+  s.addText('Fuentes: webs oficiales de Raiola Networks, Webempresa, Hostinger, SiteGround, InfinityFree y OVHcloud (23/11/2026) y Oracle Cloud (11/12/2026). Detalle en el informe SP6-Servidores.', {
     x: 0.8, y: 5.4, w: 11.7, h: 0.8, fontFace: FUENTE_TEXTO, fontSize: 13, color: SOBRE_MARINO, margin: 0, isTextBox: true,
   });
   s.addNotes('Tres ideas para el cliente: compartido, Raiola y unos 66 euros el primer año. ¿Preguntas?');

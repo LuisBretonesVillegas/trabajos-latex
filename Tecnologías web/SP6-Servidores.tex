@@ -574,12 +574,12 @@ Cada uno trabaja en su XAMPP, pero hace falta una versión \textbf{común}, que 
 
 \begin{itemize}
   \item \textbf{En clase, desde el portátil de uno}: los demás abren \texttt{http://<IP del portátil>/hermagas/} en la misma red. Solo funciona mientras ese portátil está encendido y en la misma red, y obliga a abrir el cortafuegos de Windows al puerto 80. Sirve para enseñarla en clase, no como servidor común.
-  \item \textbf{En el hosting gratuito} (\cref{sec:sp6-alojar}): siempre disponible y con una dirección fija. \textbf{Es el servidor común que proponemos.}
+  \item \textbf{En el servidor gratuito de Oracle Cloud} (\cref{sec:sp6-alojar}): siempre disponible y con una dirección fija. \textbf{Es el servidor común que proponemos.}
 \end{itemize}
 
 \subsection{Procedimiento}
 
-El código se comparte con \textbf{git} (repositorio en GitHub) y la versión común se publica por \textbf{FTP}. Cada cambio sigue estos pasos:
+El código se comparte con \textbf{git} (repositorio en GitHub) y la versión común se publica por \textbf{SSH}: se copian los ficheros al servidor y se ejecuta \nolinkurl{servidor/instalar-oracle.sh} (\cref{sec:sp6-alojar}). Cada cambio sigue estos pasos:
 
 \begin{enumerate}
   \item \textbf{Traer lo último}: \texttt{git pull} antes de empezar, para trabajar sobre la versión de los demás.
@@ -587,14 +587,14 @@ El código se comparte con \textbf{git} (repositorio en GitHub) y la versión co
   \item \textbf{Documentar}: anotar el cambio en la guía del equipo (es una regla del equipo).
   \item \textbf{Guardar en git}: \texttt{git commit} con un mensaje que diga qué y por qué, y \texttt{git push}. Si \texttt{git} avisa de un conflicto, se resuelve antes de seguir.
   \item \textbf{Avisar en el grupo} de que se va a publicar, para que no publiquen dos a la vez.
-  \item \textbf{Publicar}: con FileZilla, subir al hosting los ficheros cambiados de \nolinkurl{web/}. \textbf{Nunca} se sube \nolinkurl{php/config.local.php} desde un portátil: el del hosting tiene sus propias contraseñas y solo se toca allí.
-  \item \textbf{Si cambió la base de datos} (\nolinkurl{bd/hermagas.sql}): importarla en el phpMyAdmin del hosting. Borra los datos que hubiera, así que se avisa antes.
+  \item \textbf{Publicar}: copiar al servidor \nolinkurl{web/} (con \texttt{scp}) y ejecutar allí \texttt{sudo bash instalar-oracle.sh}, que deja la web igual que la copia subida. \textbf{Nunca} se sube \nolinkurl{php/config.local.php} desde un portátil: el del servidor lo escribe el script con sus propias contraseñas.
+  \item \textbf{Si cambió la base de datos} (\nolinkurl{bd/hermagas.sql}): subirla también y ejecutar el script con \texttt{-{}-bd}. Borra los datos que hubiera, así que se avisa antes.
   \item \textbf{Comprobar} la web publicada y escribir en el grupo «publicado» con el resumen del commit.
 \end{enumerate}
 
 Reglas: solo se publica lo que ya está en git (así cualquiera puede rehacer la versión común), y si la web publicada falla, se vuelve a subir la versión anterior desde git.
 
-La cuenta del hosting y el acceso FTP los tiene Pablo Pastor Salmerón (decisión del grupo del 11/12/2026): él se encarga del hosting y es quien publica. Los demás le avisan en el grupo cuando haya cambios en git listos para subir.
+La cuenta de Oracle Cloud y la clave SSH del servidor las tiene Pablo Pastor Salmerón (decisión del grupo del 11/12/2026): él se encarga del hosting y es quien publica. Los demás le avisan en el grupo cuando haya cambios en git listos para subir.
 
 \todo{FALTA: dar acceso al repositorio de GitHub a Natalia y Pablo (hoy está en la cuenta de Luis, junto con trabajos de otras asignaturas; alternativa: un repositorio solo para la web)}
 
@@ -670,6 +670,7 @@ Datos tomados de la web oficial de cada proveedor el \textbf{23 de noviembre de 
   Hostinger, Single & \qty{1.49}{\eur}/mes pagando 48 meses (\qty{71.52}{\eur}); renueva a \qty{6.99}{\eur}/mes. No dice si lleva IVA. & \qty{10}{GB} SSD, 1 web. No dice cuántas bases de datos ni qué PHP. & SSL gratis, copias \textbf{semanales}, un buzón. Ubicación a elegir, sin decir si hay en España. \\
   SiteGround, StartUp & \qty{1.99}{\eur}/mes el primer año; renueva a \qty{15.99}{\eur}/mes, sin IVA. & 1 web; no dice el espacio en disco ni las bases de datos. & SSL gratis, copias diarias, dominio gratis el primer año, correo. Centro de datos en Europa a elegir. \\
   InfinityFree (gratuito) & \qty{0}{\eur}. & \qty{5}{GB}, 400 bases de datos, PHP 8.4, MariaDB 11.4. & SSL gratis, dominio propio o subdominio gratuito, sin anuncios. No anuncia copias de seguridad, ni correo, ni soporte, ni límites de uso. \\
+  Oracle Cloud, Always Free (VPS gratuito, consultado el 11/12/2026) & \qty{0}{\eur}, sin caducidad mientras se respeten los límites. Pide una tarjeta para verificar la identidad. & Máquina virtual propia: Ampere A1 hasta 2 procesadores y \qty{12}{GB} de memoria (rebajado en 2026, según la prensa técnica), \qty{200}{GB} de disco. & No es compartido: lo instalamos y mantenemos nosotros (Apache, PHP, MariaDB, HTTPS, copias). Región de Madrid. Sin soporte técnico garantizado. \\
 \end{longtable}
 \finfilasazules
 
@@ -735,19 +736,33 @@ Si la web crece mucho (muchas más visitas o una tienda grande), el siguiente pa
 
 El enunciado dice «en su caso, contratar el hosting». El equipo decidió el 23/11/2026 \textbf{publicar la web en un hosting gratuito} y dejar al cliente la recomendación del de pago (\cref{sec:sp6-informe-cliente}): así se cumple sin gastar dinero que no es nuestro, y contratar el definitivo es decisión de Hermagas.
 
-\textbf{Hosting gratuito elegido: InfinityFree}, porque es el que ofrece las mismas piezas que nuestro servidor de desarrollo con versiones actuales (PHP 8.4 y MariaDB 11.4), sin anuncios en la web y con HTTPS gratis. Otras opciones gratuitas revisadas tienen PHP antiguo o desactivan funciones de PHP.
+\textbf{Servidor gratuito elegido: Oracle Cloud, nivel «Always Free»} (decisión del grupo del 11/12/2026, que sustituye a la del 23/11/2026 por InfinityFree). El profesor aclaró el 30/11/2026 que el hosting puede ser gratuito, pero \textbf{profesional}, e InfinityFree es un hosting pensado para webs personales: límites de visitas sin publicar, sin correo desde PHP, sin soporte y un subdominio suyo. Oracle Cloud da una máquina virtual propia (un VPS, \cref{tab:sp6-tipos}) en un centro de datos de una gran empresa, la misma infraestructura que usan negocios reales, en la región de Madrid y sin límites de visitas. A cambio, el servidor lo instalamos y lo mantenemos nosotros. Es también la propuesta A del documento de propuestas de hosting para Hermagas.
 
-Pasos para alojarla:
+Para que instalarlo no dependa de teclear bien decenas de órdenes, todo está en un script, \nolinkurl{servidor/instalar-oracle.sh}, que se puede ejecutar las veces que haga falta. Hace esto:
 
 \begin{enumerate}
-  \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace Pablo, que se encarga del hosting: es una cuenta a su nombre).
-  \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. No se importa el fichero tal cual, sino la copia que escribe \nolinkurl{bd/preparar-hosting.js}: sin las líneas que crean y borran la base de datos (en un hosting compartido la crea el panel, con el nombre que él decide, y no hay permiso para crearla ni borrarla) y borrando antes las tablas, para poder importarla de nuevo encima. Cada tabla declara su codificación (\texttt{utf8mb4}), porque la base de datos de InfinityFree viene en \texttt{latin1}.
-  \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, con la depuración apagada, con una clave propia y al azar para firmar los pagos de la pasarela (\texttt{pasarela\_clave}). La lista \texttt{dominios} de \nolinkurl{php/config.php} ya incluye \texttt{hermagas.ct.ws}; si el subdominio que se consiga es otro, hay que añadirlo allí.
-  \item Subir el contenido de \nolinkurl{web/} por FTP a la carpeta \nolinkurl{htdocs} de la cuenta.
-  \item Activar el certificado SSL gratuito y comprobar la web: catálogo, entrar con un usuario de prueba, la cesta, una compra con la tarjeta de prueba y el panel del Administrador.
+  \item Instala Apache, PHP, MariaDB y Certbot, y pone la hora de España.
+  \item Abre los puertos 80 y 443 en el cortafuegos del propio servidor (las imágenes de Ubuntu de Oracle solo dejan entrar por SSH).
+  \item Da a la web una dirección: sin dominio comprado usa \texttt{sslip.io}, un servicio gratuito por el que \texttt{1-2-3-4.sslip.io} apunta a la IP \texttt{1.2.3.4}. Hace falta un nombre para tener HTTPS. Si Hermagas compra \texttt{hermagas.es}, se le pasa al script.
+  \item Carga \nolinkurl{bd/hermagas.sql} (en un servidor propio sí se puede crear la base de datos, así que no hace falta la copia de \nolinkurl{bd/preparar-hosting.js}) y crea un usuario de MariaDB solo para la web, que únicamente puede leer y escribir filas.
+  \item Copia \nolinkurl{web/} a \nolinkurl{/var/www/hermagas} y escribe \nolinkurl{php/config.local.php} con claves al azar para la base de datos y para firmar los pagos de la pasarela. Las claves se guardan en el servidor, solo para el administrador; no pasan por git ni por el grupo.
+  \item Ajusta PHP (fotos de hasta \qty{5}{MB}, sin decir su versión) y Apache (que lea nuestros \texttt{.htaccess} y no diga su versión).
+  \item Pide un certificado HTTPS gratuito a Let's Encrypt, que se renueva solo, y manda a HTTPS a quien entre por HTTP.
+  \item Programa una copia de seguridad diaria de la base de datos y de las fotos subidas, que se guarda 14 días.
 \end{enumerate}
 
-\textbf{Estado}: \todo{FALTA: crear la cuenta de InfinityFree, publicar la web y poner aquí su dirección}
+Pasos para alojarla (los hace Pablo, que se encarga del hosting: la cuenta está a su nombre):
+
+\begin{enumerate}
+  \item Crear la cuenta en Oracle Cloud con la región de origen Madrid. Oracle pide una tarjeta para verificar la identidad, pero no cobra en el nivel gratuito.
+  \item Crear la máquina virtual: Ubuntu 24.04, forma Ampere A1 (o la AMD «Micro» si no hay capacidad), con IP pública. Descargar la clave SSH privada que ofrece al crearla.
+  \item En la «Security List» de su red, permitir la entrada por TCP a los puertos 80 y 443 desde cualquier dirección.
+  \item Desde la carpeta del proyecto, copiar al servidor con \texttt{scp} la carpeta \nolinkurl{web/}, \nolinkurl{bd/hermagas.sql} y \nolinkurl{servidor/instalar-oracle.sh}.
+  \item Entrar por SSH y ejecutar \texttt{sudo bash instalar-oracle.sh}. Al terminar dice la dirección de la web.
+  \item Comprobar la web: catálogo, entrar con un usuario de prueba, la cesta, una compra con la tarjeta de prueba, el formulario de contacto y el panel del Administrador.
+\end{enumerate}
+
+\textbf{Estado}: \todo{FALTA: crear la cuenta de Oracle Cloud y la máquina, publicar la web y poner aquí su dirección}
 
 % ---------------------------------------------------------------
 \section{Puntos fuertes y débiles de nuestra solución}
@@ -755,7 +770,7 @@ Pasos para alojarla:
 
 \textbf{Puntos fuertes.} PHP funciona en cualquier hosting compartido, también en los gratuitos, así que publicar es barato y fácil de mantener. El mismo código va en Windows (XAMPP) y en Linux (hosting) sin cambios. Al no usar \emph{framework}, el equipo entiende cada línea y la web no arrastra dependencias que actualizar. El procedimiento de publicación se apoya en git, así que cualquiera puede rehacer la versión común. El hosting recomendado está en España y hace copias diarias.
 
-\textbf{Puntos débiles.} Sin \emph{framework} hemos tenido que programar a mano la seguridad básica (consultas preparadas, CSRF, escapado), y un descuido nuestro no lo corrige nadie más. XAMPP trae versiones algo más antiguas que el hosting (PHP 8.2 frente a 8.4), así que hay que probar la web publicada después de cada cambio importante. La publicación por FTP es manual y depende de no olvidar ningún fichero; un despliegue automático desde git lo evitaría. El hosting gratuito no tiene copias ni soporte: si se borra algo, se recupera desde git y desde \nolinkurl{hermagas.sql}, no desde el hosting.
+\textbf{Puntos débiles.} Sin \emph{framework} hemos tenido que programar a mano la seguridad básica (consultas preparadas, CSRF, escapado), y un descuido nuestro no lo corrige nadie más. XAMPP y el servidor no traen las mismas versiones (PHP 8.2 y MariaDB 10.4 frente a PHP 8.3 y MariaDB 10.11 de Ubuntu 24.04), así que hay que probar la web publicada después de cada cambio importante. Publicar sigue siendo manual (copiar y ejecutar el script); un despliegue automático desde git lo evitaría. El servidor gratuito no tiene soporte y lo mantenemos nosotros: las actualizaciones de seguridad de Ubuntu se instalan solas, pero hay que vigilarlo. Las copias diarias están en el mismo servidor: si Oracle lo desactivara, la web se rehace desde git y desde \nolinkurl{hermagas.sql}, y los pedidos se perderían si no se ha bajado antes una copia.
 
 % ---------------------------------------------------------------
 \section{Fuentes consultadas}
@@ -774,6 +789,10 @@ Consultadas el 23 de noviembre de 2026.
   \item Hostinger. \emph{Hosting web}: \url{https://www.hostinger.com/es/hosting-web}
   \item SiteGround. \emph{Hosting web}: \url{https://www.siteground.es/hosting-web.htm}
   \item InfinityFree. \emph{Free web hosting}: \url{https://www.infinityfree.com/}
+  \item Oracle. \emph{Always Free Resources} (consultado el 11/12/2026): \url{https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm}
+  \item InfoQ. \emph{Oracle Cloud free tier limits} (julio de 2026, rebaja de Ampere A1): \url{https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/}
+  \item sslip.io. \emph{DNS con la IP en el nombre}: \url{https://sslip.io/}
+  \item Let's Encrypt. \emph{Certificados HTTPS gratuitos}: \url{https://letsencrypt.org/}
   \item OVHcloud. \emph{Dominios .es}: \url{https://www.ovhcloud.com/es-es/domains/tld/es/}
   \item Hostinger. \emph{Dominio .es}: \url{https://www.hostinger.com/es/dominio-es}
   \item Administración General del Estado. \emph{Dominios .es}: \url{https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/empresas/inicio-gestion-cierre/derechos/dominios-es.html}

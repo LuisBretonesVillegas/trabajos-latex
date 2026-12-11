@@ -194,7 +194,7 @@ function presentacion() {
   s.addText('Bases de datos que se pueden usar en una web', { placeholder: 'titulo' });
   tabla(s, 0.6, 1.4, 12.1, ['Sistema', 'Tipo y licencia', 'Lo que la distingue', 'Para Hermagas'], [
     ['MySQL', 'Relacional; libre (GPL) y de pago', 'La más usada con PHP', 'Valdría igual que MariaDB'],
-    ['MariaDB', 'Relacional; libre (GPL)', 'Continuación de MySQL, de sus creadores', 'Elegida: viene en XAMPP e InfinityFree'],
+    ['MariaDB', 'Relacional; libre (GPL)', 'Continuación de MySQL, de sus creadores', 'Elegida: viene en XAMPP y en Ubuntu'],
     ['PostgreSQL', 'Relacional; libre', 'La más completa en SQL estándar', 'Menos habitual en hostings baratos'],
     ['SQLite', 'Relacional en un fichero', 'Sin servidor; una escritura a la vez', 'Corta con varios comprando a la vez'],
     ['SQL Server', 'Relacional; de pago (Express gratis)', 'Integrada con Windows y .NET', 'Poco habitual con PHP'],
@@ -226,7 +226,7 @@ function presentacion() {
   s = pres.addSlide({ masterName: 'CONTENIDO', sectionTitle: 'Bases de datos' });
   s.addText('Hermagas: MariaDB', { placeholder: 'titulo' });
   pasos(s, 0.6, 1.45, 7.4, 1.15, [
-    ['Compatible', 'PHP la usa con PDO; viene en XAMPP (10.4) y en InfinityFree (11.4).'],
+    ['Compatible', 'PHP la usa con PDO; viene en XAMPP (10.4) y en el servidor de Oracle Cloud (10.11).'],
     ['Relacional', 'Pedidos, artículos, pagos y alquileres están relacionados: claves ajenas y reglas CHECK.'],
     ['Con transacciones', 'Un pedido se guarda entero o no se guarda nada.'],
     ['Libre y gratuita', 'Y con el SQL que hemos estudiado.'],

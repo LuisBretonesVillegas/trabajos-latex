@@ -317,7 +317,8 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
       hosting comercial contratado y web publicada»). **Aclarado por el profesor (30/11/2026): vale
       un hosting gratuito, pero tiene que ser profesional.** Pendiente: qué cuenta como
       «profesional» y si InfinityFree lo es (se encarga de buscarlo un compañero). Decisión del
-      grupo mientras tanto: InfinityFree (gratuito). Pasos en el SP6, apartado 12. Estado a 23/11/2026: cuenta
+      grupo del 11/12/2026: **Oracle Cloud** (máquina virtual gratuita «Always Free», más profesional
+      que InfinityFree), con `servidor/instalar-oracle.sh`; lo publica Pablo. Antes: InfinityFree. Pasos en el SP6, apartado 12. Estado a 23/11/2026: cuenta
       creada (`hermagas.ct.ws`) y base de datos importada en utf8mb4. Falta: poner la contraseña en
       `config.local.php` y subirlo a `htdocs/php/`, subir el contenido de `web/` a `htdocs`,
       activar el SSL, comprobar la web y poner su dirección en el SP6 (apartado 12).

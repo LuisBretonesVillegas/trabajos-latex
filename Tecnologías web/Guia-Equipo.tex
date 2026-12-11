@@ -871,7 +871,7 @@ Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CR
   Selector de idioma & \textbf{Hecho el 30/11/2026} (\cref{sec:guia-idioma}). Falta revisar las traducciones con alguien que hable bien inglés. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
   XAMPP en los otros dos ordenadores & Seguir \cref{sec:guia-xampp} en el ordenador de Natalia y en el de Pablo. & SP6: servidor en el ordenador de cada miembro. \\
   Servidor común y procedimiento & Publicar la web en un servidor común y escribir aquí cómo la actualiza cada uno. & SP6. \\
-  Hosting & Crear la cuenta en InfinityFree y publicar la web (pasos en el SP6, apartado 12). Decidir quién tiene la cuenta y dar acceso al repositorio de GitHub a Natalia y Pablo. & SP6; decisión del grupo. \\
+  Hosting & Pablo: crear la cuenta de Oracle Cloud y la máquina, y publicar la web con \nolinkurl{servidor/instalar-oracle.sh} (pasos en el SP6, apartado 12). Dar acceso al repositorio de GitHub a Natalia y Pablo. & SP6; decisión del grupo. \\
   Datos reales de Hermagas & Teléfono, correo, dirección, horario, razón social y CIF. Hoy son de relleno. & Pendientes del cliente. \\
   Borrar \nolinkurl{js/admin.js} & Fichero sin uso. & Limpieza. \\
 \end{longtable}
@@ -927,7 +927,13 @@ New-Item -ItemType Junction -Path C:\xampp\htdocs\hermagas -Target "<ruta del pr
 \subsection{Publicar la web y actualizar la versión común}
 \label{sec:guia-publicar}
 
-Cada uno trabaja en su XAMPP; la versión \textbf{común}, la que ven los demás, el profesor y el cliente, irá en el hosting gratuito InfinityFree. El porqué y la comparativa de hostings están en el informe del SP6 (\nolinkurl{SP6-Servidores.tex}, apartados 8 y 12). Para cada cambio:
+Cada uno trabaja en su XAMPP; la versión \textbf{común}, la que ven los demás, el profesor y el cliente, irá en un servidor gratuito de Oracle Cloud (decisión del 11/12/2026; antes era InfinityFree). El porqué y la comparativa de hostings están en el informe del SP6 (\nolinkurl{SP6-Servidores.tex}, apartados 8 y 12).
+
+\textbf{Qué es y qué cambia.} InfinityFree era un hosting \emph{compartido}: un panel donde se sube la web y ellos ponen el resto. Oracle Cloud nos da una \emph{máquina virtual}: un ordenador Linux (Ubuntu) vacío en internet, al que se entra por SSH, una ventana de órdenes a distancia. Todo lo que trae XAMPP (Apache, PHP, MariaDB) hay que instalarlo allí. Para no hacerlo a mano está \nolinkurl{servidor/instalar-oracle.sh}, un script de bash (la «consola» de Linux) comentado paso a paso: instala los programas, abre los puertos de la web, carga la base de datos, copia la web a \nolinkurl{/var/www/hermagas}, escribe \nolinkurl{php/config.local.php} con claves al azar, saca el certificado HTTPS y programa una copia diaria. Se puede ejecutar todas las veces que haga falta: lo que ya está hecho no lo repite, y la base de datos solo se vuelve a cargar si se le pide con \texttt{-{}-bd}.
+
+El script tiene que llevar saltos de línea de Linux: \nolinkurl{servidor/.gitattributes} le dice a git que no los cambie por los de Windows, con los que bash falla.
+
+Para cada cambio:
 
 \begin{enumerate}
   \item \texttt{git pull} antes de empezar, para trabajar sobre lo último de los demás.
@@ -935,14 +941,14 @@ Cada uno trabaja en su XAMPP; la versión \textbf{común}, la que ven los demás
   \item Anotarlo en esta guía.
   \item \texttt{git commit} con un mensaje que diga qué y por qué, y \texttt{git push}.
   \item Avisar en el grupo de que se va a publicar (nunca dos a la vez).
-  \item Subir con FileZilla los ficheros cambiados de \nolinkurl{web/}. \textbf{Nunca} \nolinkurl{php/config.local.php}: el del hosting lleva sus contraseñas y solo se toca allí.
-  \item Si cambió \nolinkurl{bd/hermagas.sql}: \texttt{node bd/preparar-hosting.js}, que escribe \nolinkurl{bd/hermagas-hosting.sql} (sin \texttt{DROP DATABASE}, \texttt{CREATE DATABASE} ni \texttt{USE}, y borrando antes las tablas que hubiera), e importar esa copia en el phpMyAdmin del hosting con su base de datos seleccionada. Borra los datos que hubiera: avisar antes.
+  \item Pablo copia al servidor \nolinkurl{web/} con \texttt{scp} y ejecuta allí \texttt{sudo bash instalar-oracle.sh}. \textbf{Nunca} se sube \nolinkurl{php/config.local.php}: el del servidor lo escribe el script con sus contraseñas.
+  \item Si cambió \nolinkurl{bd/hermagas.sql}: subirla también y ejecutar el script con \texttt{-{}-bd}. Borra los datos que hubiera: avisar antes. (\nolinkurl{bd/preparar-hosting.js} era para InfinityFree y ya no hace falta.)
   \item Comprobar la web publicada y escribir «publicado» en el grupo.
 \end{enumerate}
 
 Solo se publica lo que ya está en git. Si la web publicada falla, se vuelve a subir la versión anterior desde git.
 
-\textbf{Pendiente}: crear la cuenta del hosting, decidir quién la tiene y dar acceso al repositorio de GitHub a Natalia y Pablo (\cref{tab:guia-pendiente}).
+\textbf{Pendiente}: que Pablo cree la cuenta de Oracle Cloud y publique la web, y dar acceso al repositorio de GitHub a Natalia y Pablo (\cref{tab:guia-pendiente}).
 
 \subsection{La base de datos}
 \label{sec:guia-bd}
@@ -1385,7 +1391,8 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   11/12/2026 & Grupo & Las «indicaciones» del paso de entrega no se guardan. & No hay columna para ellas en \texttt{pedidos}; no se cambia la base de datos a tres días de la entrega. \\
   11/12/2026 & Grupo & Formulario «Escríbanos» en Contacto; los mensajes se leen en la portada del panel. & El criterio de usabilidad pide contacto por teléfono, correo, \textbf{formulario} y dirección. \Cref{sec:guia-contacto}. \\
   11/12/2026 & Grupo & Los registros del panel se piden por AJAX a \nolinkurl{admin/api.php}, que responde en JSON. & Lo pide el SP7 (AJAX con JSON) y sustituye a los datos de ejemplo de \nolinkurl{datos-panel.js}. \Cref{sec:guia-panel}. \\
-  11/12/2026 & Grupo & Pablo se encarga del hosting: tiene la cuenta y el acceso FTP, y es quien sube la web. & Que haya un responsable de publicar y no suban dos a la vez (SP6, procedimiento del servidor común). \\
+  11/12/2026 & Grupo & Pablo se encarga del hosting: tiene la cuenta y la clave SSH, y es quien sube la web. & Que haya un responsable de publicar y no suban dos a la vez (SP6, procedimiento del servidor común). \\
+  11/12/2026 & Grupo & La web se publica en \textbf{Oracle Cloud} (máquina virtual gratuita «Always Free»), no en InfinityFree. \textbf{Cambia la decisión del 23/11/2026.} & El profesor pide un hosting gratuito pero profesional (30/11/2026): Oracle es la nube de una gran empresa, con servidor propio en Madrid y sin límites de visitas. Se instala con \nolinkurl{servidor/instalar-oracle.sh}. \Cref{sec:guia-publicar}. \\
 \end{longtable}
 \finfilasazules
 
@@ -1597,6 +1604,15 @@ Esta vez se atacó la web como lo haría alguien de fuera, siguiendo las fichas 
   \item \textbf{\texttt{volver[]} en las páginas de acceso}. Las tres páginas de acceso escribían \texttt{\$\_GET['volver']} tal cual en un campo oculto, y con \texttt{?volver[]=x} PHP daba un aviso con la ruta del disco. Función nueva \texttt{parametro('nombre')} en \nolinkurl{php/funciones.php}: es como \texttt{campo()}, pero para los datos de la dirección, y solo acepta texto. \textbf{Regla}: no usar \texttt{\$\_GET[...]} directamente; usar \texttt{parametro()}.
   \item \textbf{Cabecera \texttt{Host} falseada}. Los enlaces \texttt{hreflang} se escribían con el nombre del servidor que manda el navegador, y se puede falsear. Ahora salen de \texttt{origen()} (\nolinkurl{php/funciones.php}), que solo acepta los nombres de la lista \texttt{'dominios'} de \nolinkurl{php/config.php}. \textbf{Si la web se publica con otro dominio, hay que añadirlo a esa lista} (si no, los enlaces \texttt{hreflang} saldrán con \texttt{localhost}).
   \item La base de datos no cambia: no hay que reimportar nada.
+\end{itemize}
+
+\subsection{11/12/2026: la web, a Oracle Cloud}
+
+\begin{itemize}
+  \item Decisión del grupo: el servidor común pasa de InfinityFree a una máquina virtual gratuita de Oracle Cloud, que es más profesional. Se encarga Pablo.
+  \item Nuevo \nolinkurl{servidor/instalar-oracle.sh}: instala y actualiza la web en el servidor (Apache, PHP, MariaDB, HTTPS, cortafuegos, copias diarias). Explicado en \cref{sec:guia-publicar}.
+  \item Nuevo \nolinkurl{servidor/.gitattributes}: el script siempre con saltos de línea de Linux.
+  \item La web no cambia: el script escribe su \nolinkurl{php/config.local.php} con la dirección del servidor en \texttt{dominios}.
 \end{itemize}
 
 \subsection{11/12/2026: panel, compra, pago y área del cliente con el servidor}

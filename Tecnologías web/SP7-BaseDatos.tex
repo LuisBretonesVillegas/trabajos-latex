@@ -327,7 +327,7 @@ El subproblema 7 pide la \textbf{capa de lógica y la capa de datos} de la web d
   \bottomrule
   \endlastfoot
   MySQL & Relacional. Libre (GPL) la edición Community; de pago las de empresa (Oracle). & La más extendida en webs con PHP. Transacciones y claves ajenas con el motor InnoDB. & Funcionaría igual que MariaDB; la ofrecen todos los hostings con PHP. \\
-  MariaDB & Relacional. Libre (GPL). & Nació en 2009 como continuación de MySQL, de sus creadores originales. Mismo lenguaje, mismos programas y mismo conector de PHP. & \textbf{Elegida.} Es la que traen XAMPP (10.4) e InfinityFree (11.4). \\
+  MariaDB & Relacional. Libre (GPL). & Nació en 2009 como continuación de MySQL, de sus creadores originales. Mismo lenguaje, mismos programas y mismo conector de PHP. & \textbf{Elegida.} Es la que traen XAMPP (10.4) y Ubuntu 24.04, el sistema de nuestro servidor de Oracle Cloud (10.11). \\
   PostgreSQL & Relacional. Libre (licencia PostgreSQL). & La más completa en SQL estándar; tipos JSON, extensiones, búsqueda de texto. & Muy buena, pero menos habitual en hostings compartidos baratos y no viene en XAMPP. \\
   SQLite & Relacional en un fichero, sin servidor. Dominio público. & Nada que instalar; PHP la trae. Una sola escritura a la vez. & Válida para probar; se queda corta con varios usuarios comprando a la vez. \\
   SQL Server & Relacional. De pago; edición Express gratuita con límites. & Muy integrado con Windows y .NET. & Poco habitual con PHP en hostings compartidos. \\
@@ -343,7 +343,7 @@ El subproblema 7 pide la \textbf{capa de lógica y la capa de datos} de la web d
 Elegimos \textbf{MariaDB} (decisión del 23/11/2026) porque:
 
 \begin{itemize}
-  \item Es \textbf{compatible} con el resto de tecnologías: PHP la usa con PDO (\cref{sec:sp7-pdo}) igual que MySQL, y la traen XAMPP, nuestro servidor de desarrollo, e InfinityFree, el hosting gratuito. El hosting que recomendamos a Hermagas (Raiola) también la ofrece.
+  \item Es \textbf{compatible} con el resto de tecnologías: PHP la usa con PDO (\cref{sec:sp7-pdo}) igual que MySQL, y la traen XAMPP, nuestro servidor de desarrollo, y Ubuntu, el sistema del servidor gratuito de Oracle Cloud donde se publica. El hosting que recomendamos a Hermagas (Raiola) también la ofrece.
   \item Es \textbf{relacional}: los presupuestos, pedidos, artículos, pagos y alquileres están relacionados entre sí, y queremos que sea la base de datos la que impida datos incoherentes (claves ajenas, restricciones \texttt{CHECK}, valores únicos), no solo el programa.
   \item Tiene \textbf{transacciones}: un pedido se guarda entero (pedido, artículos, alquileres y pago) o no se guarda nada.
   \item Es \textbf{libre y gratuita}, y el lenguaje (SQL) es el que hemos estudiado.
