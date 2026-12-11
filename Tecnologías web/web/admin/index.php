@@ -4,7 +4,19 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 require RAIZ . '/php/panel.php';
+
+/* «Marcar como leído» en los mensajes del formulario de contacto.
+   El rol se comprueba antes de tocar nada (el marco lo comprueba después). */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  requerir_rol('administrador', 'acceso.php');
+  $id = filter_var(campo('id'), FILTER_VALIDATE_INT);
+  if (token_valido() && $id) ejecutar('UPDATE mensajes_contacto SET leido = TRUE WHERE id = ?', [$id]);
+  redirigir('index.php#titulo-mensajes');
+}
 $n = panel_contadores();   // números de las cuatro tarjetas
+/* Los mensajes sin leer primero; de los leídos, solo los últimos */
+$mensajes = consultar('SELECT id, nombre, email, telefono, mensaje, leido, creado_en
+                         FROM mensajes_contacto ORDER BY leido, creado_en DESC LIMIT 10');
 
 $pagina = [
   'titulo'      => 'Panel de administración | Hermagas SL',
@@ -80,6 +92,26 @@ require RAIZ . '/php/marcos/abrir.php';
             </tbody>
           </table>
         </div>
+        </section>
+        <section class="caja" aria-labelledby="titulo-mensajes">
+          <div class="caja__cabecera">
+            <h2 id="titulo-mensajes">Mensajes de contacto</h2>
+          </div>
+<?php if (!$mensajes): ?>
+          <p class="texto-suave">No ha llegado ningún mensaje por el formulario de contacto.</p>
+<?php else: ?>
+        <div class="tabla-marco" tabindex="0" role="region" aria-labelledby="titulo-mensajes">
+          <table class="tabla">
+            <thead><tr><th scope="col">Fecha</th><th scope="col">De</th><th scope="col">Mensaje</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+<?php foreach ($mensajes as $m): ?>
+              <tr><td><?= e(fecha($m['creado_en'])) ?></td><td><strong><?= e($m['nombre']) ?></strong><small><a href="mailto:<?= e($m['email']) ?>"><?= e($m['email']) ?></a><?= $m['telefono'] ? ', ' . e($m['telefono']) : '' ?></small></td><td><?= nl2br(e($m['mensaje'])) ?></td>
+                <td><?php if ($m['leido']): ?>Leído<?php else: ?><form method="post"><?= campo_token() ?><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><button class="boton boton--borde" type="submit">Marcar como leído</button></form><?php endif; ?></td></tr>
+<?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+<?php endif; ?>
         </section>
     </main>
 <?php require RAIZ . '/php/marcos/cerrar.php'; ?>

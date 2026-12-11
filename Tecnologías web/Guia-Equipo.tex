@@ -839,7 +839,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 \textbf{Funciona con el servidor desde el 11/12/2026}: el \textbf{panel del Administrador} entero (listados, altas, «Editar\ldots» con borrado, responder y cerrar presupuestos, cambiar el estado de los pedidos, alquileres y subida de fotos), con los registros pedidos por AJAX en JSON (\cref{sec:guia-panel}); la \textbf{compra} completa con la pasarela de pago simulada (\cref{sec:guia-compra}); y el \textbf{área del cliente} (presupuestos con aceptar, rechazar, pedir otro y pagar; pedidos con su seguimiento; Mi cuenta con cambio de datos y de contraseña; \cref{sec:guia-area-cliente}).
 
-\textbf{Todavía no funciona}: el formulario de contacto (no se guarda en \texttt{mensajes\_contacto}) y el envío de correos.
+También el \textbf{formulario de contacto} («Escríbanos», en \nolinkurl{contacto.php}), que se guarda en \texttt{mensajes\_contacto} y el Administrador lee en la portada del panel.
+
+\textbf{Todavía no funciona}: el envío de correos (la web no manda ninguno).
 
 \subsection{Lo que falta por hacer}
 \label{sec:guia-pendiente}
@@ -864,7 +866,7 @@ Lista a 23/11/2026. Lo que viene de un enunciado está también en \nolinkurl{CR
   Presupuestos & \textbf{Hecho el 11/12/2026}: «Mis presupuestos», responder y cerrar en el panel y la conversación en \texttt{presupuesto\_mensajes} (\cref{sec:guia-panel,sec:guia-area-cliente}). & SP7 y requisitos del cliente. \\
   Formularios del panel & \textbf{Hecho el 11/12/2026}, con subida de fotos y AJAX en JSON (\cref{sec:guia-panel}). \nolinkurl{datos-panel.js} ya no lo usa ninguna página. & SP7: dar de alta, editar y guardar. \\
   Listados del panel & \textbf{Hecho el 11/12/2026}: los del Administrador y los del Cliente salen de la base de datos. & SP7: listados. \\
-  Mi cuenta y contacto & Mi cuenta: \textbf{hecho el 11/12/2026}. Falta guardar el formulario de contacto en \texttt{mensajes\_contacto}. & Requisitos del cliente. \\
+  Mi cuenta y contacto & \textbf{Hecho el 11/12/2026}: Mi cuenta y formulario de contacto (\cref{sec:guia-area-cliente,sec:guia-contacto}). & Requisitos del cliente; criterio de usabilidad «contacto con el máximo de opciones». \\
   Borrar \nolinkurl{js/datos-panel.js} & Fichero de ejemplo que ya no usa ninguna página. & Limpieza. \\
   Selector de idioma & \textbf{Hecho el 30/11/2026} (\cref{sec:guia-idioma}). Falta revisar las traducciones con alguien que hable bien inglés. & SP6 (revisión del idioma) y SP7 (web multiidioma); criterio «Selector de idioma». \\
   XAMPP en los otros dos ordenadores & Seguir \cref{sec:guia-xampp} en el ordenador de Natalia y en el de Pablo. & SP6: servidor en el ordenador de cada miembro. \\
@@ -1216,6 +1218,13 @@ Programado el 11/12/2026. Fichero: \nolinkurl{php/cliente.php}, usado por las p�
   \item Los contadores del menú y de Inicio salen de \texttt{contadores\_cliente()}.
 \end{itemize}
 
+\subsection{El formulario de contacto}
+\label{sec:guia-contacto}
+
+Programado el 11/12/2026 en \nolinkurl{contacto.php}, apartado «Escríbanos». Pide nombre, correo, teléfono (opcional), mensaje y la casilla de la política de privacidad, con los mismos filtros en el navegador y en el servidor. Lleva \emph{token} y campo trampa: a un robot se le contesta «enviado», pero no se guarda nada, para que no sepa que lo hemos descubierto. Si el cliente ha entrado, el nombre y el correo salen ya escritos.
+
+Se guarda en \texttt{mensajes\_contacto}. El Administrador ve los 10 últimos en la portada del panel (\nolinkurl{admin/index.php}), los no leídos primero, con el botón «Marcar como leído».
+
 % ---------------------------------------------------------------
 \section{Recetas}
 \label{sec:guia-recetas}
@@ -1374,6 +1383,7 @@ Aquí están todas las decisiones que afectan a la web, con su motivo. Las que v
   11/12/2026 & Grupo & La pasarela simulada firma su respuesta con HMAC-SHA256, como Redsys, y de la tarjeta solo se guardan los cuatro últimos números. & Que no se pueda falsear un pago desde la dirección y no guardar datos de tarjeta. \Cref{sec:guia-compra}. \\
   11/12/2026 & Grupo & Se puede comprar sin cuenta; para pedir presupuesto sigue haciendo falta (decisión del 08/11/2026). & Comprar algo con precio no necesita conversación posterior. \\
   11/12/2026 & Grupo & Las «indicaciones» del paso de entrega no se guardan. & No hay columna para ellas en \texttt{pedidos}; no se cambia la base de datos a tres días de la entrega. \\
+  11/12/2026 & Grupo & Formulario «Escríbanos» en Contacto; los mensajes se leen en la portada del panel. & El criterio de usabilidad pide contacto por teléfono, correo, \textbf{formulario} y dirección. \Cref{sec:guia-contacto}. \\
   11/12/2026 & Grupo & Los registros del panel se piden por AJAX a \nolinkurl{admin/api.php}, que responde en JSON. & Lo pide el SP7 (AJAX con JSON) y sustituye a los datos de ejemplo de \nolinkurl{datos-panel.js}. \Cref{sec:guia-panel}. \\
 \end{longtable}
 \finfilasazules
@@ -1590,12 +1600,13 @@ Esta vez se atacó la web como lo haría alguien de fuera, siguiendo las fichas 
 
 \subsection{11/12/2026: panel, compra, pago y área del cliente con el servidor}
 
-Todo lo que faltaba del SP7 salvo el formulario de contacto. Se probó cada camino contra XAMPP con peticiones automáticas: altas, cambios y borrados de cada colección, fotos (y una foto falsa, rechazada), borrado de un registro en uso, la API sin sesión (\num{403}), compra con errores, tarjeta denegada, firma cambiada (rechazada), compra correcta y recarga (no se registra dos veces), y en el área del cliente, abrir el presupuesto de otro (no se ve), aceptar, pagar un presupuesto, cambiar datos y contraseña.
+Todo lo que faltaba del SP7. Se probó cada camino contra XAMPP con peticiones automáticas: altas, cambios y borrados de cada colección, fotos (y una foto falsa, rechazada), borrado de un registro en uso, la API sin sesión (\num{403}), compra con errores, tarjeta denegada, firma cambiada (rechazada), compra correcta y recarga (no se registra dos veces), y en el área del cliente, abrir el presupuesto de otro (no se ve), aceptar, pagar un presupuesto, cambiar datos y contraseña.
 
 \begin{itemize}
   \item \textbf{Panel del Administrador} (\cref{sec:guia-panel}): en \nolinkurl{php/}, ficheros nuevos \nolinkurl{panel.php} y \nolinkurl{panel-formularios.php}; además \nolinkurl{admin/api.php}, \nolinkurl{img/subidas/.htaccess}; cambiadas todas las páginas de \nolinkurl{admin/}, el marco \nolinkurl{panel-admin-arriba.php} (contadores reales y «Editar o eliminar\ldots» en el menú), \nolinkurl{js/panel.js} (parte 6) y \nolinkurl{css/panel.css} (\texttt{.caja-eliminar}, \texttt{.boton-{}-peligro}).
   \item \textbf{Compra y pago} (\cref{sec:guia-compra}): nuevos \nolinkurl{php/compra.php}, \nolinkurl{pasarela/index.php} y \nolinkurl{cesta-pago.php}; cambiados \nolinkurl{cesta-entrega.php}, \nolinkurl{cesta-datos.php}, \nolinkurl{cesta-gracias.php} (número de pedido real; se quita la promesa de un correo que no se manda), \nolinkurl{css/paginas.css} y \nolinkurl{php/config.php} (\texttt{pasarela\_clave}). Filtros nuevos \texttt{tarjeta}, \texttt{caducidad} y \texttt{cvv}, iguales en \nolinkurl{validacion.php} y \nolinkurl{validacion.js}.
   \item \textbf{Área del cliente} (\cref{sec:guia-area-cliente}): nuevo \nolinkurl{php/cliente.php}; cambiadas todas las páginas de \nolinkurl{cliente/} y \nolinkurl{php/marcos/panel-cliente-arriba.php}.
+  \item \textbf{Formulario de contacto} (\cref{sec:guia-contacto}): cambiados \nolinkurl{contacto.php} y \nolinkurl{admin/index.php} (mensajes recibidos). Probado: errores, \emph{token} caducado, robot (no se guarda), \texttt{<script>} en el mensaje (rechazado) y «Marcar como leído» sin sesión (lleva a la entrada).
   \item \textbf{Traducciones}: unos 70 textos nuevos en \nolinkurl{php/idiomas/en.php} y \nolinkurl{en-js.php}.
   \item \textbf{Constante renombrada}: los estados del panel son \texttt{ESTADOS\_PANEL}, porque \texttt{ESTADOS} ya existía en \nolinkurl{php/cesta.php}.
   \item La base de datos no cambia: no hay que reimportar nada.

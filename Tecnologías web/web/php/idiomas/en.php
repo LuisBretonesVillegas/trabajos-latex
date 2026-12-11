@@ -641,4 +641,10 @@ return array_merge(require __DIR__ . '/en-js.php', [
   'Ha cancelado el pago. No se ha cobrado nada.' => 'You have cancelled the payment. Nothing has been charged.',
   'Su cesta está vacía.' => 'Your basket is empty.',
   'Hay artículos con precio a consultar: solo puede solicitar presupuesto.' => 'There are items with price on request: you can only request a quote.',
+  // Formulario de contacto (11/12/2026)
+  'Escríbanos' => 'Write to us',
+  'Cuéntenos qué necesita y le llamamos o le escribimos. Para pedir un precio cerrado, use mejor la cesta y «Solicitar presupuesto».' => 'Tell us what you need and we will call or write to you. For a fixed price, use the basket and «Request a quote» instead.',
+  'Mensaje*' => 'Message*',
+  'Enviar mensaje' => 'Send message',
+  'Mensaje enviado. Le responderemos el mismo día laborable.' => 'Message sent. We will reply on the same working day.',
 ]);

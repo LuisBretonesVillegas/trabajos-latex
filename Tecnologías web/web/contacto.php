@@ -1,8 +1,36 @@
 <?php
 /* Página: contacto.php
-   La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/). */
+   La cabecera, el menú y el pie salen del marco «sitio» (php/marcos/).
+   El formulario «Escríbanos» se guarda en la tabla mensajes_contacto; el
+   Administrador lo ve en la portada del panel (admin/index.php). */
 require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  [$d, $errores] = validar([
+    'nombre'     => 'nombre',
+    'email'      => 'correo',
+    'telefono'   => ['telefono', 'opcional' => true],
+    'mensaje'    => ['mensaje', 'maximo' => 2000],
+    'privacidad' => 'casilla',
+  ]);
+  if (!token_valido()) {
+    rechazar('contacto', $d, [], 'La página ha caducado. Vuelva a intentarlo.');
+  } elseif ($errores) {
+    rechazar('contacto', $d, $errores);
+  } else {
+    /* A un robot (campo trampa relleno) se le dice que todo ha ido bien,
+       pero no se guarda nada: así no sabe que lo hemos descubierto */
+    if (!es_robot()) {
+      ejecutar('INSERT INTO mensajes_contacto (nombre, email, telefono, mensaje) VALUES (?, ?, ?, ?)',
+               [$d['nombre'], $d['email'], $d['telefono'] ?: null, $d['mensaje']]);
+    }
+    avisar('Mensaje enviado. Le responderemos el mismo día laborable.', 'correcto', 'contacto');
+    redirigir('contacto.php#escribanos');
+  }
+}
+/* Si el cliente ha entrado, el nombre y el correo salen ya escritos */
+$yo = $_SESSION['usuario'] ?? null;
 
 $pagina = [
   'titulo'      => t('Quiénes somos y contacto | Hermagas SL'),
@@ -10,7 +38,7 @@ $pagina = [
   'marco'       => 'sitio',
   'pagina'      => 'contacto',
   'seccion'     => '',
-  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js'],
+  'guiones'     => ['datos.js', 'maquinas.php', 'sitio.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -98,6 +126,48 @@ require RAIZ . '/php/marcos/abrir.php';
               <a class="boton boton--borde boton--ancho" href="mailto:info@hermagas.es"><?= t('Enviar un correo') ?></a>
             </div>
           </div>
+        </section>
+
+        <section class="dos-columnas" aria-labelledby="titulo-escribanos" id="escribanos">
+          <div>
+            <h2 id="titulo-escribanos"><?= t('Escríbanos') ?></h2>
+            <p class="texto-suave"><?= t('Cuéntenos qué necesita y le llamamos o le escribimos. Para pedir un precio cerrado, use mejor la cesta y «Solicitar presupuesto».') ?></p>
+          </div>
+          <form class="caja-blanca formulario" method="post" action="contacto.php#escribanos" data-validar data-servidor data-formulario="contacto">
+            <?= campo_token() ?>
+            <?= campo_trampa() ?>
+            <p class="aviso" role="alert" hidden></p>
+            <div class="campo">
+              <label class="campo__etiqueta" for="co-nombre"><?= t('Nombre y apellidos*') ?></label>
+              <input class="campo__control" id="co-nombre" name="nombre" type="text" required data-filtro="nombre" aria-describedby="co-nombre-error" maxlength="100" autocomplete="name" value="<?= e($yo['nombre'] ?? '') ?>">
+              <p class="campo__error" id="co-nombre-error"></p>
+            </div>
+            <div class="formulario__fila">
+              <div class="campo">
+                <label class="campo__etiqueta" for="co-correo"><?= t('Correo electrónico*') ?></label>
+                <input class="campo__control" id="co-correo" name="email" type="email" required data-filtro="correo" aria-describedby="co-correo-error" maxlength="120" autocomplete="email" value="<?= e($yo['login'] ?? '') ?>">
+                <p class="campo__error" id="co-correo-error"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__etiqueta" for="co-telefono"><?= t('Teléfono') ?></label>
+                <input class="campo__control" id="co-telefono" name="telefono" type="tel" data-filtro="telefono" aria-describedby="co-telefono-error" maxlength="20" inputmode="tel" autocomplete="tel">
+                <p class="campo__error" id="co-telefono-error"></p>
+              </div>
+            </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="co-mensaje"><?= t('Mensaje*') ?></label>
+              <textarea class="campo__control" id="co-mensaje" name="mensaje" rows="5" required maxlength="2000" data-filtro="mensaje" aria-describedby="co-mensaje-error"></textarea>
+              <p class="campo__error" id="co-mensaje-error"></p>
+            </div>
+            <div class="campo">
+              <label class="opcion">
+                <input id="co-privacidad" name="privacidad" type="checkbox" value="si" required data-filtro="casilla" aria-describedby="co-privacidad-error">
+                <span><?= t('He leído y acepto la') ?> <a href="legal.php"><?= t('política de privacidad') ?></a>*</span>
+              </label>
+              <p class="campo__error" id="co-privacidad-error"></p>
+            </div>
+            <button class="boton boton--naranja" type="submit"><?= t('Enviar mensaje') ?></button>
+          </form>
         </section>
 
         <section class="dos-columnas dos-columnas--mapa" aria-labelledby="titulo-taller" id="taller">
