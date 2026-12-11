@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se guarda o se borra y se
+   redirige (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('presupuestos');
+
 $pagina = [
   'titulo'      => 'Responder presupuestos | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'presupuestos-responder',
   'seccion'     => 'presupuestos',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -24,16 +29,19 @@ require RAIZ . '/php/marcos/abrir.php';
             <select class="campo__control" id="elegir" data-elegir="presupuestos" data-etiqueta="numero+contacto+empresa">
               <option value="">Elija de la lista…</option>
             </select>
-            <p class="campo__ayuda">Las dos primeras están pendientes de Hermagas.</p>
+            <p class="campo__ayuda">Todas las solicitudes, con su estado. Las aceptadas y las cerradas ya no se pueden cambiar.</p>
           </div>
         </section>
-        <form action="#" method="post" data-validar data-correcto="Presupuesto correcto. Se enviará al cliente cuando esté programado el servidor." data-elegido>
+        <form method="post" data-validar data-servidor data-formulario="presupuestos" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
             <section class="caja">
               <h2>Solicitud n.º <span data-dato="numero"></span></h2>
-              <p class="texto-suave">Recibida el <span data-dato="fecha"></span>, <span data-dato="articulos"></span> artículos, obra en <span data-dato="municipio_obra"></span></p>
+              <p class="texto-suave">Recibida el <span data-dato="fecha"></span>, <span data-dato="articulos"></span> artículos, obra en <span data-dato="municipio_obra"></span>. Estado: <strong data-dato="estado_texto"></strong></p>
+              <p><strong>Artículos:</strong> <span data-dato="lista_articulos"></span></p>
               <div class="mensaje">
                 <span class="mensaje__inicial" aria-hidden="true">C</span>
                 <p class="mensaje__texto"><span data-dato="mensaje"></span><small>Mensaje del cliente</small></p>
@@ -79,9 +87,9 @@ require RAIZ . '/php/marcos/abrir.php';
                 <div><dt>Correo</dt><dd data-dato="email"></dd></div>
               </dl>
               <p class="contactos-rapidos con-margen-arriba">
-                <a class="boton" href="tel:+34600000000"><span class="icono icono-telefono" aria-hidden="true"></span> Llamar</a>
-                <a class="boton boton--verde" href="https://wa.me/34600000000"><span class="icono icono-mensaje" aria-hidden="true"></span> WhatsApp</a>
-                <a class="boton boton--borde" href="mailto:info@hermagas.es"><span class="icono icono-correo" aria-hidden="true"></span> Correo</a>
+                <a class="boton" href="#" data-enlace="tel|telefono"><span class="icono icono-telefono" aria-hidden="true"></span> Llamar</a>
+                <a class="boton boton--verde" href="#" data-enlace="whatsapp|telefono"><span class="icono icono-mensaje" aria-hidden="true"></span> WhatsApp</a>
+                <a class="boton boton--borde" href="#" data-enlace="correo|email"><span class="icono icono-correo" aria-hidden="true"></span> Correo</a>
               </p>
             </section>
             <section class="caja formulario">
@@ -93,13 +101,29 @@ require RAIZ . '/php/marcos/abrir.php';
                 <p class="campo__error" id="res-nota-error"></p>
               </div>
             </section>
-            <section class="caja">
-              <h2>Cerrar sin acuerdo</h2>
-              <p class="texto-suave">Si no se va a llegar a un acuerdo, la solicitud se cierra y el cliente recibe un aviso.</p>
-              <a class="enlace-peligro" href="#cerrar">Cerrar la solicitud sin acuerdo</a>
-            </section>
             </div>
           </div>
         </form>
+        <!-- Cerrar sin acuerdo: formulario aparte, porque no necesita importe ni mensaje -->
+        <form class="caja caja-eliminar" method="post" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
+          <input type="hidden" name="accion" value="cerrar">
+          <h2>Cerrar sin acuerdo</h2>
+          <p class="texto-suave">Si no se va a llegar a un acuerdo, la solicitud se cierra y el cliente lo ve en «Mis presupuestos».</p>
+          <div class="botones-caja"><button class="boton boton--borde" type="submit">Cerrar la solicitud sin acuerdo</button></div>
+        </form>
+
+        <!-- Eliminar: formulario aparte, con casilla de confirmación -->
+        <form class="caja caja-eliminar" method="post" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
+          <input type="hidden" name="accion" value="borrar">
+          <h2>Eliminar</h2>
+          <p class="texto-suave">Borra esta solicitud de la base de datos. No se puede deshacer.</p>
+          <label class="opcion"><input type="checkbox" name="confirmar" value="si" required> <span>Sí, quiero eliminar esta solicitud</span></label>
+          <div class="botones-caja"><button class="boton boton--peligro" type="submit">Eliminar</button></div>
+        </form>
+
     </main>
 <?php require RAIZ . '/php/marcos/cerrar.php'; ?>

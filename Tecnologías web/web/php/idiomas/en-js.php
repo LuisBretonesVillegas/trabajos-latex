@@ -108,4 +108,20 @@ return [
   'Elija una opción de la lista.' => 'Choose an option from the list.',
   'Debe aceptar la política de privacidad para continuar.' => 'You must accept the privacy policy to continue.',
   'El texto tiene caracteres no válidos. Vuelva a escribirlo.' => 'The text contains invalid characters. Please type it again.',
+
+  /* ---- Pasarela de pago, compra y área del cliente: mensajes de los formularios (11/12/2026) ---- */
+  'Escriba el número de la tarjeta.' => 'Enter the card number.',
+  'El número de la tarjeta tiene de 13 a 19 cifras.' => 'The card number has 13 to 19 digits.',
+  'El número de la tarjeta no es correcto. Revise las cifras.' => 'The card number is not valid. Check the digits.',
+  'Escriba la caducidad como en la tarjeta (ejemplo: 12/28).' => 'Enter the expiry date as shown on the card (example: 12/28).',
+  'La tarjeta está caducada.' => 'The card has expired.',
+  'El CVV son las 3 cifras del dorso de la tarjeta.' => 'The CVV is the 3 digits on the back of the card.',
+  'Escriba la dirección de facturación.' => 'Enter the billing address.',
+  'Escriba la dirección de la obra.' => 'Enter the site address.',
+  'Escriba el municipio.' => 'Enter the town.',
+  'Escriba la provincia.' => 'Enter the province.',
+  'Diga qué quiere cambiar (al menos 10 caracteres).' => 'Tell us what you want to change (at least 10 characters).',
+  'Ya hay una cuenta con este correo.' => 'There is already an account with this email.',
+  'Ya hay un cliente con este CIF o NIF.' => 'There is already a customer with this tax ID.',
+  'La contraseña actual no es correcta.' => 'The current password is not correct.',
 ];

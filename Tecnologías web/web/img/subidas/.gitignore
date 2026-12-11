@@ -1,0 +1,4 @@
+# Las fotos subidas desde el panel no van a git (son datos, no código)
+*
+!.htaccess
+!.gitignore

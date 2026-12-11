@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se guarda o se borra y se
+   redirige (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('clientes');
+
 $pagina = [
   'titulo'      => 'Editar clientes | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'clientes-editar',
   'seccion'     => 'clientes',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,7 +32,9 @@ require RAIZ . '/php/marcos/abrir.php';
             <p class="campo__ayuda">Todas las cuentas, activas y desactivadas.</p>
           </div>
         </section>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor." data-elegido>
+        <form method="post" data-validar data-servidor data-formulario="clientes" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
@@ -86,5 +93,16 @@ require RAIZ . '/php/marcos/abrir.php';
             </div>
           </div>
         </form>
+        <!-- Eliminar: formulario aparte, con casilla de confirmación -->
+        <form class="caja caja-eliminar" method="post" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
+          <input type="hidden" name="accion" value="borrar">
+          <h2>Eliminar</h2>
+          <p class="texto-suave">Borra este cliente de la base de datos. No se puede deshacer.</p>
+          <label class="opcion"><input type="checkbox" name="confirmar" value="si" required> <span>Sí, quiero eliminar este cliente</span></label>
+          <div class="botones-caja"><button class="boton boton--peligro" type="submit">Eliminar</button></div>
+        </form>
+
     </main>
 <?php require RAIZ . '/php/marcos/cerrar.php'; ?>

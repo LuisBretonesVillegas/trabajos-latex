@@ -1,4 +1,6 @@
 <?php
+require_once RAIZ . '/php/panel.php';
+$contadores = panel_contadores();   // números del menú lateral (pendientes y por preparar)
 /* Marco «panel-admin» (arriba). Lo incluye php/marcos/abrir.php o cerrar.php.
    Variables: $pagina (ficha de la página) y $base (ruta hasta web/). */
 ?>
@@ -75,9 +77,9 @@
             <ul class="lateral__subopciones" id="sub-catalogo">
               <li><a href="catalogo.php" data-pagina="catalogo">Ver máquinas y servicios</a></li>
               <li><a class="lateral__accion" href="maquina-nueva.php" data-pagina="maquina-nueva">+ Nueva máquina</a></li>
-              <li><a class="lateral__accion" href="maquinas-editar.php" data-pagina="maquinas-editar">Editar máquinas</a></li>
+              <li><a class="lateral__accion" href="maquinas-editar.php" data-pagina="maquinas-editar">Editar o eliminar máquinas</a></li>
               <li><a class="lateral__accion" href="servicio-nuevo.php" data-pagina="servicio-nuevo">+ Nuevo servicio</a></li>
-              <li><a class="lateral__accion" href="servicios-editar.php" data-pagina="servicios-editar">Editar servicios</a></li>
+              <li><a class="lateral__accion" href="servicios-editar.php" data-pagina="servicios-editar">Editar o eliminar servicios</a></li>
             </ul>
           </li>
           <li>
@@ -91,7 +93,7 @@
             <ul class="lateral__subopciones" id="sub-trabajos">
               <li><a href="trabajos.php" data-pagina="trabajos">Ver trabajos en Inicio</a></li>
               <li><a class="lateral__accion" href="trabajo-nuevo.php" data-pagina="trabajo-nuevo">+ Nuevo trabajo</a></li>
-              <li><a class="lateral__accion" href="trabajos-editar.php" data-pagina="trabajos-editar">Editar trabajos</a></li>
+              <li><a class="lateral__accion" href="trabajos-editar.php" data-pagina="trabajos-editar">Editar o eliminar trabajos</a></li>
             </ul>
           </li>
         </ul>
@@ -107,7 +109,7 @@
           <li>
             <div class="lateral__fila">
               <a class="lateral__enlace" href="presupuestos.php" data-seccion="presupuestos"><span class="icono icono-documento" aria-hidden="true"></span> Presupuestos solicitados
-                <span class="lateral__contador">2<span class="solo-lectores"> pendientes</span></span>
+                <?php if ($contadores['presupuestos_pendientes']): ?><span class="lateral__contador"><?= $contadores['presupuestos_pendientes'] ?><span class="solo-lectores"> pendientes</span></span><?php endif; ?>
               </a>
               <button class="lateral__desplegar" type="button" data-desplegar aria-expanded="true" aria-controls="sub-presupuestos" aria-label="Opciones de Presupuestos solicitados">
                 <span class="icono icono-abajo" aria-hidden="true"></span>
@@ -116,13 +118,13 @@
             <ul class="lateral__subopciones" id="sub-presupuestos">
               <li><a href="presupuestos.php?estado=pendiente_hermagas" data-pagina="presupuestos">Pendientes de Hermagas</a></li>
               <li><a href="presupuestos.php" data-pagina="presupuestos">Todos los presupuestos</a></li>
-              <li><a class="lateral__accion" href="presupuestos-responder.php" data-pagina="presupuestos-responder">Responder presupuestos</a></li>
+              <li><a class="lateral__accion" href="presupuestos-responder.php" data-pagina="presupuestos-responder">Responder, cerrar o eliminar</a></li>
             </ul>
           </li>
           <li>
             <div class="lateral__fila">
               <a class="lateral__enlace" href="pedidos.php" data-seccion="pedidos"><span class="icono icono-camion" aria-hidden="true"></span> Seguimiento de pedidos
-                <span class="lateral__contador">1<span class="solo-lectores"> por preparar</span></span>
+                <?php if ($contadores['pedidos_por_preparar']): ?><span class="lateral__contador"><?= $contadores['pedidos_por_preparar'] ?><span class="solo-lectores"> por preparar</span></span><?php endif; ?>
               </a>
               <button class="lateral__desplegar" type="button" data-desplegar aria-expanded="true" aria-controls="sub-pedidos" aria-label="Opciones de Seguimiento de pedidos">
                 <span class="icono icono-abajo" aria-hidden="true"></span>
@@ -155,7 +157,7 @@
             <ul class="lateral__subopciones" id="sub-clientes">
               <li><a href="clientes.php" data-pagina="clientes">Ver clientes</a></li>
               <li><a class="lateral__accion" href="cliente-nuevo.php" data-pagina="cliente-nuevo">+ Nuevo cliente</a></li>
-              <li><a class="lateral__accion" href="clientes-editar.php" data-pagina="clientes-editar">Editar clientes</a></li>
+              <li><a class="lateral__accion" href="clientes-editar.php" data-pagina="clientes-editar">Editar o eliminar clientes</a></li>
             </ul>
           </li>
           <li>
@@ -169,7 +171,7 @@
             <ul class="lateral__subopciones" id="sub-alquileres">
               <li><a href="alquileres.php" data-pagina="alquileres">Ver alquileres</a></li>
               <li><a class="lateral__accion" href="alquiler-nuevo.php" data-pagina="alquiler-nuevo">+ Nuevo alquiler</a></li>
-              <li><a class="lateral__accion" href="alquileres-editar.php" data-pagina="alquileres-editar">Editar alquileres</a></li>
+              <li><a class="lateral__accion" href="alquileres-editar.php" data-pagina="alquileres-editar">Editar o eliminar alquileres</a></li>
             </ul>
           </li>
         </ul>

@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Seguimiento de pedidos | Hermagas SL',
@@ -33,9 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">N.º</th><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Origen</th><th scope="col" class="tabla__numero">Importe</th><th scope="col">Estado</th></tr></thead>
             <tbody>
-              <tr data-estado="pagado"><td><strong>0008</strong></td><td>05/11/2026</td><td><strong>María López Ruiz</strong><small>Construcciones Almanzora SL</small></td><td>Compra online</td><td class="tabla__numero">1.349,15 €</td><td><span class="etiqueta etiqueta--azul">Pagado</span></td></tr>
-              <tr data-estado="en_preparacion"><td><strong>0007</strong></td><td>02/11/2026</td><td><strong>José Martín</strong><small>Autónomo</small></td><td>Presupuesto 0012</td><td class="tabla__numero">4.598,00 €</td><td><span class="etiqueta etiqueta--ambar">En preparación</span></td></tr>
-              <tr data-estado="entregado"><td><strong>0006</strong></td><td>27/10/2026</td><td><strong>Antonio Gómez</strong><small>Reformas Indalo SL</small></td><td>Compra online</td><td class="tabla__numero">574,75 €</td><td><span class="etiqueta etiqueta--verde">Entregado</span></td></tr>
+<?php foreach (panel_pedidos() as $p): ?>
+              <tr data-estado="<?= e($p['estado']) ?>"><td><strong><?= e($p['numero']) ?></strong></td><td><?= e($p['fecha']) ?></td><td><strong><?= e($p['contacto']) ?></strong><small><?= e($p['empresa']) ?></small></td><td><?= e($p['origen_texto']) ?></td><td class="tabla__numero"><?= e($p['importe']) ?></td><td><?= etiqueta_estado($p['estado']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

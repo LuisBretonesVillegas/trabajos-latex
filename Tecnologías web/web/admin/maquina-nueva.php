@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se da de alta y se pasa a su
+   página de edición (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('maquinas', true);
+
 $pagina = [
   'titulo'      => 'Nueva máquina | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'maquina-nueva',
   'seccion'     => 'catalogo',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -18,7 +23,8 @@ require RAIZ . '/php/marcos/abrir.php';
         <p class="panel__migas"><a href="catalogo.php">Catálogo</a> <span class="icono icono-siguiente" aria-hidden="true"></span> <span>Nueva máquina</span></p>
         <div class="panel__cabecera"><h1>Nueva máquina</h1></div>
         <p class="panel__entrada">Rellene la ficha. Puede guardarla como borrador y publicarla más tarde.</p>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor.">
+        <form method="post" enctype="multipart/form-data" data-validar data-servidor data-formulario="maquinas">
+          <?= campo_token() ?>
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
@@ -125,7 +131,7 @@ require RAIZ . '/php/marcos/abrir.php';
               <p class="texto-suave">La primera es la principal. JPG o PNG, hasta 5 MB cada una.</p>
               <div class="campo subir-fotos">
                 <label class="campo__etiqueta" for="maq-fotos">Subir fotos</label>
-                <input id="maq-fotos" name="fotos" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="8" aria-describedby="maq-fotos-error">
+                <input id="maq-fotos" name="fotos[]" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="8" aria-describedby="maq-fotos-error">
                 <p class="campo__error" id="maq-fotos-error"></p>
               </div>
             </section>

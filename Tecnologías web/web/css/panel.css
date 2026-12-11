@@ -400,3 +400,11 @@ body { background: var(--fondo-suave); }
 .panel__apilado > *, .caja, .caja > * { min-width: 0; }
 input[type="file"] { max-width: 100%; }
 .caja.formulario > h2 + .texto-suave { margin-top: -12px; margin-bottom: 0; }
+
+/* Bloque «Eliminar» de los formularios de edición (php/panel-formularios.php).
+   Va aparte del formulario de guardar y pide marcar una casilla antes de
+   borrar, para que no se borre nada por un clic sin querer. */
+.caja-eliminar { margin-top: 24px; border: 1px solid var(--rojo); }
+.caja-eliminar h2 { color: var(--rojo); }
+.boton--peligro { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.boton--peligro:hover, .boton--peligro:focus-visible { filter: brightness(0.9); }

@@ -161,6 +161,24 @@ function filtrar(string $filtro, string $valor, array $regla, array $todos): arr
       $valor = trim($valor);
       return [$valor, preg_match('/^[\w.@-]{3,120}$/', $valor) ? '' : 'Escriba su usuario (sin espacios).'];
 
+    /* Tarjeta de la pasarela de pago (pasarela/index.php). La última cifra
+       es de control (luhn_correcto(), php/compra.php). */
+    case 'tarjeta':
+      $valor = preg_replace('/[\s-]/', '', $valor);
+      if ($valor === '') return [$valor, 'Escriba el número de la tarjeta.'];
+      if (!preg_match('/^\d{13,19}$/', $valor)) return [$valor, 'El número de la tarjeta tiene de 13 a 19 cifras.'];
+      return [$valor, luhn_correcto($valor) ? '' : 'El número de la tarjeta no es correcto. Revise las cifras.'];
+
+    case 'caducidad':
+      $valor = preg_replace('/\s/', '', $valor);
+      if (!preg_match('/^(0[1-9]|1[0-2])\/(\d{2})$/', $valor, $p)) return [$valor, 'Escriba la caducidad como en la tarjeta (ejemplo: 12/28).'];
+      /* Vale hasta el último día de ese mes */
+      return [$valor, sprintf('20%s-%s', $p[2], $p[1]) < date('Y-m') ? 'La tarjeta está caducada.' : ''];
+
+    case 'cvv':
+      $valor = trim($valor);
+      return [$valor, preg_match('/^\d{3,4}$/', $valor) ? '' : 'El CVV son las 3 cifras del dorso de la tarjeta.'];
+
     case 'lista':
       if ($valor === '') return [$valor, 'Elija una opción.'];
       if (isset($regla['opciones']) && !in_array($valor, $regla['opciones'], true)) return [$valor, 'Elija una opción de la lista.'];

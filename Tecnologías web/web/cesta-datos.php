@@ -4,6 +4,55 @@
 require __DIR__ . '/php/arranque.php';
 $base = '';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Paso 3 de la compra: datos de contacto y de facturación. Al pulsar
+   «Pagar» se prepara el pago (php/compra.php) y se va a la pasarela. */
+require RAIZ . '/php/catalogo.php';
+require RAIZ . '/php/compra.php';
+$lineas = lineas_compra();
+if (empty($_SESSION['compra']['entrega'])) redirigir('cesta-entrega.php');   // falta el paso 2
+$total = cesta_total($lineas);
+
+/* Si ha entrado como cliente, el formulario sale ya relleno con sus datos */
+$u = usuario();
+$cliente = $u && $u['rol'] === 'cliente'
+  ? consultar_una('SELECT c.razon_social, c.cif, c.contacto, c.telefono, u.login FROM clientes c JOIN usuarios u ON u.id = c.id WHERE c.id = ?', [$u['id']])
+  : null;
+$previo = $_SESSION['compra']['datos'] ?? [
+  'nombre_contacto' => $cliente['contacto'] ?? '', 'empresa' => $cliente['razon_social'] ?? '', 'telefono' => $cliente['telefono'] ?? '',
+  'email' => $cliente['login'] ?? '', 'nif_cif' => $cliente['cif'] ?? '', 'direccion_facturacion' => '',
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (!token_valido() || es_robot()) {
+    rechazar('datos', [], [], 'La página ha caducado. Vuelva a intentarlo.');
+  } else {
+    [$datos, $errores] = validar([
+      'nombre_contacto'       => 'nombre',
+      'empresa'               => ['razon', 'opcional' => true],
+      'telefono'              => 'telefono',
+      'email'                 => 'correo',
+      'nif_cif'               => 'cif',
+      'direccion_facturacion' => ['texto', 'maximo' => 200, 'falta' => 'Escriba la dirección de facturación.'],
+      'privacidad'            => 'casilla',
+    ]);
+    if ($errores) {
+      rechazar('datos', $datos, $errores);
+    } else {
+      $_SESSION['compra']['datos'] = $datos;
+      /* El importe sale de la cesta calculada en el servidor, no del formulario */
+      $referencia = preparar_pago([
+        'tipo'       => 'compra',
+        'importe'    => $total,
+        'cliente_id' => $cliente ? $u['id'] : null,
+        'datos'      => $datos,
+        'entrega'    => $_SESSION['compra']['entrega'],
+        'lineas'     => $lineas,
+      ]);
+      redirigir('pasarela/index.php?referencia=' . urlencode($referencia));
+    }
+  }
+}
+
 $pagina = [
   'titulo'      => t('Datos de la compra | Hermagas SL'),
   'descripcion' => t('Cesta de Hermagas, paso 3: datos de contacto y de facturación.'),
@@ -25,7 +74,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <li><span><?= t('Pago') ?></span></li>
         </ol>
 
-      <form class="cesta" action="#" method="post" data-validar data-destino="cesta-gracias.php">
+      <form class="cesta" method="post" data-validar data-servidor data-formulario="datos">
+        <?= campo_token() ?>
+        <?= campo_trampa() ?>
         <div class="caja-blanca formulario">
           <div>
             <h1 class="titulo-caja"><?= t('Sus datos') ?></h1>
@@ -36,13 +87,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <div class="formulario__fila">
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-nombre"><?= t('Nombre y apellidos*') ?></label>
-                <input class="campo__control" id="datos-nombre" name="nombre_contacto" type="text" required
+                <input class="campo__control" id="datos-nombre" name="nombre_contacto" value="<?= e($previo['nombre_contacto']) ?>" type="text" required
                        data-filtro="nombre" aria-describedby="datos-nombre-error" maxlength="100" autocomplete="name">
                 <p class="campo__error" id="datos-nombre-error"></p>
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-empresa"><?= t('Empresa') ?></label>
-                <input class="campo__control" id="datos-empresa" name="empresa" type="text"
+                <input class="campo__control" id="datos-empresa" name="empresa" value="<?= e($previo['empresa']) ?>" type="text"
                        data-filtro="razon" aria-describedby="datos-empresa-error" maxlength="150" autocomplete="organization">
                 <p class="campo__error" id="datos-empresa-error"></p>
               </div>
@@ -50,13 +101,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <div class="formulario__fila">
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-telefono"><?= t('Teléfono*') ?></label>
-                <input class="campo__control" id="datos-telefono" name="telefono" type="tel" required
+                <input class="campo__control" id="datos-telefono" name="telefono" value="<?= e($previo['telefono']) ?>" type="tel" required
                        data-filtro="telefono" aria-describedby="datos-telefono-error" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="600 12 34 56">
                 <p class="campo__error" id="datos-telefono-error"></p>
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-correo"><?= t('Correo electrónico*') ?></label>
-                <input class="campo__control" id="datos-correo" name="email" type="email" required
+                <input class="campo__control" id="datos-correo" name="email" value="<?= e($previo['email']) ?>" type="email" required
                        data-filtro="correo" aria-describedby="datos-correo-error" maxlength="120" inputmode="email" autocomplete="email">
                 <p class="campo__error" id="datos-correo-error"></p>
               </div>
@@ -64,13 +115,13 @@ require RAIZ . '/php/marcos/abrir.php';
           <div class="formulario__fila">
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-nif"><?= t('NIF o CIF*') ?></label>
-                <input class="campo__control" id="datos-nif" name="nif_cif" type="text" required
+                <input class="campo__control" id="datos-nif" name="nif_cif" value="<?= e($previo['nif_cif']) ?>" type="text" required
                        data-filtro="cif" aria-describedby="datos-nif-error" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="B04123451">
                 <p class="campo__error" id="datos-nif-error"></p>
               </div>
               <div class="campo">
                 <label class="campo__etiqueta" for="datos-facturacion"><?= t('Dirección de facturación*') ?></label>
-                <input class="campo__control" id="datos-facturacion" name="direccion_facturacion" type="text" required
+                <input class="campo__control" id="datos-facturacion" name="direccion_facturacion" value="<?= e($previo['direccion_facturacion']) ?>" type="text" required
                        data-filtro="texto" aria-describedby="datos-facturacion-error" maxlength="200" autocomplete="street-address" data-falta="Escriba la dirección de facturación.">
                 <p class="campo__error" id="datos-facturacion-error"></p>
               </div>
@@ -88,19 +139,10 @@ require RAIZ . '/php/marcos/abrir.php';
         </div>
 
         <aside class="cesta__lateral" aria-label="<?= t('Resumen de la compra') ?>">
-            <section class="caja-blanca resumen" aria-labelledby="titulo-resumen">
-              <h2 id="titulo-resumen"><?= t('Resumen') ?></h2>
-              <dl class="resumen__lineas">
-                <div><dt><?= t('Plataforma de tijera 12 m') ?></dt><dd>574,75 €</dd></div>
-                <div><dt><?= t('Elevación con operador') ?></dt><dd>774,40 €</dd></div>
-                <div><dt><?= t('Transporte a la obra') ?></dt><dd class="resumen__incluido"><?= t('Incluido') ?></dd></div>
-              </dl>
-              <p class="resumen__total"><?= t('Total') ?> <strong>1.349,15 €</strong></p>
-              <p class="resumen__nota"><?= t('IVA incluido (1.115 € sin IVA).') ?></p>
-            </section>
+            <?= resumen_compra($lineas) ?>
           <div class="cesta__botones cesta__botones--fila">
             <a class="boton boton--borde" href="cesta-entrega.php"><?= t('Atrás') ?></a>
-            <button class="boton boton--naranja" type="submit"><?= t('Pagar 1.349,15 €') ?></button>
+            <button class="boton boton--naranja" type="submit"><?= t('Pagar {importe}', ['importe' => euros($total)]) ?></button>
           </div>
           <ul class="cesta__garantias">
             <li><span class="icono icono-candado" aria-hidden="true"></span> <?= t('Pago seguro con tarjeta en la pasarela del banco') ?></li>

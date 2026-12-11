@@ -1,4 +1,6 @@
 <?php
+require_once RAIZ . '/php/cliente.php';
+$contadores = contadores_cliente($usuario['id']);   // números del menú lateral
 /* Marco «panel-cliente» (arriba). Lo incluye php/marcos/abrir.php o cerrar.php.
    Variables: $pagina (ficha de la página) y $base (ruta hasta web/). */
 ?>
@@ -68,7 +70,7 @@
           <li>
             <div class="lateral__fila">
               <a class="lateral__enlace" href="presupuestos.php" data-seccion="presupuestos"><span class="icono icono-documento" aria-hidden="true"></span> <?= t('Mis presupuestos') ?>
-                <span class="lateral__contador">1<span class="solo-lectores"> <?= t('por responder') ?></span></span>
+                <?php if ($contadores['por_responder']): ?><span class="lateral__contador"><?= $contadores['por_responder'] ?><span class="solo-lectores"> <?= t('por responder') ?></span></span><?php endif; ?>
               </a>
               <button class="lateral__desplegar" type="button" data-desplegar aria-expanded="true" aria-controls="sub-presupuestos" aria-label="<?= t('Opciones de Mis presupuestos') ?>">
                 <span class="icono icono-abajo" aria-hidden="true"></span>
@@ -82,7 +84,7 @@
           <li>
             <div class="lateral__fila">
               <a class="lateral__enlace" href="pedidos.php" data-seccion="pedidos"><span class="icono icono-camion" aria-hidden="true"></span> <?= t('Mis pedidos y alquileres') ?>
-                <span class="lateral__contador">1<span class="solo-lectores"> <?= t('en curso') ?></span></span>
+                <?php if ($contadores['pedidos_en_curso']): ?><span class="lateral__contador"><?= $contadores['pedidos_en_curso'] ?><span class="solo-lectores"> <?= t('en curso') ?></span></span><?php endif; ?>
               </a>
               <button class="lateral__desplegar" type="button" data-desplegar aria-expanded="true" aria-controls="sub-pedidos" aria-label="<?= t('Opciones de Mis pedidos y alquileres') ?>">
                 <span class="icono icono-abajo" aria-hidden="true"></span>

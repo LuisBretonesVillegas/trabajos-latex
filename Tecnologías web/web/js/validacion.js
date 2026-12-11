@@ -271,6 +271,43 @@ const FILTROS = {
     validar: (valor) => (/^\d{4}-\d{2}-\d{2}$/.test(valor) && !Number.isNaN(Date.parse(valor)) ? '' : 'Elija una fecha.')
   },
 
+  /* Tarjeta de la pasarela de pago: de 13 a 19 cifras y la última de
+     control (algoritmo de Luhn), como en php/compra.php */
+  tarjeta: {
+    limpiar: (valor) => valor.replace(/[\s-]/g, ''),
+    validar: (valor) => {
+      if (valor === '') return 'Escriba el número de la tarjeta.';
+      if (!/^\d{13,19}$/.test(valor)) return 'El número de la tarjeta tiene de 13 a 19 cifras.';
+      let suma = 0;
+      [...valor].reverse().forEach((letra, posicion) => {
+        let cifra = Number(letra);
+        if (posicion % 2 === 1) {   // una de cada dos, empezando por la penúltima, se dobla
+          cifra *= 2;
+          if (cifra > 9) cifra -= 9;
+        }
+        suma += cifra;
+      });
+      return suma % 10 === 0 ? '' : 'El número de la tarjeta no es correcto. Revise las cifras.';
+    }
+  },
+
+  /* Caducidad MM/AA: vale hasta el último día de ese mes */
+  caducidad: {
+    limpiar: (valor) => valor.replace(/\s/g, ''),
+    validar: (valor) => {
+      const partes = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(valor);
+      if (!partes) return 'Escriba la caducidad como en la tarjeta (ejemplo: 12/28).';
+      const hoy = new Date();
+      const actual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+      return `20${partes[2]}-${partes[1]}` < actual ? 'La tarjeta está caducada.' : '';
+    }
+  },
+
+  cvv: {
+    limpiar: (valor) => valor.trim(),
+    validar: (valor) => (/^\d{3,4}$/.test(valor) ? '' : 'El CVV son las 3 cifras del dorso de la tarjeta.')
+  },
+
   /* Lista desplegable: hay que elegir una opción */
   lista: {
     limpiar: (valor) => valor,

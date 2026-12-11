@@ -469,3 +469,16 @@ textarea.campo__control { min-height: 96px; resize: vertical; }
 
 /* Acceso con una sola caja (administración) */
 .acceso__columnas--una { max-width: 460px; grid-template-columns: 1fr; }
+
+/* Pasarela de pago simulada (pasarela/index.php). Fondo y cabecera
+   distintos de la tienda: es «la página del banco». */
+.pasarela { background: #e9eef3; }
+.pasarela__banco { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 16px;
+  padding-bottom: 12px; border-bottom: 1px solid #c9d3dd; font-weight: 600; color: #1f3b57; }
+.pasarela__banco small { width: 100%; font-weight: 400; color: #5b6b7b; }
+.pasarela__datos { display: grid; gap: 4px; margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; background: #f3f6f9; }
+.pasarela__datos div { display: flex; justify-content: space-between; gap: 12px; }
+.pasarela__datos dt { color: #5b6b7b; }
+.pasarela__cancelar { margin-top: 12px; text-align: center; }
+.pasarela__cancelar button { background: none; border: 0; cursor: pointer; font: inherit; }
+.pasarela__pruebas { margin-top: 16px; font-size: 0.875rem; }

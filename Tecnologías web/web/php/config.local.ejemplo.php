@@ -10,4 +10,7 @@ return [
     'clave'    => 'contraseña_del_hosting',
   ],
   'depuracion' => false,
+  /* Clave de la pasarela de pago: una larga y al azar, distinta de la de
+     php/config.php. Por ejemplo, la que da: php -r "echo bin2hex(random_bytes(32));" */
+  'pasarela_clave' => 'cambiar-por-una-clave-larga-y-al-azar',
 ];

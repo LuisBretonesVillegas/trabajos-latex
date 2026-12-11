@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Alquileres de clientes | Hermagas SL',
@@ -33,9 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">N.º</th><th scope="col">Cliente</th><th scope="col">Máquina</th><th scope="col">Fechas</th><th scope="col">Obra</th><th scope="col">Estado</th></tr></thead>
             <tbody>
-              <tr data-estado="en_curso"><td><strong>A-003</strong></td><td><strong>Construcciones Almanzora SL</strong><small>Pedido 0008</small></td><td>Plataforma de tijera 12 m</td><td>10/11/2026 a 14/11/2026</td><td>Almería</td><td><span class="etiqueta etiqueta--ambar">En curso</span></td></tr>
-              <tr data-estado="reservado"><td><strong>A-002</strong></td><td><strong>José Martín</strong><small>Pedido 0007</small></td><td>Manipulador telescópico 17 m</td><td>20/11/2026 a 09/12/2026</td><td>El Ejido</td><td><span class="etiqueta etiqueta--azul">Reservado</span></td></tr>
-              <tr data-estado="finalizado"><td><strong>A-001</strong></td><td><strong>Reformas Indalo SL</strong><small>Pedido 0006</small></td><td>Plataforma de tijera 12 m</td><td>28/10/2026 a 01/11/2026</td><td>Roquetas de Mar</td><td><span class="etiqueta etiqueta--gris">Finalizado</span></td></tr>
+<?php foreach (panel_alquileres() as $a): ?>
+              <tr data-estado="<?= e($a['estado']) ?>"><td><strong><?= e($a['numero']) ?></strong></td><td><strong><?= e($a['cliente']) ?></strong><small>Pedido <?= e($a['pedido']) ?></small></td><td><?= e($a['maquina']) ?></td><td><?= e($a['periodo']) ?></td><td><?= e($a['municipio_obra']) ?></td><td><?= etiqueta_estado($a['estado']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

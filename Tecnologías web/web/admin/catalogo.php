@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Catálogo: máquinas y servicios | Hermagas SL',
@@ -41,15 +42,18 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">Foto</th><th scope="col">Nombre</th><th scope="col">Modalidad</th><th scope="col">Precio o tarifa</th><th scope="col">En Inicio</th><th scope="col">Estado</th></tr></thead>
             <tbody>
-              <tr data-clase="maquina" data-tipo="plataforma_elevadora" data-estado="publicada"><td><img class="tabla__foto" src="../img/tijera-12m.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Plataforma de tijera 12 m</strong><small>Plataforma elevadora, 2019</small></td><td>Alquiler</td><td>114,95 €/día</td><td>Sí</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="maquina" data-tipo="manipulador_telescopico" data-estado="publicada"><td><img class="tabla__foto" src="../img/manipulador-14m.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Manipulador telescópico 14 m</strong><small>Manipulador telescópico, 2018</small></td><td>Venta</td><td>58.685 €</td><td>Sí</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="maquina" data-tipo="grua" data-estado="publicada"><td><img class="tabla__foto" src="../img/grua.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Grúa autopropulsada 40 t</strong><small>Grúa, 2015</small></td><td>Venta y alquiler</td><td>Consultar</td><td>Sí</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="maquina" data-tipo="plataforma_elevadora" data-estado="publicada"><td><img class="tabla__foto" src="../img/articulada-16m.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Plataforma articulada 16 m</strong><small>Plataforma elevadora, 2020</small></td><td>Alquiler</td><td>193,60 €/día</td><td>Sí</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="maquina" data-tipo="vehiculo_transporte" data-estado="publicada"><td><img class="tabla__foto" src="../img/transporte.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Góndola de transporte de 3 ejes</strong><small>Vehículo de transporte, 2014</small></td><td>Venta</td><td>26.620 €</td><td>No</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="maquina" data-tipo="manipulador_telescopico" data-estado="borrador"><td><img class="tabla__foto" src="../img/manipulador-14m.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Manipulador telescópico 9 m</strong><small>Manipulador telescópico, 2013</small></td><td>Venta</td><td>Consultar</td><td>No</td><td><span class="etiqueta etiqueta--gris">Borrador</span></td></tr>
-              <tr data-clase="servicio" data-tipo="" data-estado="publicada"><td><img class="tabla__foto" src="../img/grua-con-operador.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Elevación con operador</strong><small>Servicio</small></td><td>Servicio</td><td>387,20 €/día</td><td>—</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="servicio" data-tipo="" data-estado="publicada"><td><img class="tabla__foto" src="../img/transporte.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Transporte de maquinaria</strong><small>Servicio</small></td><td>Servicio</td><td>1,45 €/km</td><td>—</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
-              <tr data-clase="servicio" data-tipo="" data-estado="publicada"><td><img class="tabla__foto" src="../img/taller.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Reparación y montaje</strong><small>Servicio</small></td><td>Servicio</td><td>Consultar</td><td>—</td><td><span class="etiqueta etiqueta--verde">Publicada</span></td></tr>
+<?php foreach (panel_maquinas() as $m):
+        /* Precio como en la web: «Consultar», el de venta, el de alquiler o los dos */
+        $precios = [];
+        if ($m['precio_venta_num'] !== null) $precios[] = euros($m['precio_venta_num']);
+        if ($m['precio_alquiler_num'] !== null) $precios[] = euros($m['precio_alquiler_num']) . '/día';
+        $precio = $m['precio_consultar'] || !$precios ? 'Consultar' : implode(' o ', $precios); ?>
+              <tr data-clase="maquina" data-tipo="<?= e($m['tipo']) ?>" data-estado="<?= e($m['estado_publicacion']) ?>"><td><img class="tabla__foto" src="../<?= e($m['fotos'][0] ?? 'img/taller.jpg') ?>" alt="" width="960" height="640" loading="lazy"></td><td><strong><?= e($m['nombre']) ?></strong><small><?= e(TIPOS_MAQUINA[$m['tipo']] . ', ' . $m['anio']) ?></small></td><td><?= e(MODALIDADES[$m['modalidad']]) ?></td><td><?= e($precio) ?></td><td><?= $m['destacada'] ? 'Sí' : 'No' ?></td><td><?= etiqueta_estado($m['estado_publicacion']) ?></td></tr>
+<?php endforeach; ?>
+<?php foreach (panel_servicios() as $s):
+        $precio = $s['precio_consultar'] || $s['tarifa_num'] === null ? 'Consultar' : euros($s['tarifa_num']) . '/' . ['hora' => 'hora', 'dia' => 'día', 'km' => 'km', 'trayecto' => 'trayecto'][$s['unidad_tarifa']]; ?>
+              <tr data-clase="servicio" data-tipo="" data-estado="<?= e($s['estado_publicacion']) ?>"><td><img class="tabla__foto" src="../img/<?= e(FOTOS_SERVICIO[$s['tipo']]) ?>" alt="" width="960" height="640" loading="lazy"></td><td><strong><?= e($s['nombre']) ?></strong><small>Servicio</small></td><td>Servicio</td><td><?= e($precio) ?></td><td>—</td><td><?= etiqueta_estado($s['estado_publicacion']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

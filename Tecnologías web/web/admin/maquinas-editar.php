@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se guarda o se borra y se
+   redirige (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('maquinas');
+
 $pagina = [
   'titulo'      => 'Editar máquinas | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'maquinas-editar',
   'seccion'     => 'catalogo',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,7 +32,9 @@ require RAIZ . '/php/marcos/abrir.php';
             <p class="campo__ayuda">Están todas: publicadas, borradores, ocultas y vendidas.</p>
           </div>
         </section>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor." data-elegido>
+        <form method="post" enctype="multipart/form-data" data-validar data-servidor data-formulario="maquinas" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
@@ -132,13 +139,12 @@ require RAIZ . '/php/marcos/abrir.php';
             <section class="caja formulario">
               <h2>Fotos (hasta 8)</h2>
               <p class="texto-suave">La primera es la principal. JPG o PNG, hasta 5 MB cada una.</p>
-              <div class="fotos-actuales">
-                <img src="../img/tijera-12m.jpg" alt="Foto principal" width="960" height="640">
-                <img src="../img/taller.jpg" alt="Foto 2" width="960" height="640">
-              </div>
+              <!-- Las fotos guardadas las pone js/panel.js al elegir la máquina -->
+              <div class="fotos-actuales" data-fotos hidden></div>
+              <label class="opcion"><input type="checkbox" name="quitar_fotos" value="1"> <span>Quitar las fotos actuales (las nuevas que suba las sustituyen)</span></label>
               <div class="campo subir-fotos">
                 <label class="campo__etiqueta" for="maq-fotos">Subir fotos</label>
-                <input id="maq-fotos" name="fotos" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="8" aria-describedby="maq-fotos-error">
+                <input id="maq-fotos" name="fotos[]" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="8" aria-describedby="maq-fotos-error">
                 <p class="campo__error" id="maq-fotos-error"></p>
               </div>
             </section>
@@ -157,12 +163,20 @@ require RAIZ . '/php/marcos/abrir.php';
                 <button class="boton boton--naranja" type="submit">Guardar</button>
                 <a class="boton boton--borde" href="catalogo.php">Cancelar y volver al catálogo</a>
               </div>
-              <hr class="separador">
-              <a class="enlace-peligro" href="#eliminar">Eliminar la ficha</a>
-              <p class="campo__ayuda">Pide confirmación antes de borrar. No se puede deshacer.</p>
             </section>
             </div>
           </div>
         </form>
+        <!-- Eliminar: formulario aparte, con casilla de confirmación -->
+        <form class="caja caja-eliminar" method="post" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
+          <input type="hidden" name="accion" value="borrar">
+          <h2>Eliminar</h2>
+          <p class="texto-suave">Borra esta máquina de la base de datos. No se puede deshacer.</p>
+          <label class="opcion"><input type="checkbox" name="confirmar" value="si" required> <span>Sí, quiero eliminar esta máquina</span></label>
+          <div class="botones-caja"><button class="boton boton--peligro" type="submit">Eliminar</button></div>
+        </form>
+
     </main>
 <?php require RAIZ . '/php/marcos/cerrar.php'; ?>

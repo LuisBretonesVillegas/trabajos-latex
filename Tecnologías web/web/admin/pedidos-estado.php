@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se guarda o se borra y se
+   redirige (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('pedidos');
+
 $pagina = [
   'titulo'      => 'Cambiar estado de pedidos | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'pedidos-estado',
   'seccion'     => 'pedidos',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -24,19 +29,21 @@ require RAIZ . '/php/marcos/abrir.php';
             <select class="campo__control" id="elegir" data-elegir="pedidos" data-etiqueta="numero+contacto+importe">
               <option value="">Elija de la lista…</option>
             </select>
-            <p class="campo__ayuda">Todos los pedidos pagados.</p>
+            <p class="campo__ayuda">Todos los pedidos. Un pedido es una venta cobrada: no se borra, solo cambia de estado.</p>
           </div>
         </section>
-        <form action="#" method="post" data-validar data-correcto="Estado correcto. Se guardará y se avisará al cliente cuando esté programado el servidor." data-elegido>
+        <form method="post" data-validar data-servidor data-formulario="pedidos" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
             <section class="caja">
               <h2>Pedido n.º <span data-dato="numero"></span></h2>
-              <p class="texto-suave">Pagado el <span data-dato="fecha"></span>, <span data-dato="origen"></span></p>
+              <p class="texto-suave">Pagado el <span data-dato="fecha"></span>, <span data-dato="origen_texto"></span></p>
               <dl class="datos-lista">
                 <div><dt>Artículos</dt><dd data-dato="articulos"></dd></div>
-                <div><dt>Entrega</dt><dd data-dato="entrega"></dd></div>
+                <div><dt>Entrega</dt><dd data-dato="entrega_texto"></dd></div>
                 <div><dt>Importe</dt><dd data-dato="importe"></dd></div>
                 <div><dt>Referencia del pago</dt><dd data-dato="referencia_pago"></dd></div>
               </dl>

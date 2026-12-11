@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Clientes registrados | Hermagas SL',
@@ -33,11 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">Empresa y CIF</th><th scope="col">Contacto</th><th scope="col">Teléfono</th><th scope="col">Correo</th><th scope="col">Alta</th><th scope="col">Cuenta</th></tr></thead>
             <tbody>
-              <tr data-activo="si"><td><strong>Construcciones Almanzora SL</strong><small>B04123451</small></td><td>María López Ruiz</td><td>600 12 34 56</td><td>maria@almanzora.es</td><td>12/09/2026</td><td><span class="etiqueta etiqueta--verde">Activa</span></td></tr>
-              <tr data-activo="si"><td><strong>Reformas Indalo SL</strong><small>B04654323</small></td><td>Antonio Gómez</td><td>600 33 34 44</td><td>antonio@reformasindalo.es</td><td>20/09/2026</td><td><span class="etiqueta etiqueta--verde">Activa</span></td></tr>
-              <tr data-activo="si"><td><strong>Obras Cabo de Gata SL</strong><small>B04789012</small></td><td>Carmen Ruiz Sola</td><td>600 55 56 66</td><td>carmen@obrascabodegata.es</td><td>01/10/2026</td><td><span class="etiqueta etiqueta--verde">Activa</span></td></tr>
-              <tr data-activo="si"><td><strong>José Martín</strong><small>12345678Z</small></td><td>José Martín</td><td>600 77 78 88</td><td>jose.martin@correo.es</td><td>15/10/2026</td><td><span class="etiqueta etiqueta--verde">Activa</span></td></tr>
-              <tr data-activo="no"><td><strong>Transportes del Andarax SL</strong><small>B04112231</small></td><td>Francisco Pérez</td><td>600 99 90 00</td><td>francisco@andarax.es</td><td>22/10/2026</td><td><span class="etiqueta etiqueta--gris">Desactivada</span></td></tr>
+<?php foreach (panel_clientes() as $c): ?>
+              <tr data-activo="<?= $c['activo'] ? 'si' : 'no' ?>"><td><strong><?= e($c['razon_social']) ?></strong><small><?= e($c['cif']) ?></small></td><td><?= e($c['contacto']) ?></td><td><?= e($c['telefono']) ?></td><td><?= e($c['login']) ?></td><td><?= e($c['alta']) ?></td><td><?= $c['activo'] ? '<span class="etiqueta etiqueta--verde">Activa</span>' : '<span class="etiqueta etiqueta--gris">Desactivada</span>' ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Presupuestos solicitados | Hermagas SL',
@@ -33,11 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">N.º</th><th scope="col">Fecha</th><th scope="col">Nombre y empresa</th><th scope="col">Artículos</th><th scope="col">Estado</th></tr></thead>
             <tbody>
-              <tr data-estado="pendiente_hermagas"><td><strong>0015</strong></td><td>05/11/2026</td><td><strong>María López Ruiz</strong><small>Construcciones Almanzora SL</small></td><td>3</td><td><span class="etiqueta etiqueta--ambar">Pendiente de Hermagas</span></td></tr>
-              <tr data-estado="pendiente_hermagas"><td><strong>0014</strong></td><td>04/11/2026</td><td><strong>Antonio Gómez</strong><small>Reformas Indalo SL</small></td><td>1</td><td><span class="etiqueta etiqueta--ambar">Pendiente de Hermagas</span></td></tr>
-              <tr data-estado="pendiente_cliente"><td><strong>0013</strong></td><td>03/11/2026</td><td><strong>Carmen Ruiz Sola</strong><small>Obras Cabo de Gata SL</small></td><td>2</td><td><span class="etiqueta etiqueta--azul">Pendiente del cliente</span></td></tr>
-              <tr data-estado="aceptado"><td><strong>0012</strong></td><td>30/10/2026</td><td><strong>José Martín</strong><small>Autónomo</small></td><td>1</td><td><span class="etiqueta etiqueta--verde">Aceptado</span></td></tr>
-              <tr data-estado="cerrado_sin_acuerdo"><td><strong>0011</strong></td><td>28/10/2026</td><td><strong>Francisco Pérez</strong><small>Transportes del Andarax SL</small></td><td>2</td><td><span class="etiqueta etiqueta--gris">Cerrado sin acuerdo</span></td></tr>
+<?php foreach (panel_presupuestos() as $p): ?>
+              <tr data-estado="<?= e($p['estado']) ?>"><td><strong><?= e($p['numero']) ?></strong></td><td><?= e($p['fecha']) ?></td><td><strong><?= e($p['contacto']) ?></strong><small><?= e($p['empresa']) ?></small></td><td><?= (int) $p['articulos'] ?></td><td><?= etiqueta_estado($p['estado']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se da de alta y se pasa a su
+   página de edición (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('alquileres', true);
+
 $pagina = [
   'titulo'      => 'Nuevo alquiler | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'alquiler-nuevo',
   'seccion'     => 'alquileres',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -18,47 +23,25 @@ require RAIZ . '/php/marcos/abrir.php';
         <p class="panel__migas"><a href="alquileres.php">Alquileres de clientes</a> <span class="icono icono-siguiente" aria-hidden="true"></span> <span>Nuevo alquiler</span></p>
         <div class="panel__cabecera"><h1>Nuevo alquiler</h1></div>
         <p class="panel__entrada">Registre un alquiler para que el cliente lo vea en su área.</p>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor.">
+        <form method="post" data-validar data-servidor data-formulario="alquileres">
+          <?= campo_token() ?>
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
             <section class="caja formulario">
               <h2>Datos del alquiler</h2>
-              <p class="texto-suave">El alquiler sale de un pedido pagado: la máquina y las fechas son las de ese pedido.</p>
-            <div class="formulario__fila">
+              <p class="texto-suave">El alquiler sale de un pedido pagado: elija la máquina alquilada y salen solos el cliente y las fechas.</p>
               <div class="campo">
-                <label class="campo__etiqueta" for="alq-cliente">Cliente*</label>
-                <select class="campo__control" id="alq-cliente" name="cliente_id" required data-filtro="lista" aria-describedby="alq-cliente-error"><option value="">Elija el cliente…</option><option value="2">Construcciones Almanzora SL</option><option value="3">Reformas Indalo SL</option><option value="4">Obras Cabo de Gata SL</option><option value="5">José Martín</option><option value="6">Transportes del Andarax SL</option></select>
-                <p class="campo__error" id="alq-cliente-error"></p>
+                <label class="campo__etiqueta" for="alq-item">Máquina alquilada y pedido*</label>
+                <select class="campo__control" id="alq-item" name="item_id" required data-filtro="lista" aria-describedby="alq-item-error">
+                  <option value="">Elija de la lista…</option>
+<?php foreach (alquileres_por_registrar() as $a): ?>
+                  <option value="<?= (int) $a['id'] ?>"><?= e('Pedido ' . numero($a['pedido_id']) . ', ' . $a['cliente'] . ': ' . $a['maquina'] . ', ' . fecha($a['fecha_inicio']) . ' a ' . fecha($a['fecha_fin'])) ?></option>
+<?php endforeach; ?>
+                </select>
+                <p class="campo__ayuda">Solo salen los alquileres de pedidos que todavía no están registrados.</p>
+                <p class="campo__error" id="alq-item-error"></p>
               </div>
-              <div class="campo">
-                <label class="campo__etiqueta" for="alq-pedido">Pedido*</label>
-                <select class="campo__control" id="alq-pedido" name="pedido" required data-filtro="lista" aria-describedby="alq-pedido-error"><option value="">Elija el pedido…</option><option value="0008">0008, María López Ruiz</option><option value="0007">0007, José Martín</option><option value="0006">0006, Antonio Gómez</option></select>
-                <p class="campo__error" id="alq-pedido-error"></p>
-              </div>
-            </div>
-              <div class="campo">
-                <label class="campo__etiqueta" for="alq-maquina">Máquina*</label>
-                <input class="campo__control" id="alq-maquina" name="maquina" type="text" required data-filtro="texto" aria-describedby="alq-maquina-error" maxlength="120">
-                <p class="campo__error" id="alq-maquina-error"></p>
-              </div>
-            <div class="formulario__fila formulario__fila--3">
-              <div class="campo">
-                <label class="campo__etiqueta" for="alq-desde">Desde*</label>
-                <input class="campo__control" id="alq-desde" name="fecha_inicio" type="date" required data-filtro="fecha-cualquiera" aria-describedby="alq-desde-error">
-                <p class="campo__error" id="alq-desde-error"></p>
-              </div>
-              <div class="campo">
-                <label class="campo__etiqueta" for="alq-hasta">Hasta*</label>
-                <input class="campo__control" id="alq-hasta" name="fecha_fin" type="date" required data-filtro="fecha-cualquiera" aria-describedby="alq-hasta-error">
-                <p class="campo__error" id="alq-hasta-error"></p>
-              </div>
-              <div class="campo">
-                <label class="campo__etiqueta" for="alq-obra">Municipio de la obra</label>
-                <input class="campo__control" id="alq-obra" name="municipio_obra" type="text" data-filtro="texto" aria-describedby="alq-obra-error" maxlength="80">
-                <p class="campo__error" id="alq-obra-error"></p>
-              </div>
-            </div>
             </section>
             </div>
             <div class="panel__apilado">

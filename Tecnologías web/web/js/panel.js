@@ -147,49 +147,112 @@ if (tablaFiltrable) {
   aplicar();
 }
 
-/* ---------- 6. Elegir un registro y rellenar su formulario ---------- */
-/* <select data-elegir="clientes" data-etiqueta="razon_social"> se llena con
-   los registros de esa colección. Al elegir uno se enseña el bloque
-   [data-elegido] y se rellenan sus campos (por su name o su data-ruta) y
-   sus textos (data-dato). Los datos son de ejemplo (js/datos-panel.js). */
+/* ---------- 6. Elegir un registro y rellenar su formulario (AJAX) ---------- */
+/* <select data-elegir="clientes"> se llena con la lista de esa colección,
+   que se pide al servidor (admin/api.php) con fetch(): es AJAX, la página
+   no se recarga. Al elegir uno, se pide ese registro en JSON, se enseñan
+   los bloques [data-elegido] (el formulario y el de eliminar) y se
+   rellenan sus campos (por su name o su data-ruta) y sus textos (data-dato).
+   Los campos <input type="hidden" name="id"> reciben el número del
+   registro: así el servidor sabe cuál guardar o borrar. */
 
 const selector = document.querySelector('[data-elegir]');
 if (selector) {
-  const coleccion = selector.dataset.elegir === 'maquinas' ? MAQUINAS : DATOS_PANEL[selector.dataset.elegir];
-  const bloque = document.querySelector('[data-elegido]');
+  const bloques = [...document.querySelectorAll('[data-elegido]')];
+  const api = (parametros) => `api.php?${new URLSearchParams(parametros)}`;
   const leer = (registro, ruta) => ruta.split('.').reduce((valor, clave) => (valor == null ? valor : valor[clave]), registro);
 
-  coleccion.forEach((registro) => {
-    const opcion = document.createElement('option');
-    opcion.value = String(registro.id);
-    opcion.textContent = selector.dataset.etiqueta.split('+').map((campo) => registro[campo]).join(', ');
-    selector.append(opcion);
-  });
-
-  const rellenar = () => {
-    const registro = coleccion.find((candidato) => String(candidato.id) === selector.value);
-    bloque.hidden = !registro;
-    if (!registro) return;
-
-    bloque.querySelectorAll('[name], [data-ruta]').forEach((campo) => {
-      const valor = leer(registro, campo.dataset.ruta || campo.name);
-      if (campo.type === 'file' || campo.type === 'password') return;
-      if (campo.type === 'checkbox') campo.checked = Boolean(valor);
-      else if (campo.type === 'radio') campo.checked = campo.value === String(valor);
-      else if (valor !== undefined) campo.value = valor === null ? '' : valor;
-    });
-    /* textContent: los datos se escriben como texto, nunca como HTML */
-    bloque.querySelectorAll('[data-dato]').forEach((hueco) => {
-      const valor = leer(registro, hueco.dataset.dato);
-      hueco.textContent = valor == null ? '' : valor;
-    });
-    bloque.querySelectorAll('.aviso').forEach((aviso) => { aviso.hidden = true; });
+  /* Pide un JSON al servidor; si algo falla, lanza un error con el motivo */
+  const pedirJson = async (direccion) => {
+    const respuesta = await fetch(direccion, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+    if (!respuesta.ok) throw new Error(`El servidor ha respondido ${respuesta.status}`);
+    return respuesta.json();
   };
 
-  /* ?id=15 abre directamente ese registro, si existe */
-  const pedido = new URLSearchParams(window.location.search).get('id');
-  if (pedido && coleccion.some((registro) => String(registro.id) === pedido)) selector.value = pedido;
+  const avisarFallo = () => {
+    const aviso = document.querySelector('[data-elegido] .aviso');
+    if (!aviso) return;
+    aviso.classList.add('aviso--error');
+    aviso.textContent = t('No se han podido cargar los datos. Recargue la página.');
+    aviso.hidden = false;
+  };
 
-  selector.addEventListener('change', rellenar);
-  rellenar();
+  /* Fotos actuales del registro, si el formulario tiene dónde enseñarlas */
+  const pintarFotos = (registro) => {
+    const hueco = document.querySelector('[data-fotos]');
+    if (!hueco) return;
+    hueco.replaceChildren();
+    (registro.fotos || []).forEach((ruta, posicion) => {
+      const foto = Object.assign(document.createElement('img'), {
+        src: `../${ruta}`, alt: posicion === 0 ? 'Foto principal' : `Foto ${posicion + 1}`, width: 960, height: 640
+      });
+      hueco.append(foto);
+    });
+    hueco.hidden = hueco.children.length === 0;
+  };
+
+  const rellenar = (registro) => {
+    bloques.forEach((bloque) => {
+      bloque.hidden = !registro;
+      if (!registro) return;
+      bloque.querySelectorAll('[name], [data-ruta]').forEach((campo) => {
+        if (campo.type === 'file' || campo.type === 'password' || campo.name === 'token' || campo.name === 'accion' || campo.name === 'web') return;
+        const valor = leer(registro, campo.dataset.ruta || campo.name);
+        if (campo.type === 'checkbox') campo.checked = campo.dataset.ruta || campo.name in registro ? Boolean(valor) : false;
+        else if (campo.type === 'radio') campo.checked = campo.value === String(valor);
+        else campo.value = valor == null ? '' : valor;
+      });
+      /* textContent: los datos se escriben como texto, nunca como HTML */
+      bloque.querySelectorAll('[data-dato]').forEach((hueco) => {
+        const valor = leer(registro, hueco.dataset.dato);
+        hueco.textContent = valor == null ? '' : valor;
+      });
+      /* Botones de contacto del cliente: data-enlace="tel|telefono" */
+      bloque.querySelectorAll('[data-enlace]').forEach((enlace) => {
+        const [tipo, ruta] = enlace.dataset.enlace.split('|');
+        const valor = String(leer(registro, ruta) || '');
+        const cifras = valor.replace(/\D/g, '');
+        enlace.href = { tel: `tel:+34${cifras}`, whatsapp: `https://wa.me/34${cifras}`, correo: `mailto:${encodeURIComponent(valor)}` }[tipo];
+      });
+      bloque.querySelectorAll('.aviso').forEach((aviso) => { aviso.hidden = true; });
+    });
+    if (registro) pintarFotos(registro);
+  };
+
+  let primeraVez = true;
+  const elegir = async () => {
+    if (selector.value === '') { rellenar(null); return; }
+    try {
+      rellenar(await pedirJson(api({ coleccion: selector.dataset.elegir, id: selector.value })));
+      /* Al abrir la página, la respuesta del servidor se vuelve a poner encima
+         de los datos cargados: si rechazó el formulario, lo que se había
+         escrito y sus errores; si se guardó, el aviso «Guardado» */
+      if (primeraVez && window.RESPUESTA_SERVIDOR && typeof aplicarRespuestaServidor === 'function') {
+        aplicarRespuestaServidor(window.RESPUESTA_SERVIDOR);
+      }
+    } catch (error) {
+      avisarFallo();
+    }
+    primeraVez = false;
+  };
+
+  (async () => {
+    try {
+      const lista = await pedirJson(api({ coleccion: selector.dataset.elegir }));
+      lista.forEach((registro) => {
+        selector.append(new Option(registro.etiqueta, String(registro.id)));
+      });
+    } catch (error) {
+      bloques.forEach((bloque) => { bloque.hidden = false; });
+      avisarFallo();
+      return;
+    }
+    /* Registro que se abre al entrar: el de ?id=15 en la dirección, o el que
+       se estaba editando si el servidor ha rechazado el formulario */
+    const rechazado = window.RESPUESTA_SERVIDOR && window.RESPUESTA_SERVIDOR.valores && window.RESPUESTA_SERVIDOR.valores.id;
+    const pedido = String(rechazado || new URLSearchParams(window.location.search).get('id') || '');
+    if ([...selector.options].some((opcion) => opcion.value === pedido && pedido !== '')) selector.value = pedido;
+    selector.addEventListener('change', elegir);
+    elegir();
+  })();
 }

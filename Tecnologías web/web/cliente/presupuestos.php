@@ -3,6 +3,8 @@
    La cabecera, el menú y el pie salen del marco «panel-cliente» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/cliente.php';
+$presupuestos = presupuestos_cliente(requerir_rol('cliente', '../acceso.php')['id']);
 
 $pagina = [
   'titulo'      => t('Mis presupuestos | Hermagas SL'),
@@ -32,9 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">N.º</th><th scope="col"><?= t('Fecha') ?></th><th scope="col"><?= t('Artículos') ?></th><th scope="col" class="tabla__numero"><?= t('Total') ?></th><th scope="col"><?= t('Estado') ?></th></tr></thead>
             <tbody>
-              <tr data-estado="pendiente_cliente"><td><strong>0015</strong></td><td>05/11/2026</td><td><strong><a href="presupuesto.php"><?= t('Plataforma, elevación y grúa') ?></a></strong><small><?= t('3 artículos') ?></small></td><td class="tabla__numero">4.011,15 €</td><td><span class="etiqueta etiqueta--ambar"><?= t('Pendiente de su respuesta') ?></span></td></tr>
-              <tr data-estado="aceptado"><td><strong>0009</strong></td><td>15/10/2026</td><td><strong><a href="presupuesto.php"><?= t('Transporte de maquinaria') ?></a></strong><small><?= t('Almería → Huércal-Overa') ?></small></td><td class="tabla__numero">380,00 €</td><td><span class="etiqueta etiqueta--verde"><?= t('Aceptado') ?></span></td></tr>
-              <tr data-estado="cerrado_sin_acuerdo"><td><strong>0006</strong></td><td>02/10/2026</td><td><strong><a href="presupuesto.php"><?= t('Reparación de manipulador') ?></a></strong><small><?= t('En el taller de Hermagas') ?></small></td><td class="tabla__numero"><?= t('Consultar') ?></td><td><span class="etiqueta etiqueta--gris"><?= t('Cerrado sin acuerdo') ?></span></td></tr>
+<?php foreach ($presupuestos as $p): ?>
+              <tr data-estado="<?= e($p['estado']) ?>"><td><strong><?= e(numero($p['id'])) ?></strong></td><td><?= e(fecha($p['creado_en'])) ?></td><td><strong><a href="presupuesto.php?id=<?= (int) $p['id'] ?>"><?= e(resumen_articulos($p['lineas'])) ?></a></strong><small><?= e(t(count($p['lineas']) === 1 ? '1 artículo' : '{n} artículos', ['n' => count($p['lineas'])])) ?></small></td><td class="tabla__numero"><?= $p['importe'] === null ? t('Pendiente') : e(euros($p['importe'])) ?></td><td><?= etiqueta_cliente($p['estado']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

@@ -1,0 +1,9 @@
+# Hermagas SL: carpeta de las fotos que sube el Administrador (php/panel.php).
+# Aquí solo hay imágenes: nada se ejecuta como programa, aunque alguien
+# consiguiera dejar un fichero .php (defensa extra; el panel ya comprueba
+# que cada fichero es de verdad una imagen JPG o PNG y le pone nombre al azar).
+<FilesMatch "\.(php|phtml|phar|php\d|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI
+RemoveHandler .php .phtml .phar

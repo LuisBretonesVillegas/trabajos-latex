@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se da de alta y se pasa a su
+   página de edición (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('trabajos', true);
+
 $pagina = [
   'titulo'      => 'Nuevo trabajo | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'trabajo-nuevo',
   'seccion'     => 'trabajos',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -18,7 +23,8 @@ require RAIZ . '/php/marcos/abrir.php';
         <p class="panel__migas"><a href="trabajos.php">Trabajos destacados</a> <span class="icono icono-siguiente" aria-hidden="true"></span> <span>Nuevo trabajo</span></p>
         <div class="panel__cabecera"><h1>Nuevo trabajo</h1></div>
         <p class="panel__entrada">Un trabajo realizado, para enseñarlo en Inicio.</p>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor.">
+        <form method="post" enctype="multipart/form-data" data-validar data-servidor data-formulario="trabajos">
+          <?= campo_token() ?>
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
@@ -73,7 +79,7 @@ require RAIZ . '/php/marcos/abrir.php';
               </label>
               <div class="campo subir-fotos">
                 <label class="campo__etiqueta" for="tra-fotos">Fotos (de 1 a 4)</label>
-                <input id="tra-fotos" name="fotos" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="4" aria-describedby="tra-fotos-error">
+                <input id="tra-fotos" name="fotos[]" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="4" aria-describedby="tra-fotos-error">
                 <p class="campo__error" id="tra-fotos-error"></p>
               </div>
               <div class="botones-caja">

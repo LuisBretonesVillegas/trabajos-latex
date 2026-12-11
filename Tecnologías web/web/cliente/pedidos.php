@@ -3,6 +3,8 @@
    La cabecera, el menú y el pie salen del marco «panel-cliente» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/cliente.php';
+$pedidos = pedidos_cliente(requerir_rol('cliente', '../acceso.php')['id']);
 
 $pagina = [
   'titulo'      => t('Mis pedidos y alquileres | Hermagas SL'),
@@ -32,9 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">N.º</th><th scope="col"><?= t('Fecha') ?></th><th scope="col"><?= t('Artículos') ?></th><th scope="col"><?= t('Origen') ?></th><th scope="col" class="tabla__numero"><?= t('Importe') ?></th><th scope="col"><?= t('Estado') ?></th></tr></thead>
             <tbody>
-              <tr data-situacion="en_curso"><td><strong>0008</strong></td><td>05/11/2026</td><td><strong><a href="pedido.php"><?= t('Plataforma de tijera 12 m') ?></a></strong><small><?= t('Alquiler, 5 días') ?></small></td><td><?= t('Compra online') ?></td><td class="tabla__numero">1.349,15 €</td><td><span class="etiqueta etiqueta--ambar"><?= t('En preparación') ?></span></td></tr>
-              <tr data-situacion="finalizado"><td><strong>0005</strong></td><td>16/10/2026</td><td><strong><a href="pedido.php"><?= t('Transporte de maquinaria') ?></a></strong><small><?= t('Almería → Huércal-Overa') ?></small></td><td><?= t('Presupuesto 0009') ?></td><td class="tabla__numero">380,00 €</td><td><span class="etiqueta etiqueta--verde"><?= t('Entregado') ?></span></td></tr>
-              <tr data-situacion="finalizado"><td><strong>0003</strong></td><td>20/09/2026</td><td><strong><a href="pedido.php"><?= t('Manipulador telescópico 14 m') ?></a></strong><small><?= t('Alquiler, 30 días') ?></small></td><td><?= t('Compra online') ?></td><td class="tabla__numero">2.100,00 €</td><td><span class="etiqueta etiqueta--verde"><?= t('Entregado') ?></span></td></tr>
+<?php foreach ($pedidos as $p): ?>
+              <tr data-situacion="<?= $p['estado'] === 'entregado' ? 'finalizado' : 'en_curso' ?>"><td><strong><?= e(numero($p['id'])) ?></strong></td><td><?= e(fecha($p['creado_en'])) ?></td><td><strong><a href="pedido.php?id=<?= (int) $p['id'] ?>"><?= e(resumen_articulos($p['lineas'])) ?></a></strong><small><?= e($p['lineas'][0]['detalle'] ?? '') ?></small></td><td><?= e(origen_pedido($p)) ?></td><td class="tabla__numero"><?= e(euros($p['importe'])) ?></td><td><?= etiqueta_cliente($p['estado']) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

@@ -3,6 +3,7 @@
    La cabecera, el menú y el pie salen del marco «panel-admin» (php/marcos/). */
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
+require RAIZ . '/php/panel.php';   // listados desde la base de datos
 
 $pagina = [
   'titulo'      => 'Trabajos destacados en Inicio | Hermagas SL',
@@ -33,9 +34,9 @@ require RAIZ . '/php/marcos/abrir.php';
           <table class="tabla" data-tabla-filtrable>
             <thead><tr><th scope="col">Foto</th><th scope="col">Trabajo</th><th scope="col">Lugar y año</th><th scope="col">Cliente</th><th scope="col">Estado</th></tr></thead>
             <tbody>
-              <tr data-visible="si"><td><img class="tabla__foto" src="../img/grua-con-operador.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Montaje de fachada ventilada</strong><small>Elevación con operador</small></td><td>Roquetas de Mar, 2025</td><td>Construcciones Almanzora SL</td><td><span class="etiqueta etiqueta--verde">En Inicio</span></td></tr>
-              <tr data-visible="si"><td><img class="tabla__foto" src="../img/trabajo-nave.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Estructura de nave agrícola</strong><small>Elevación con operador</small></td><td>El Ejido, 2025</td><td>No se publica</td><td><span class="etiqueta etiqueta--verde">En Inicio</span></td></tr>
-              <tr data-visible="no"><td><img class="tabla__foto" src="../img/transporte.jpg" alt="" width="960" height="640" loading="lazy"></td><td><strong>Traslado de excavadora a Murcia</strong><small>Transporte de maquinaria</small></td><td>Almería a Murcia, 2024</td><td>No se publica</td><td><span class="etiqueta etiqueta--gris">Oculto</span></td></tr>
+<?php foreach (panel_trabajos() as $t): ?>
+              <tr data-visible="<?= $t['visible_inicio'] ? 'si' : 'no' ?>"><td><img class="tabla__foto" src="../<?= e($t['fotos'][0] ?? 'img/taller.jpg') ?>" alt="" width="960" height="640" loading="lazy"></td><td><strong><?= e($t['titulo']) ?></strong><small><?= e($t['servicio']) ?></small></td><td><?= e(trim($t['municipio'] . ', ' . $t['anio'], ', ')) ?></td><td><?= $t['autoriza_nombre'] && $t['nombre_cliente'] ? e($t['nombre_cliente']) : 'No se publica' ?></td><td><?= $t['visible_inicio'] ? '<span class="etiqueta etiqueta--verde">En Inicio</span>' : '<span class="etiqueta etiqueta--gris">Oculto</span>' ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
         </div>

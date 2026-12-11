@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se guarda o se borra y se
+   redirige (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('trabajos');
+
 $pagina = [
   'titulo'      => 'Editar trabajos | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'trabajos-editar',
   'seccion'     => 'trabajos',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -27,7 +32,9 @@ require RAIZ . '/php/marcos/abrir.php';
             <p class="campo__ayuda">Todos los trabajos, visibles u ocultos.</p>
           </div>
         </section>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor." data-elegido>
+        <form method="post" enctype="multipart/form-data" data-validar data-servidor data-formulario="trabajos" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">
@@ -80,9 +87,12 @@ require RAIZ . '/php/marcos/abrir.php';
                 <span><strong>Visible en Inicio</strong><small>Se enseña en «Trabajos destacados»</small></span>
                 <input type="checkbox" name="visible_inicio" value="1" checked>
               </label>
+              <!-- Las fotos guardadas las pone js/panel.js al elegir el trabajo -->
+              <div class="fotos-actuales" data-fotos hidden></div>
+              <label class="opcion"><input type="checkbox" name="quitar_fotos" value="1"> <span>Quitar las fotos actuales (las nuevas que suba las sustituyen)</span></label>
               <div class="campo subir-fotos">
                 <label class="campo__etiqueta" for="tra-fotos">Fotos (de 1 a 4)</label>
-                <input id="tra-fotos" name="fotos" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="4" aria-describedby="tra-fotos-error">
+                <input id="tra-fotos" name="fotos[]" type="file" accept="image/jpeg,image/png" multiple data-filtro="fotos" data-maximo="4" aria-describedby="tra-fotos-error">
                 <p class="campo__error" id="tra-fotos-error"></p>
               </div>
               <div class="botones-caja">
@@ -93,5 +103,16 @@ require RAIZ . '/php/marcos/abrir.php';
             </div>
           </div>
         </form>
+        <!-- Eliminar: formulario aparte, con casilla de confirmación -->
+        <form class="caja caja-eliminar" method="post" data-elegido hidden>
+          <?= campo_token() ?>
+          <input type="hidden" name="id">
+          <input type="hidden" name="accion" value="borrar">
+          <h2>Eliminar</h2>
+          <p class="texto-suave">Borra este trabajo de la base de datos. No se puede deshacer.</p>
+          <label class="opcion"><input type="checkbox" name="confirmar" value="si" required> <span>Sí, quiero eliminar este trabajo</span></label>
+          <div class="botones-caja"><button class="boton boton--peligro" type="submit">Eliminar</button></div>
+        </form>
+
     </main>
 <?php require RAIZ . '/php/marcos/cerrar.php'; ?>

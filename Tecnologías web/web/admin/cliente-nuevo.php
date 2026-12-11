@@ -4,13 +4,18 @@
 require __DIR__ . '/../php/arranque.php';
 $base = '../';   // ruta hasta web/ para enlaces, estilos e imágenes
 
+/* Si se ha enviado el formulario: se valida, se da de alta y se pasa a su
+   página de edición (php/panel-formularios.php). Si no, se enseña la página. */
+require RAIZ . '/php/panel-formularios.php';
+procesar_formulario_panel('clientes', true);
+
 $pagina = [
   'titulo'      => 'Nuevo cliente | Hermagas SL',
   'descripcion' => '',
   'marco'       => 'panel-admin',
   'pagina'      => 'cliente-nuevo',
   'seccion'     => 'clientes',
-  'guiones'     => ['datos.js', 'maquinas.php', 'datos-panel.js', 'panel.js', 'validacion.js'],
+  'guiones'     => ['panel.js', 'validacion.js'],
 ];
 require RAIZ . '/php/marcos/abrir.php';
 ?>
@@ -18,7 +23,8 @@ require RAIZ . '/php/marcos/abrir.php';
         <p class="panel__migas"><a href="clientes.php">Clientes registrados</a> <span class="icono icono-siguiente" aria-hidden="true"></span> <span>Nuevo cliente</span></p>
         <div class="panel__cabecera"><h1>Nuevo cliente</h1></div>
         <p class="panel__entrada">Alta de un cliente que ha llamado o ha venido al taller.</p>
-        <form action="#" method="post" data-validar data-correcto="Datos correctos. Se guardarán cuando esté programado el servidor.">
+        <form method="post" data-validar data-servidor data-formulario="clientes">
+          <?= campo_token() ?>
           <p class="aviso con-margen" role="alert" hidden></p>
           <div class="panel__columnas">
             <div class="panel__apilado">

@@ -24,6 +24,10 @@ $CONFIG = [
   /* Nombres con los que se abre la web (php/funciones.php, origen()).
      Uno distinto en la cabecera Host no se escribe en la página. */
   'dominios' => ['localhost', '127.0.0.1', '[::1]', 'hermagas.ct.ws', 'www.hermagas.ct.ws'],
+  /* Clave secreta de la pasarela de pago simulada (php/compra.php): con
+     ella se firma la respuesta del «banco». Esta es solo para el ordenador
+     de desarrollo; en el hosting se pone otra en config.local.php. */
+  'pasarela_clave' => 'clave-de-pruebas-solo-para-xampp',
 ];
 
 if (is_file(__DIR__ . '/config.local.php')) {
