@@ -302,8 +302,9 @@ Informe: `SP6-Servidores.tex` (PDF en `build/SP6-Servidores.pdf`), empezado el 2
       faltan los otros dos (instrucciones en Guia-Equipo.tex, apartado «El servidor de desarrollo: XAMPP»).
 - [ ] Publicar la web del cliente en uno de los servidores de desarrollo y diseñar un procedimiento
       para que **todos los miembros** puedan actualizarla. Procedimiento hecho (SP6, apartado 8:
-      git + FTP al hosting gratuito como servidor común). Falta publicarla y decidir quién tiene la
-      cuenta del hosting y dar acceso al repositorio de GitHub a Natalia y Pablo.
+      git + FTP al hosting gratuito como servidor común). Cuenta del hosting: Pablo (decisión del
+      grupo del 11/12/2026), que también la sube. Falta publicarla y dar acceso al repositorio de
+      GitHub a Natalia y Pablo.
 - [x] Informe: tipos de servidor que se pueden contratar (compartido, VPS, dedicado, cloud) y
       servicios habituales de un hosting comercial (dominios, copias de seguridad, cloud…) que debe
       conocer el cliente. (SP6, apartado 9)

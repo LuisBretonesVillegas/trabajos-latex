@@ -594,7 +594,9 @@ El código se comparte con \textbf{git} (repositorio en GitHub) y la versión co
 
 Reglas: solo se publica lo que ya está en git (así cualquiera puede rehacer la versión común), y si la web publicada falla, se vuelve a subir la versión anterior desde git.
 
-\todo{FALTA: decidir quién tiene la cuenta del hosting y el acceso FTP, y dar acceso al repositorio de GitHub a Natalia y Pablo (hoy está en la cuenta de Luis, junto con trabajos de otras asignaturas; alternativa: un repositorio solo para la web)}
+La cuenta del hosting y el acceso FTP los tiene Pablo Pastor Salmerón (decisión del grupo del 11/12/2026): él se encarga del hosting y es quien publica. Los demás le avisan en el grupo cuando haya cambios en git listos para subir.
+
+\todo{FALTA: dar acceso al repositorio de GitHub a Natalia y Pablo (hoy está en la cuenta de Luis, junto con trabajos de otras asignaturas; alternativa: un repositorio solo para la web)}
 
 % ---------------------------------------------------------------
 \section{Qué se puede contratar y qué servicios ofrece un hosting}
@@ -738,7 +740,7 @@ El enunciado dice «en su caso, contratar el hosting». El equipo decidió el 23
 Pasos para alojarla:
 
 \begin{enumerate}
-  \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace un miembro del equipo: es una cuenta a su nombre).
+  \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace Pablo, que se encarga del hosting: es una cuenta a su nombre).
   \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. No se importa el fichero tal cual, sino la copia que escribe \nolinkurl{bd/preparar-hosting.js}: sin las líneas que crean y borran la base de datos (en un hosting compartido la crea el panel, con el nombre que él decide, y no hay permiso para crearla ni borrarla) y borrando antes las tablas, para poder importarla de nuevo encima. Cada tabla declara su codificación (\texttt{utf8mb4}), porque la base de datos de InfinityFree viene en \texttt{latin1}.
   \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, con la depuración apagada, con una clave propia y al azar para firmar los pagos de la pasarela (\texttt{pasarela\_clave}). La lista \texttt{dominios} de \nolinkurl{php/config.php} ya incluye \texttt{hermagas.ct.ws}; si el subdominio que se consiga es otro, hay que añadirlo allí.
   \item Subir el contenido de \nolinkurl{web/} por FTP a la carpeta \nolinkurl{htdocs} de la cuenta.
