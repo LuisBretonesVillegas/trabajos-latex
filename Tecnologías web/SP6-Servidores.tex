@@ -313,7 +313,7 @@ El subproblema 6 pide elegir las tecnologías del lado del servidor y los servid
 \end{longtable}
 \finfilasazules
 
-\textbf{Punto de partida.} En el SP5 la web se programó en HTML, CSS y JavaScript y se eligió Node.js para el servidor. El 23 de noviembre de 2026 los profesores indicaron que el \emph{backend} se haga en \textbf{PHP}, y el equipo lo ha seguido: la web ya funciona con PHP y MariaDB en el servidor de desarrollo, con usuarios, catálogo y cesta conectados a la base de datos. Este informe justifica esa elección y lo que viene después: dónde y cómo se publica.
+\textbf{Punto de partida.} En el SP5 la web se programó en HTML, CSS y JavaScript y se eligió Node.js para el servidor. El 23 de noviembre de 2026 los profesores indicaron que el \emph{backend} se haga en \textbf{PHP}, y el equipo lo ha seguido: la web ya funciona entera con PHP y MariaDB en el servidor de desarrollo (a 11/12/2026: usuarios, catálogo, cesta, compra con pago, área del cliente y panel del Administrador; el detalle, en el informe del SP7). Este informe justifica esa elección y lo que viene después: dónde y cómo se publica.
 
 % ---------------------------------------------------------------
 \section{Lenguajes del lado del servidor y frameworks}
@@ -740,9 +740,9 @@ Pasos para alojarla:
 \begin{enumerate}
   \item Crear la cuenta en InfinityFree y una web con un subdominio gratuito (lo hace un miembro del equipo: es una cuenta a su nombre).
   \item Crear la base de datos en su panel e importar \nolinkurl{bd/hermagas.sql} con su phpMyAdmin. No se importa el fichero tal cual, sino la copia que escribe \nolinkurl{bd/preparar-hosting.js}: sin las líneas que crean y borran la base de datos (en un hosting compartido la crea el panel, con el nombre que él decide, y no hay permiso para crearla ni borrarla) y borrando antes las tablas, para poder importarla de nuevo encima. Cada tabla declara su codificación (\texttt{utf8mb4}), porque la base de datos de InfinityFree viene en \texttt{latin1}.
-  \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, y con la depuración apagada.
+  \item Escribir \nolinkurl{php/config.local.php} con los datos de conexión que da el panel (servidor, usuario, contraseña y nombre de la base de datos), siguiendo \nolinkurl{config.local.ejemplo.php}, con la depuración apagada, con una clave propia y al azar para firmar los pagos de la pasarela (\texttt{pasarela\_clave}). La lista \texttt{dominios} de \nolinkurl{php/config.php} ya incluye \texttt{hermagas.ct.ws}; si el subdominio que se consiga es otro, hay que añadirlo allí.
   \item Subir el contenido de \nolinkurl{web/} por FTP a la carpeta \nolinkurl{htdocs} de la cuenta.
-  \item Activar el certificado SSL gratuito y comprobar la web: catálogo, entrar con un usuario de prueba y la cesta.
+  \item Activar el certificado SSL gratuito y comprobar la web: catálogo, entrar con un usuario de prueba, la cesta, una compra con la tarjeta de prueba y el panel del Administrador.
 \end{enumerate}
 
 \textbf{Estado}: \todo{FALTA: crear la cuenta de InfinityFree, publicar la web y poner aquí su dirección}

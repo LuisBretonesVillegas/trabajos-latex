@@ -303,7 +303,7 @@ El subproblema 5 pide pasar el diseño de la web de Hermagas SL (árboles, diagr
 
 El documento es a la vez el \textbf{Entregable 5} (análisis de los \emph{stacks} tecnológicos) y el \textbf{cuaderno de trabajo} de la programación: cada tanda de páginas que se programa se anota en el registro de la \cref{sec:sp5-registro}, y la \cref{sec:sp5-implementacion} dice en todo momento qué páginas están hechas y cuáles faltan. El código está en la carpeta \nolinkurl{web/}, junto a este documento.
 
-\textbf{Estado a 30 de noviembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas, y la web se puede ver en español o en inglés. Por indicación de los profesores, el \emph{backend} se hace en PHP con MySQL (\cref{sec:sp5-stack-hermagas}), y ya está empezado: las páginas son \texttt{.php}, se entra y se crea cuenta de verdad, el catálogo, los servicios y los trabajos salen de la base de datos, la cesta guarda los artículos y la solicitud de presupuesto se guarda. Falta la compra con pago, los formularios del panel y los listados del panel y del área del cliente (\cref{sec:sp5-siguientes}).
+\textbf{Estado a 11 de diciembre de 2026:} están programadas las \num{46} páginas de los tres perfiles (Visitante, Cliente registrado y Administrador), con sus formularios, sus filtros, sus menús y sus capas, y la web se puede ver en español o en inglés. Por indicación de los profesores, el \emph{backend} se hace en PHP con MySQL (\cref{sec:sp5-stack-hermagas}), y \textbf{toda la web funciona ya con la base de datos}: entrar y crear cuenta, catálogo, cesta, presupuestos, compra con pago con tarjeta (pasarela simulada), área del cliente, formulario de contacto y el panel del Administrador con altas, ediciones, borrados y listados. La capa de datos se explica en el informe del SP7. Queda lo de la \cref{sec:sp5-siguientes}.
 
 % ---------------------------------------------------------------
 \section{Tecnologías nativas del frontend}
@@ -498,7 +498,7 @@ Es decir, \textbf{LAMP con frontend nativo}: Linux, Apache, MySQL y PHP en el se
   \nolinkurl{js/textos.php} & Idioma de la página, traducciones y función \texttt{t()} para el JavaScript. Se carga el primero. \\
   \nolinkurl{js/maquinas.php} & Lista de las máquinas publicadas, escrita por el servidor desde la base de datos en el idioma de la página. \\
   \nolinkurl{js/datos.js} & Textos de los valores cerrados de la base de datos (tipos, estados, modalidades). \\
-  \nolinkurl{js/datos-panel.js} & Presupuestos, pedidos, clientes, alquileres, trabajos y servicios de ejemplo para el panel, hasta que sus listados salgan de la base de datos. \\
+  \nolinkurl{js/datos-panel.js} & Datos de ejemplo del panel. Desde el 11/12/2026 no lo usa ninguna página (los listados salen de la base de datos); se puede borrar. \\
   \nolinkurl{js/sitio.js} & Comportamiento común del sitio: menús, capas, \emph{cookies} y tarjeta de máquina. \\
   \nolinkurl{js/inicio.js} & Carrusel de máquinas destacadas. \\
   \nolinkurl{js/catalogo.js} & Filtros, orden y paginación del catálogo. \\
@@ -566,7 +566,7 @@ La numeración es la de los árboles de contenidos del subproblema 4.
 \end{longtable}
 \finfilasazules
 
-\textbf{Qué funciona y qué falta.} Funciona todo lo que ocurre en el navegador: la navegación completa sin enlaces rotos, los menús y las capas, los filtros del catálogo y de los listados, la galería y el cálculo del importe de las fichas, la validación de todos los formularios y el relleno de los formularios de «Editar». Con el servidor PHP funcionan ya: entrar, crear cuenta y salir; los paneles, que solo se abren con el rol correcto; el catálogo, la ficha de máquina, los servicios y los trabajos de Inicio, leídos de la base de datos; añadir y quitar artículos de la cesta; y la solicitud de presupuesto, que se guarda. Falta lo que corresponde a los subproblemas siguientes: los pasos de entrega, datos y pago de la compra, el formulario de contacto, «Mi cuenta», los formularios del panel (que todavía no guardan) y los listados del panel y del área del cliente, que enseñan datos de ejemplo.
+\textbf{Qué funciona y qué falta.} Funciona todo lo que ocurre en el navegador: la navegación completa sin enlaces rotos, los menús y las capas, los filtros del catálogo y de los listados, la galería y el cálculo del importe de las fichas, y la validación de todos los formularios. Con el servidor PHP funciona todo lo que guarda o lee datos: entrar, crear cuenta y salir; los paneles, que solo se abren con el rol correcto; el catálogo, las fichas, los servicios y los trabajos; la cesta, la solicitud de presupuesto y la compra con pago (entrega, datos y pasarela de pago simulada); el formulario de contacto; el área del cliente (presupuestos, pedidos y «Mi cuenta»); y el panel del Administrador, cuyos formularios de «Editar» se rellenan pidiendo el registro al servidor por AJAX. No funciona el envío de correos: la web no manda ninguno.
 
 \subsection{Del mockup al código}
 \label{sec:sp5-mockup-codigo}
@@ -618,6 +618,7 @@ El \emph{frontend} se programó preparado para conectarlo al servidor, y eso ha 
   \item La dirección de cada máquina se genera con una función \texttt{slug} a partir de su nombre, como indica el comentario de la base de datos, en lugar de guardarla. Desde que los datos son reales lleva también el número de la máquina, porque hay dos con el mismo nombre.
   \item Solo se muestran las máquinas con \texttt{estado\_publicacion = 'publicada'}; ahora lo filtra la consulta del servidor.
   \item Los formularios que guardan datos llevan el atributo \texttt{data-servidor}: el navegador los valida, los envía, y \nolinkurl{js/validacion.js} pone junto a cada campo los errores que devuelva el servidor, con el mismo aspecto que los suyos.
+  \item Los formularios de «Editar» del panel se rellenaban con datos de ejemplo; desde el 11/12/2026 piden la lista y el registro elegido con \texttt{fetch} a \nolinkurl{admin/api.php}, que responde en JSON (AJAX), y la misma función de antes los pone en cada campo por su nombre.
 \end{itemize}
 
 % ---------------------------------------------------------------
@@ -705,7 +706,10 @@ Un filtro tiene dos partes: \textbf{limpiar} (dejar el dato en un formato único
   Fechas & Ninguna & Fecha válida, no anterior a hoy, y la final no anterior a la inicial & --- \\
   Importe (panel) & Quitar espacios, el signo € y los puntos de millar; coma decimal a punto & Número con dos decimales como mucho & Hasta 12 \\
   Año de la máquina & Quitar espacios & Entre 1950 y el año que viene & 4 \\
-  Fotos (panel) & --- & Como mucho 8 (4 en un trabajo), JPG o PNG, hasta 5 MB cada una & --- \\
+  Fotos (panel) & --- & Como mucho 8 (4 en un trabajo), JPG o PNG, hasta 5 MB cada una. El servidor comprueba además que el contenido es de verdad una imagen & --- \\
+  Número de tarjeta (pago) & Quitar espacios y guiones & 13 a 19 cifras y dígito de control correcto (algoritmo de Luhn) & Hasta 23 \\
+  Caducidad (pago) & Quitar espacios & Forma MM/AA y no caducada & 5 \\
+  CVV (pago) & Quitar espacios & 3 o 4 cifras & 4 \\
   Listas y opciones & --- & Hay que elegir una opción de la lista & --- \\
 \end{longtable}
 \finfilasazules
@@ -807,7 +811,8 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   Exposición de información & Errores, versiones y ficheros internos que ayudan a preparar un ataque & Errores de PHP solo en el ordenador de desarrollo, sin \texttt{X-Powered-By}, sin listado de carpetas y \nolinkurl{php/} cerrada al navegador. Los parámetros de la dirección solo se aceptan como texto (\texttt{parametro()}), nunca como lista & Hecho \\
   Cabecera \texttt{Host} falseada & Mandar otro nombre de servidor para que la página escriba enlaces a una web ajena (envenenar una caché intermedia) & Las direcciones completas (\texttt{hreflang}) solo usan los dominios de la configuración (\texttt{origen()}) & Hecho \\
   Inyección de SQL & Escribir código SQL en un campo para leer o borrar la base de datos & Sentencias preparadas con PDO: los datos van aparte del texto de la consulta, nunca pegados en él & Hecho \\
-  Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios de la cesta con los de la base de datos y comprueba que el pedido es del cliente & Hecho en el catálogo, la ficha, los listados y la cesta; falta en pedidos \\
+  Parámetros manipulados & Cambiar a mano la dirección o los campos ocultos (otro tipo, otro precio, otro pedido) & Listas cerradas de valores. El servidor recalcula los precios de la cesta y el importe del pago con los de la base de datos, y cada consulta del área del cliente va filtrada por su cuenta: cambiar el número de un presupuesto o de un pedido en la dirección no enseña el de otro & Hecho \\
+  Pago falseado & Cambiar en la dirección la respuesta del banco («denegado» por «aceptado») o repetirla para crear dos pedidos & La respuesta de la pasarela va firmada con HMAC-SHA256 y una clave secreta, como en Redsys; la referencia del pago tiene que ser la de la sesión y se borra al usarla. De la tarjeta solo se guardan las cuatro últimas cifras & Hecho \\
   CSRF & Una web ajena envía un formulario en nombre del usuario que tiene la sesión abierta & \emph{Token} secreto en cada formulario, comparado en el servidor, y \emph{cookie} de sesión \texttt{SameSite} & Hecho \\
   Robo de contraseñas & Leer las contraseñas de la base de datos o por el camino & Guardarlas cifradas con bcrypt (\texttt{password\_hash}), nunca en claro. HTTPS en toda la web & Hecho el cifrado; HTTPS, al publicar \\
   Fuerza bruta & Probar miles de contraseñas & Mínimo de 8 caracteres con letras y números. En el servidor, en 15 minutos y contados en la base de datos: como mucho 5 fallos contra un usuario desde una misma IP, 20 desde una IP y 50 contra un usuario en total. El intento se anota antes de comprobarlo, para que no se cuelen intentos simultáneos (\cref{sec:sp5-intrusion}) & Hecho \\
@@ -815,8 +820,8 @@ La regla general es \textbf{no fiarse nunca de la información de entrada}: form
   Enumeración de usuarios & Averiguar qué correos tienen cuenta por el mensaje de error o por lo que tarda la respuesta & Mismo mensaje para «usuario no existe» y «contraseña incorrecta», y mismo tiempo: la contraseña se comprueba siempre con bcrypt, contra un \emph{hash} falso si el usuario no existe & Hecho \\
   Condiciones de carrera & Lanzar muchas peticiones a la vez para que todas pasen una comprobación antes de que se anote la primera & Límite de intentos atómico (ver «Fuerza bruta»). En el alta, el correo y el CIF son \texttt{UNIQUE} y el error de la base de datos se convierte en el aviso de «ya existe» & Hecho \\
   Robo de sesión & Usar la \emph{cookie} de sesión de otro & \emph{Cookie} \texttt{HttpOnly}, \texttt{SameSite} y, con HTTPS, \texttt{Secure}; identificador nuevo al entrar y al salir; cierre tras \qty{2}{\hour} sin actividad & Hecho \\
-  Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprobará el contenido real, cambiará el nombre y lo guardará donde no se pueda ejecutar & Hecho en el navegador; servidor, al conectar el panel \\
-  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto en «Crear una cuenta» y «Solicitar presupuesto»; para pedir presupuesto hay que tener cuenta & Hecho \\
+  Subida de ficheros & Subir un programa en lugar de una foto (panel del Administrador) & En el navegador se limita el número, el tipo (JPG o PNG) y el tamaño. El servidor comprueba que el contenido es de verdad una imagen (\texttt{getimagesize}), le pone un nombre al azar y la guarda en \nolinkurl{img/subidas/}, donde un \nolinkurl{.htaccess} impide ejecutar nada & Hecho \\
+  Envíos automáticos (\emph{spam}) & Programas que rellenan los formularios & Campo trampa oculto en «Crear una cuenta», «Solicitar presupuesto» y el formulario de contacto; para pedir presupuesto hay que tener cuenta & Hecho \\
   Acceso al panel & Entrar en \nolinkurl{/admin/} o en \nolinkurl{/cliente/} sin permiso & Comprobar la sesión y el rol en cada página de los paneles. \texttt{noindex} para que no salga en buscadores & Hecho \\
 \end{longtable}
 \finfilasazules
@@ -1061,6 +1066,10 @@ En la revisión de la primera sesión del SP6 el profesor pidió el idioma junto
   30/11/2026 & \textbf{Informe al día.} Este documento se actualiza con el cambio a PHP: \emph{stack}, organización del código, marcos, estado de las páginas, filtros en el servidor y estado de las medidas de seguridad. \\
   30/11/2026 & \textbf{Web en español e inglés} (\cref{sec:sp5-idioma}): selector ES/EN, textos fijos con \texttt{t()} y un diccionario, mensajes de los formularios traducidos en el navegador y en el servidor, precios y fechas con el formato de cada idioma, \texttt{lang} y \texttt{hreflang}. El idioma se guarda en la sesión, en una \emph{cookie} y en la cuenta del cliente. Probado con 60 comprobaciones automáticas y capturas a \qty{1280}{\px} y \qty{360}{\px}. En el móvil, WhatsApp sale de la cabecera para que quepa el selector. \\
   30/11/2026 & \textbf{Prueba de intrusión con Claude-Red, tercera ronda} (\cref{sec:sp5-intrusion}). Seis fallos encontrados y arreglados: carreras en el límite de intentos y en el alta, bloqueo de la cuenta de otro, enumeración de usuarios por el tiempo de respuesta, \texttt{volver[]} en las páginas de acceso y cabecera \texttt{Host} falseada. Tabla de medidas de seguridad al día. \\
+  11/12/2026 & \textbf{Panel del Administrador con la base de datos.} Altas, «Editar o eliminar» (borrado con confirmación; si el registro está en un pedido, se avisa), responder y cerrar presupuestos, cambiar el estado de los pedidos, alquileres y subida de fotos comprobadas en el servidor. Listados y contadores reales. Los formularios de «Editar» piden el registro por AJAX en JSON. \\
+  11/12/2026 & \textbf{Compra y pago.} Pasos de entrega y datos, pasarela de pago simulada que imita a Redsys (respuesta firmada) y venta anotada en la base de datos. Filtros nuevos: número de tarjeta, caducidad y CVV. \\
+  11/12/2026 & \textbf{Área del cliente y contacto.} Mis presupuestos (aceptar, rechazar, pedir otro y pagar), mis pedidos con el seguimiento y «Mi cuenta» (datos y contraseña). Formulario «Escríbanos» en Contacto, que el Administrador lee en la portada del panel. \\
+  11/12/2026 & \textbf{Pruebas.} Cada camino, con peticiones automáticas contra XAMPP: altas, cambios y borrados de cada tabla, una foto falsa, borrar algo en uso, la API sin sesión, tarjeta denegada, firma cambiada, recargar tras pagar, el presupuesto de otro cliente y el formulario de contacto con robot y con \texttt{<script>}. \\
 \end{longtable}
 \finfilasazules
 
@@ -1068,7 +1077,7 @@ En la revisión de la primera sesión del SP6 el profesor pidió el idioma junto
 \label{sec:sp5-siguientes}
 
 \begin{enumerate}
-  \item \textbf{Terminar el backend en PHP y MySQL} (SP7): compra con pago con tarjeta, formularios y listados del panel, «Mis presupuestos» y «Mis pedidos» del cliente, «Mi cuenta» y formulario de contacto; y las medidas de seguridad pendientes (\cref{tab:sp5-seguridad}).
+  \item \textbf{Correos}: avisar al cliente por correo de la respuesta a su presupuesto y de su pedido (hoy tiene que entrar en su área).
   \item \textbf{Revisar las traducciones al inglés} con alguien que domine el idioma.
   \item \textbf{Publicar la web} en el hosting y servirla con HTTPS (SP6).
   \item \textbf{Datos reales de Hermagas}: teléfono, correo, dirección, horario, razón social y CIF. Hoy son los de relleno del mockup; en los textos legales están marcados como «pendiente».
