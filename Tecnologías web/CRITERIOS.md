@@ -354,31 +354,37 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 - [x] Guardar los usuarios y sus perfiles de acceso, y distinguirlos al iniciar sesión
       (Visitante, Cliente registrado, Administrador). `php/usuarios.php`, 23/11/2026.
 - [x] Guardar los usuarios nuevos que se registren (`acceso.php` y `acceso-cesta.php`, 23/11/2026).
-- [ ] Dar de alta productos (máquinas, servicios, trabajos…).
-- [ ] Recuperar información para editarla y volver a guardarla.
-- [ ] Recuperar información para hacer listados (productos, clientes, etc.). Hecho en la parte
-      pública (catálogo, servicios, trabajos: `php/catalogo.php`, 23/11/2026); faltan los del panel.
+- [x] Dar de alta productos (máquinas con fotos, servicios, trabajos, clientes y alquileres):
+      panel del Administrador, `php/panel.php` y `php/panel-formularios.php` (11/12/2026).
+- [x] Recuperar información para editarla y volver a guardarla (y borrarla): «Editar…» del panel,
+      con el registro pedido por AJAX a `admin/api.php` (11/12/2026).
+- [x] Recuperar información para hacer listados (productos, clientes, etc.): parte pública
+      (`php/catalogo.php`, 23/11/2026) y listados del panel y del área del cliente (11/12/2026).
 
 ### Acciones que pide el enunciado
 
-- [ ] Buscar las aplicaciones de bases de datos disponibles y elegir una compatible con el resto
-      de tecnologías. Elegida **MariaDB** (la de XAMPP, compatible con MySQL); falta la comparativa
-      para el PowerPoint.
-- [ ] Diseñar la estructura de la base de datos con los requisitos del cliente (revisar
-      `HermagasSLTW.sql` contra las 46 páginas).
+- [x] Buscar las aplicaciones de bases de datos disponibles y elegir una compatible con el resto
+      de tecnologías. Elegida **MariaDB**; comparativa de siete sistemas en `SP7-BaseDatos.tex`
+      (apartado 2) y en el PowerPoint (11/12/2026).
+- [x] Diseñar la estructura de la base de datos con los requisitos del cliente: v2 de 25 tablas,
+      repasada contra las 46 páginas (`SP7-BaseDatos.tex`, apartado 3). `HermagasSLTW.sql` del
+      profesor no está en el proyecto: se partió de la del grupo (`bd/hermagas-original.sql`).
 - [x] Diseñar la base de datos para una web **en varios idiomas**: tabla `idiomas` y tablas
       `*_textos` por idioma en `bd/hermagas.sql` (23/11/2026). Idiomas: español e inglés.
-- [ ] Definir la lógica y el acceso a la base de datos del **carrito de la compra**. Fase 4
-      (23/11/2026): cesta en la sesión (`php/cesta.php`, `cesta-anadir.php`, `cesta.php`) y
-      solicitud de presupuesto guardada en `datos`, `presupuestos` y `datos_items`
-      (`cesta-presupuesto.php`). Falta la compra (fase 5) y contarlo en el PowerPoint.
-- [ ] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**.
+- [x] Definir la lógica y el acceso a la base de datos del **carrito de la compra**: cesta en la
+      sesión y solicitud de presupuesto (23/11/2026); compra en cuatro pasos (11/12/2026).
+      Protocolo en `SP7-BaseDatos.tex` (apartado 6) y en el PowerPoint.
+- [x] Programar el **pago** con los medios más habituales, **al menos con tarjeta de crédito**:
+      pasarela simulada tipo Redsys con respuesta firmada HMAC-SHA256 (`php/compra.php`,
+      `pasarela/`, `cesta-pago.php`, 11/12/2026). Medios de pago comparados en el informe
+      (apartado 7.1): solo se programa tarjeta.
 - [x] Reordenar una lista de productos por varios criterios **sin consultar la base de datos**:
-      la lista llega entera con `js/maquinas.php` y `catalogo.js` ordena y filtra en el navegador
-      (comprobado y documentado en la guía, 23/11/2026). Falta contarlo en el PowerPoint.
+      la lista llega entera con `js/maquinas.php` y `catalogo.js` ordena y filtra en el navegador.
+      Informe, apartado 8, y PowerPoint.
 - [x] Buscar cómo abrir una sesión para comunicar la capa lógica con la base de datos: PDO con
-      consultas preparadas, en `web/php/bd.php` (23/11/2026). Falta explicarlo en el PowerPoint.
-- [ ] Programar toda la capa lógica para cumplir todos los requisitos del cliente.
+      consultas preparadas, en `web/php/bd.php`. Informe, apartado 5, y PowerPoint.
+- [x] Programar toda la capa lógica para cumplir todos los requisitos del cliente: panel,
+      compra y pago, área del cliente y formulario de contacto (11/12/2026). No se mandan correos.
 
 ### Decisiones del grupo para el SP6 y el SP7 (23/11/2026)
 
@@ -400,17 +406,19 @@ no está en el proyecto) y su diagrama `Hermagas Diagrama.png`.
 
 ### Entregables
 
-- [ ] PowerPoint: bases de datos disponibles y su comparación; protocolo del carrito y del pago
+- [x] PowerPoint: bases de datos disponibles y su comparación; protocolo del carrito y del pago
       (incluidos los medios de pago); estructura de base de datos para web multiidioma.
-- [ ] Capa de lógica y de datos del cliente programada.
+      `presentaciones/SP7-Base-de-datos-y-pago.pptx` (17 diapositivas, con notas), generado con
+      `codigo/sp7-presentacion.js` (11/12/2026). Informe: `SP7-BaseDatos.tex`.
+- [x] Capa de lógica y de datos del cliente programada (11/12/2026).
 - [ ] Publicado en el portafolio como máximo **7 días después** de cada sesión.
 
 ### Resultados de aprendizaje comprobables (SP6 y SP7)
 
-- [ ] Aportar e investigar nuevas fuentes de información (bibliografía en cada informe).
-      Hecho en el SP6 (apartado 14); falta el del SP7.
-- [ ] Identificar y justificar los puntos fuertes y débiles de la solución.
-      Hecho en el SP6 (apartado 13); falta el del SP7.
+- [x] Aportar e investigar nuevas fuentes de información (bibliografía en cada informe).
+      SP6, apartado 14; SP7, apartado 11.
+- [x] Identificar y justificar los puntos fuertes y débiles de la solución.
+      SP6, apartado 13; SP7, apartado 10.
 
 ## EVALUACIÓN FINAL (hoja de evaluación del profesor, recibida el 30/11/2026)
 
@@ -437,15 +445,15 @@ Total 70 %. En «Programación de valor añadido» se valoran **solo 5 de las 8 
 y 0 en WAI, PDF y cita; **pendiente de que el grupo lo confirme**): responsive, pago del carrito,
 multi-idioma, cookies y política de privacidad, y AJAX con JSON.
 
-Estado según el repositorio (30/11/2026):
+Estado según el repositorio (actualizado el 11/12/2026):
 
 - [ ] MVC (0 %): no puntúa. La web separa datos (`php/catalogo.php`, `php/cesta.php`…), lógica y
       páginas, pero no es MVC estricto. No hace falta cambiarlo.
 - [x] Filtros con mensajes orientativos: todos los formularios, en el navegador (`js/validacion.js`)
       y en el servidor (`php/validacion.php`), con el motivo y un ejemplo. SP5, apartado 5.
-- [ ] **Administrador: alta, modificación, borrado y listados con criterios.** Las páginas y los
-      listados con filtros existen, pero **los formularios del panel no guardan** (datos de ejemplo,
-      `datos-panel.js`) y **no hay operaciones de borrado** en el menú lateral. Pendiente (SP7).
+- [x] **Administrador: alta, modificación, borrado y listados con criterios** (11/12/2026): altas
+      de cada colección, «Editar o eliminar…» en el menú lateral (borrado con confirmación; los
+      pedidos solo cambian de estado), listados con filtros y buscador, todo contra la base de datos.
 - [ ] **5 elementos de seguridad de la lista de clase.** Hechos al menos 8 (SP5, apartado 7):
       consultas preparadas (PDO), escapado contra XSS, token CSRF, contraseñas con bcrypt, cookie de
       sesión HttpOnly/SameSite, identificador nuevo al entrar, límite de intentos, mismo mensaje de
@@ -457,11 +465,12 @@ Estado según el repositorio (30/11/2026):
       tiempo, `volver[]`, cabecera `Host`). **Falta cotejarlos con la lista de clase**,
       que no está en el proyecto.
 - [x] *Responsive*: escritorio y móvil (SP5, apartado 4.5); comprobado a 1280 y 360 px.
-- [ ] *Pago del carrito y anotación de la venta*: pendiente (SP7, fase 5: pasarela simulada).
+- [x] *Pago del carrito y anotación de la venta* (11/12/2026): pasarela simulada y venta anotada
+      en `datos`, `pedidos`, `datos_items`, `alquileres` y `pagos` en una transacción.
 - [x] *Multi-idioma*: base de datos multiidioma y selector ES/EN (30/11/2026).
 - [x] *Cookies y Política de Privacidad*: aviso de cookies con elección, «Configurar cookies» en el
       pie, política de privacidad y de cookies en `legal.php` (datos que se piden, para qué,
       plazos y derechos). Cookies reales: sesión e idioma. Datos de la empresa aún de relleno.
-- [ ] *AJAX y XML/JSON*: **no hay todavía ninguna petición AJAX** (las listas llegan como guiones
-      `js/*.php`). Pendiente.
+- [x] *AJAX y XML/JSON* (11/12/2026): en «Editar…», «Responder» y «Cambiar estado» del panel, la
+      lista y el registro elegido se piden con `fetch` a `admin/api.php`, que responde en JSON.
 - [ ] Evaluación del cliente (10 %): pendiente.

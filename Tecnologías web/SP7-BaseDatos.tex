@@ -1,0 +1,672 @@
+% Hermagas SL: acceso a la base de datos (capa de lógica y de datos)
+% Tecnologías Web, Subproblema 7, Grupo 12
+% Preámbulo copiado de SP6-Servidores.tex (misma plantilla UAL).
+% Compilar: latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -outdir=build SP7-BaseDatos.tex
+
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  PLANTILLA UAL — estilo de las prácticas de la universidad
+%  Portada con triángulo azul, cabecera con logo, secciones
+%  azules, "Cuadro" en tablas, fuente sans.
+%
+%  Los logos de la UAL van en
+%      figuras/LOGO-COMPLETO.png    (portada y pie de página)
+%      figuras/LOGO-ENCABEZADO.png  (cabecera)
+%  Si no existen, la plantilla compila igual y deja un hueco.
+% ============================================================
+
+% ---- Idioma y codificación ----
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+% OJO: `es-tabla` cambia "Cuadro" por "Tabla"; el original usa "Cuadro", así
+% que NO se pone. `es-nosectiondot` quita el punto tras el número en el índice.
+\usepackage[spanish,es-noquoting,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---- Fuente sans (la del original) ----
+% OJO: `sfdefault` solo asigna Source Sans a \sffamily, no cambia la familia
+% por defecto (el cuerpo seguía saliendo en serif). La opción correcta es
+% `default`. `sourcesanspro` está obsoleto: el paquete ahora es `sourcesans`.
+\usepackage[default]{sourcesans}
+
+% ---- Color corporativo ----
+\usepackage[table]{xcolor}
+\definecolor{ualazul}{RGB}{31,86,161}
+\definecolor{ualgris}{RGB}{85,95,110}
+% Tonos de las tablas: filas alternas y franja de bloque
+\colorlet{filaazul}{ualazul!9}
+\colorlet{bloqueazul}{ualazul!24}
+
+% ---- Matemáticas y unidades ----
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+% mode = text: las cifras salen con la misma letra que el texto (sin esto,
+% los precios y porcentajes salían en la fuente matemática, con serifa)
+\sisetup{locale = DE, per-mode = symbol, mode = text}
+\DeclareSIUnit\px{px}
+% Euro para los precios: \qty{47.97}{\eur}. OJO: la fuente Source Sans no
+% trae el símbolo € y LaTeX lo «finge» superponiendo caracteres; eso choca
+% con las filas de color de las tablas y la compilación revienta. eurosym
+% trae el símbolo dibujado.
+\usepackage[gen]{eurosym}
+\DeclareSIUnit\eur{\text{\euro}}
+
+% ---- Tablas y figuras ----
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=ualazul}]{caption}
+
+% Columna de párrafo alineada a la izquierda (tablas largas)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Filas alternas en azul claro (se activa dentro del grupo de cada tabla)
+% Separación entre columnas de las tablas, como en el SP4
+\setlength{\tabcolsep}{4pt}
+\newcommand{\filasazules}{\rowcolors{1}{white}{filaazul}}
+% OJO: \rowcolors y el color de la última fila son globales aunque se usen
+% dentro de un grupo. Hay que apagarlos tras cada tabla o dejan un parche
+% blanco en el nodo raíz de los árboles (forest compone los nodos con tabular).
+\makeatletter
+\newcommand{\finfilasazules}{\global\@rowcolorsfalse
+  \global\let\CT@row@color\relax \global\let\CT@cell@color\relax
+  \global\let\CT@do@color\relax}
+\makeatother
+% Franja de título de bloque en una tabla de 4 columnas; reinicia la alternancia
+\newcommand{\bloque}[1]{%
+  \rowcolor{bloqueazul}\multicolumn{4}{l}{\textbf{#1}\global\rownum=0\relax} \\}
+
+% ---- Código ----
+\usepackage{listings}
+\lstset{
+  basicstyle       = \ttfamily\footnotesize,
+  keywordstyle     = \color{ualazul}\bfseries,
+  commentstyle     = \color{green!40!black}\itshape,
+  stringstyle      = \color{orange!80!black},
+  numbers          = left,
+  numberstyle      = \tiny\color{gray},
+  frame            = single,
+  rulecolor        = \color{gray!40},
+  breaklines       = true,
+  showstringspaces = false,
+  tabsize          = 4,
+  captionpos       = b,
+  % Los ficheros de la web están en UTF-8: listings necesita esta tabla
+  % para las letras con tilde y los signos que no son ASCII.
+  literate         = {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+                     {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+                     {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+                     {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+                     {€}{{\texteuro}}1 {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1 {…}{{\ldots}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+% listings no trae JavaScript ni CSS: definición mínima de cada uno
+\lstdefinelanguage{JavaScript}{
+  keywords    = {const,let,var,function,return,if,else,for,of,in,new,true,false,null,typeof},
+  sensitive   = true,
+  comment     = [l]{//},
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]',
+  morestring  = [b]"
+}
+\lstdefinelanguage{CSS}{
+  sensitive   = true,
+  morecomment = [s]{/*}{*/},
+  morestring  = [b]"
+}
+
+% ---- Gráficos ----
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+
+% ---- Capturas de la web programada ----
+% \captura{fichero}{pie}{etiqueta}: captura del navegador, de figuras/sp5/.
+\newcommand{\captura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{black!20}{white}{\includegraphics[width=0.97\textwidth,height=0.62\textheight,keepaspectratio]{sp5/#1}}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+% ---- Huecos pendientes ----
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ---- Página ----
+\usepackage[a4paper,top=2.8cm,bottom=2.5cm,left=2.5cm,right=2.5cm,
+            headheight=1.6cm,footskip=1.7cm]{geometry}
+
+% ---- Secciones en azul ----
+\usepackage{titlesec}
+\titleformat{\section}
+  {\LARGE\bfseries\color{ualazul}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{ualazul}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ualazul}}{\thesubsubsection}{1em}{}
+% Un título nunca queda solo al pie de la página: si no caben unas líneas
+% de su contenido debajo, salta a la página siguiente (las longtable no
+% respetan el \nopagebreak de titlesec).
+\usepackage{needspace}
+\usepackage{etoolbox}
+% OJO: se usa \Needspace y no \needspace: justo después de una longtable,
+% \needspace mide mal el espacio libre y deja una cabecera de tabla huérfana.
+\preto\section{\Needspace{8\baselineskip}}
+\preto\subsection{\Needspace{12\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+
+% ---- Índice sin puntos de relleno (como el original) ----
+\usepackage{titletoc}
+\titlecontents{section}[0em]
+  {\addvspace{8pt}\bfseries}{\contentslabel{1.6em}}{}{\hfill\contentspage}
+\titlecontents{subsection}[1.6em]
+  {\addvspace{1pt}}{\contentslabel{2.4em}}{}{\hfill\contentspage}
+
+% ---- Listas con cuadraditos ----
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\scriptsize$\blacksquare$}
+% La sublista no se separa del punto que la encabeza (p. ej. el nombre de la página)
+\setlist[itemize,2]{beginpenalty=10000}
+
+% Lista de comprobación
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$}
+
+% Referencia a una pregunta del listado
+\newcommand{\p}[1]{\textcolor{gray}{[P#1]}}
+
+% ---- Párrafos sin sangría y separados (como el original) ----
+\usepackage{parskip}
+% Los nombres de código en \texttt no se parten: se deja estirar un poco la
+% línea para que no se salgan del margen.
+\emergencystretch=3em
+
+% ---- Metadatos del documento ----
+\newcommand{\practica}{SP7: Acceso a la base de datos de Hermagas SL}
+\newcommand{\subtitulo}{Base de datos, capa de lógica, carrito de la compra y pago con tarjeta}
+\newcommand{\asignatura}{Tecnologías Web}
+\newcommand{\grupo}{Grupo 12}
+\newcommand{\fecha}{Diciembre de 2026}
+\newcommand{\integrantes}{Luis Bretones Villegas\\ Natalia Egea Meseguer\\ Pablo Pastor Salmerón}
+
+% ---- Logos ----
+\newcommand{\logoportada}[1]{%
+  \IfFileExists{figuras/LOGO-COMPLETO.png}%
+    {\includegraphics[height=#1]{LOGO-COMPLETO.png}}%
+    {\textcolor{ualgris}{\small [logo UAL]}}%
+}
+\newcommand{\logocabecera}[1]{%
+  \IfFileExists{figuras/LOGO-ENCABEZADO.png}%
+    {\includegraphics[height=#1]{LOGO-ENCABEZADO.png}}%
+    {\textcolor{ualgris}{\small [logo]}}%
+}
+
+% ---- Cabecera y pie ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}{1.4cm}\logocabecera{1.1cm}\end{minipage}%
+  \begin{minipage}{10cm}
+    \textbf{\color{ualazul}\small \practica}\\[-1pt]
+    {\color{ualgris}\footnotesize \asignatura}
+  \end{minipage}}
+\fancyhead[R]{\textbf{\color{ualazul}\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\color{ualazul}\hrule width\headwidth height\headrulewidth}
+\fancyfoot[C]{\logoportada{1.4cm}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Enlaces (números de referencia en azul, como el original) ----
+\usepackage[colorlinks=true,linkcolor=ualazul,citecolor=ualazul,urlcolor=ualazul]{hyperref}
+% `spanish` => "Figura"/"Cuadro" (sin ella cleveref escribe "fig."/"table");
+% `capitalise` para que \cref también salga en mayúscula, como en el original.
+\usepackage[spanish,capitalise]{cleveref}
+\crefname{lstlisting}{Listado}{Listados}
+
+
+\begin{document}
+
+% ============================================================
+%  PORTADA
+% ============================================================
+\pagenumbering{roman}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ualazul]
+      ($(current page.south east)+(0,14.5)$) --
+      (current page.south east) --
+      ($(current page.south east)+(-9.5,0)$) -- cycle;
+    \fill[ualazul]
+      ($(current page.north west)+(2.4,-4.2)$) rectangle
+      ($(current page.north west)+(8.6,-4.55)$);
+  \end{tikzpicture}
+
+  \vspace*{2.8cm}
+  \noindent\logoportada{2.6cm}
+
+  \vspace{4.5cm}
+  \noindent{\Huge\bfseries\color{ualazul} \practica}
+
+  \vspace{0.5cm}
+  \noindent\parbox{12cm}{\raggedright\Large\color{ualazul} \subtitulo}
+
+  \vspace{0.5cm}
+  \noindent{\Large\color{ualazul} \asignatura}
+
+  \vfill
+  \noindent{\large\bfseries\color{ualazul} Integrantes del equipo:}\\[4pt]
+  \noindent{\color{ualgris}\grupo\\ \integrantes\\[4pt] \fecha}
+
+  \vspace{2.5cm}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------
+\section{Qué resuelve este documento}
+\label{sec:sp7-presentacion}
+
+El subproblema 7 pide la \textbf{capa de lógica y la capa de datos} de la web de Hermagas SL: elegir la base de datos, diseñarla con los requisitos del cliente (también para una web en varios idiomas), programar el carrito de la compra y el pago con tarjeta, y conseguir que la web guarde usuarios, dé de alta productos, los recupere para editarlos y haga listados. La \cref{tab:sp7-acciones} relaciona cada punto del enunciado con el apartado que lo resuelve.
+
+\filasazules
+\begin{longtable}{L{9.4cm}L{5.6cm}}
+  \caption{Puntos del enunciado y dónde se resuelven.\label{tab:sp7-acciones}}\\
+  \toprule
+  \rowcolor{white}\textbf{Punto del enunciado} & \textbf{Dónde} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Punto del enunciado} & \textbf{Dónde} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Buscar las bases de datos disponibles, compararlas y elegir una compatible con nuestras tecnologías & \Cref{sec:sp7-comparativa} \\
+  Diseñar la estructura de la base de datos con los requisitos del cliente & \Cref{sec:sp7-estructura} \\
+  Diseñar la base de datos para una web en varios idiomas & \Cref{sec:sp7-idiomas} \\
+  Abrir una sesión para comunicar la capa lógica con la base de datos & \Cref{sec:sp7-pdo} \\
+  Lógica y acceso a la base de datos del carrito de la compra & \Cref{sec:sp7-carrito} \\
+  Programar el pago con los medios más habituales, al menos con tarjeta & \Cref{sec:sp7-pago} \\
+  Reordenar una lista de productos por varios criterios sin consultar la base de datos & \Cref{sec:sp7-reordenar} \\
+  Guardar usuarios y perfiles; dar de alta, editar, borrar y listar; toda la capa lógica & \Cref{sec:sp7-logica} \\
+  Puntos fuertes y débiles; fuentes consultadas & \Cref{sec:sp7-fuertes-debiles,sec:sp7-fuentes} \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Punto de partida.} Al empezar el SP7 la web ya tenía sus 46 páginas en PHP (SP6), y el grupo había escrito una primera base de datos de 15 tablas. Hoy (11 de diciembre de 2026) toda la web funciona contra la base de datos: la parte pública, la compra con pago, el área del cliente y el panel del Administrador.
+
+% ---------------------------------------------------------------
+\section{Bases de datos disponibles y elección}
+\label{sec:sp7-comparativa}
+
+\subsection{Comparativa}
+
+\filasazules
+\begin{longtable}{L{2.3cm}L{2.6cm}L{4.8cm}L{5.3cm}}
+  \caption{Bases de datos que se pueden usar en una web.\label{tab:sp7-bd}}\\
+  \toprule
+  \rowcolor{white}\textbf{Sistema} & \textbf{Tipo y licencia} & \textbf{Características} & \textbf{Para la web de Hermagas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Sistema} & \textbf{Tipo y licencia} & \textbf{Características} & \textbf{Para la web de Hermagas} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  MySQL & Relacional. Libre (GPL) la edición Community; de pago las de empresa (Oracle). & La más extendida en webs con PHP. Transacciones y claves ajenas con el motor InnoDB. & Funcionaría igual que MariaDB; la ofrecen todos los hostings con PHP. \\
+  MariaDB & Relacional. Libre (GPL). & Nació en 2009 como continuación de MySQL, de sus creadores originales. Mismo lenguaje, mismos programas y mismo conector de PHP. & \textbf{Elegida.} Es la que traen XAMPP (10.4) e InfinityFree (11.4). \\
+  PostgreSQL & Relacional. Libre (licencia PostgreSQL). & La más completa en SQL estándar; tipos JSON, extensiones, búsqueda de texto. & Muy buena, pero menos habitual en hostings compartidos baratos y no viene en XAMPP. \\
+  SQLite & Relacional en un fichero, sin servidor. Dominio público. & Nada que instalar; PHP la trae. Una sola escritura a la vez. & Válida para probar; se queda corta con varios usuarios comprando a la vez. \\
+  SQL Server & Relacional. De pago; edición Express gratuita con límites. & Muy integrado con Windows y .NET. & Poco habitual con PHP en hostings compartidos. \\
+  Oracle Database & Relacional. De pago; edición Free con límites. & Grandes empresas, mucha carga. & Desproporcionado para una web de este tamaño. \\
+  MongoDB & NoSQL de documentos (JSON). Licencia SSPL. & Esquema flexible; escala repartiendo datos entre servidores. & Nuestros datos (pedidos, artículos, clientes) son relaciones: encajan mejor en tablas. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Popularidad.} En el ranking DB-Engines de julio de 2026, que mide cuánto se habla de cada sistema y cuánto se busca y se usa, los cuatro primeros son Oracle (1132 puntos), MySQL (846), SQL Server (698) y PostgreSQL (687); SQLite es undécima (94) y MariaDB decimotercera (80). Ese orden de los cuatro primeros no ha cambiado en todo 2026. MariaDB puntúa menos que MySQL porque se la nombra menos, pero se usa igual: muchos hostings «con MySQL» tienen en realidad MariaDB.
+
+\subsection{Elección: MariaDB}
+
+Elegimos \textbf{MariaDB} (decisión del 23/11/2026) porque:
+
+\begin{itemize}
+  \item Es \textbf{compatible} con el resto de tecnologías: PHP la usa con PDO (\cref{sec:sp7-pdo}) igual que MySQL, y la traen XAMPP, nuestro servidor de desarrollo, e InfinityFree, el hosting gratuito. El hosting que recomendamos a Hermagas (Raiola) también la ofrece.
+  \item Es \textbf{relacional}: los presupuestos, pedidos, artículos, pagos y alquileres están relacionados entre sí, y queremos que sea la base de datos la que impida datos incoherentes (claves ajenas, restricciones \texttt{CHECK}, valores únicos), no solo el programa.
+  \item Tiene \textbf{transacciones}: un pedido se guarda entero (pedido, artículos, alquileres y pago) o no se guarda nada.
+  \item Es \textbf{libre y gratuita}, y el lenguaje (SQL) es el que hemos estudiado.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Estructura de la base de datos}
+\label{sec:sp7-estructura}
+
+El grupo partió de la base de datos que escribió a partir del árbol de contenidos (\nolinkurl{bd/hermagas-original.sql}, 15 tablas). Al repasarla contra las 46 páginas y los requisitos del cliente faltaban cosas que la web ya enseñaba: los textos en inglés, las tarifas de los servicios, la conversación de cada presupuesto, los intentos de pago y los mensajes de contacto. La versión 2 (\nolinkurl{bd/hermagas.sql}) tiene \textbf{25 tablas}:
+
+\filasazules
+\begin{longtable}{L{3.2cm}L{5.6cm}L{6.2cm}}
+  \caption{Tablas de la base de datos, por bloque.\label{tab:sp7-tablas}}\\
+  \toprule
+  \rowcolor{white}\textbf{Bloque} & \textbf{Tablas} & \textbf{Para qué (requisito)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Bloque} & \textbf{Tablas} & \textbf{Para qué (requisito)} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Idiomas & \texttt{idiomas} & Web en español e inglés, ampliable (\cref{sec:sp7-idiomas}). \\
+  Usuarios & \texttt{usuarios}, \texttt{clientes}, \texttt{administradores}, \texttt{intentos\_acceso} & Tres perfiles: Visitante (sin fila), Cliente registrado y Administrador. Contraseñas con \emph{bcrypt}; intentos fallidos para frenar ataques. \\
+  Máquinas & \texttt{maquina\_modelos}, \texttt{maquinas}, \texttt{maquina\_textos}, \texttt{maquina\_caracteristicas}, \texttt{caracteristica\_textos}, \texttt{maquina\_fotos} & Catálogo de venta y alquiler: precio de venta, precio por día o «a consultar», hasta 5 características y 8 fotos, estado de publicación. \\
+  Servicios & \texttt{servicios}, \texttt{servicio\_textos}, \texttt{servicio\_tarifas} & Elevación con operador, transporte, reparación y montaje, con sus tarifas (con o sin operador, mínimo del transporte). \\
+  Trabajos & \texttt{trabajos}, \texttt{trabajo\_textos}, \texttt{trabajo\_fotos} & Trabajos realizados que enseña la web. \\
+  Presupuestos y pedidos & \texttt{datos}, \texttt{datos\_items}, \texttt{presupuestos}, \texttt{presupuesto\_mensajes}, \texttt{pedidos} & Un presupuesto o un pedido es una fila de \texttt{datos} (columna \texttt{tipo}); sus artículos van en \texttt{datos\_items} con el precio del momento. \\
+  Pago y alquiler & \texttt{pagos}, \texttt{alquileres} & Cada intento de pago (aceptado o denegado) y el seguimiento de cada máquina alquilada. \\
+  Contacto & \texttt{mensajes\_contacto} & Formulario «Escríbanos» de la página de contacto. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Reglas que vigila la propia base de datos.} Algunas reglas del negocio se escriben en la tabla para que ningún fallo del programa pueda saltárselas:
+
+\begin{itemize}
+  \item Un artículo es una máquina \emph{o} un servicio, nunca los dos (\texttt{CHECK} en \texttt{datos\_items}).
+  \item Un presupuesto solo puede estar en sus estados (pendiente de Hermagas, pendiente del cliente, aceptado, cerrado sin acuerdo) y un pedido en los suyos (pagado, en preparación, entregado).
+  \item Una máquina tiene que tener algún precio o estar marcada «a consultar»; ningún importe es negativo.
+  \item Un presupuesto solo puede convertirse en un pedido (\texttt{UNIQUE}), y una línea de alquiler solo en un alquiler.
+  \item No se puede borrar una máquina o un cliente que aparece en un pedido (clave ajena); el panel lo avisa en lugar de fallar.
+\end{itemize}
+
+\textbf{El precio se copia al pedido.} \texttt{datos\_items.importe\_linea} guarda el precio de cada línea en el momento de pedir. Si Hermagas cambia una tarifa, los pedidos antiguos no cambian.
+
+% ---------------------------------------------------------------
+\section{Base de datos para una web en varios idiomas}
+\label{sec:sp7-idiomas}
+
+Hay tres maneras habituales de guardar textos en varios idiomas:
+
+\filasazules
+\begin{longtable}{L{3.6cm}L{5.6cm}L{5.8cm}}
+  \caption{Diseños para una base de datos multiidioma.\label{tab:sp7-multiidioma}}\\
+  \toprule
+  \rowcolor{white}\textbf{Diseño} & \textbf{Cómo es} & \textbf{A favor y en contra} \\
+  \midrule
+  \endfirsthead
+  \bottomrule
+  \endlastfoot
+  Una columna por idioma & \texttt{nombre\_es}, \texttt{nombre\_en}\ldots{} en la misma tabla. & Muy sencillo, pero cada idioma nuevo obliga a cambiar todas las tablas. \\
+  Una tabla de textos por tabla & \texttt{maquinas} guarda lo que no depende del idioma; \texttt{maquina\_textos} una fila por máquina e idioma. & Un idioma nuevo son filas, no columnas. Una consulta más larga (un \texttt{JOIN}). \textbf{Elegido.} \\
+  Una tabla de traducciones para todo & Una sola tabla con (tabla, fila, campo, idioma, texto). & Muy flexible, pero las consultas son difíciles y no se pueden usar claves ajenas. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Nuestro diseño.} La tabla \texttt{idiomas} guarda los idiomas (código ISO de dos letras). Las tablas con textos que ve el público (máquinas, características, servicios y trabajos) tienen su tabla \texttt{\ldots\_textos} con clave primaria \emph{(fila, idioma)}. Lo que no depende del idioma (precios, fechas, estados, fotos) se queda en la tabla principal, una sola vez. Cada usuario guarda su idioma preferido en \texttt{usuarios.idioma}.
+
+\textbf{Si falta una traducción, sale el español.} La consulta une siempre el texto en español y, \emph{si existe}, el del idioma pedido, y se queda con el primero que no esté vacío (\cref{lst:sp7-idioma}). Así se puede publicar una máquina antes de traducirla.
+
+\begin{lstlisting}[language=SQL,caption={Nombre de cada máquina en el idioma de la página (\texttt{web/php/catalogo.php}).},label=lst:sp7-idioma]
+SELECT m.id, COALESCE(t.nombre, es.nombre) AS nombre,
+       m.precio_venta, m.precio_alquiler_dia
+  FROM maquinas m
+  JOIN maquina_textos es     ON es.maquina_id = m.id AND es.idioma = 'es'
+  LEFT JOIN maquina_textos t ON t.maquina_id  = m.id AND t.idioma  = ?
+ WHERE m.estado_publicacion = 'publicada'
+\end{lstlisting}
+
+Los textos de la interfaz (menús, botones, avisos de los formularios) no están en la base de datos sino en un diccionario de PHP por idioma (\nolinkurl{web/php/idiomas/en.php}): son del programa, no del negocio, y cambian con él. Todas las tablas usan \texttt{utf8mb4}, que admite cualquier alfabeto.
+
+% ---------------------------------------------------------------
+\section{Comunicar la capa lógica con la base de datos: PDO}
+\label{sec:sp7-pdo}
+
+PHP tiene dos formas de hablar con MariaDB: \texttt{mysqli} (solo MySQL y MariaDB) y \textbf{PDO} (\emph{PHP Data Objects}), la misma forma para cualquier base de datos. Usamos PDO: si un día se cambiara a PostgreSQL, el código casi no cambia.
+
+\textbf{La «sesión» con la base de datos.} La conexión se abre la primera vez que una página la necesita y se reutiliza durante esa petición (\cref{lst:sp7-pdo}). Los datos de conexión no están en el código: salen de \nolinkurl{php/config.php} y, en el hosting, de \nolinkurl{config.local.php}, que no se sube a git.
+
+\begin{lstlisting}[language=PHP,caption={Apertura de la conexión (\texttt{web/php/bd.php}, resumido).},label=lst:sp7-pdo]
+$pdo = new PDO("mysql:host=$servidor;dbname=$nombre;charset=utf8mb4",
+               $usuario, $clave, [
+  PDO::ATTR_ERRMODE          => PDO::ERRMODE_EXCEPTION, // un fallo de SQL se ve
+  PDO::ATTR_EMULATE_PREPARES => false,  // los ? los resuelve la base de datos
+]);
+\end{lstlisting}
+
+\textbf{Consultas preparadas.} Toda consulta con datos del usuario lleva huecos \texttt{?} y los valores van aparte: \texttt{consultar('SELECT \ldots{} WHERE id = ?', [\$id])}. La base de datos recibe por un lado la orden y por otro los datos, así que un dato nunca se puede ejecutar como orden (inyección SQL). Ninguna consulta de la web pega un dato del usuario dentro del texto del SQL.
+
+\textbf{Transacciones.} \texttt{en\_transaccion()} agrupa varias órdenes: o se hacen todas o ninguna. Se usa al registrar una venta (\cref{sec:sp7-venta}), al dar de alta un cliente (filas en \texttt{usuarios} y \texttt{clientes}) y al guardar una máquina con sus textos, características y fotos.
+
+\textbf{Sesión del usuario.} Es otra cosa distinta de la conexión: la sesión de PHP (\texttt{\$\_SESSION}) recuerda entre páginas quién ha entrado, su rol, su idioma y su cesta. La conexión a la base de datos dura una petición; la sesión, hasta que el usuario sale o pasan dos horas sin actividad.
+
+% ---------------------------------------------------------------
+\section{El carrito de la compra}
+\label{sec:sp7-carrito}
+
+\subsection{Dónde se guarda y qué se guarda}
+
+La cesta vive en la \textbf{sesión}, no en la base de datos: se puede llenar sin tener cuenta, no se pierde al entrar o salir y no llena la base de datos de cestas abandonadas. Solo pasa a la base de datos cuando se \emph{envía}, como solicitud de presupuesto o como compra.
+
+De cada artículo se guarda \textbf{lo elegido, nunca el precio}: «máquina 7, alquiler, del 15 al 19 de diciembre». El precio se calcula cada vez que se enseña la cesta, con los precios de la base de datos. Así nadie puede cambiar un precio desde el navegador, y si una máquina deja de estar publicada desaparece sola de la cesta.
+
+\filasazules
+\begin{longtable}{L{4.2cm}L{10.8cm}}
+  \caption{Precio de cada tipo de artículo.\label{tab:sp7-precios}}\\
+  \toprule
+  \rowcolor{white}\textbf{Artículo} & \textbf{Precio} \\
+  \midrule
+  \endfirsthead
+  \bottomrule
+  \endlastfoot
+  Máquina, compra & Precio de venta. \\
+  Máquina, alquiler & Precio por día por los días, contando el primero y el último. \\
+  Elevación con operador & Tarifa por día, con operador o sin él, por los días. \\
+  Máquina «a consultar», transporte, reparación y montaje & Sin precio: se cierra en el presupuesto. \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Regla del carrito} (SP4): si todas las líneas tienen precio, se puede comprar o pedir presupuesto; si alguna no lo tiene, solo pedir presupuesto.
+
+\subsection{Protocolo}
+
+\begin{enumerate}
+  \item \textbf{Añadir}: la ficha envía qué artículo es y las opciones. El servidor comprueba el \emph{token} (contra CSRF), que el artículo esté publicado, que la opción exista (no se puede alquilar una máquina que solo se vende) y las fechas, y lo apunta en la sesión.
+  \item \textbf{Quitar}: cada línea tiene una clave al azar; se quita por clave, no por posición, para no quitar otra si la cesta cambió en otra pestaña.
+  \item \textbf{Solicitar presupuesto}: pide cuenta; crea en una transacción una fila en \texttt{datos} (tipo presupuesto), otra en \texttt{presupuestos} y una en \texttt{datos\_items} por línea. Hermagas la responde en el panel y el cliente la acepta, la rechaza o pide otra en su área; aceptada, la paga con el mismo pago de la compra.
+  \item \textbf{Comprar}: Entrega, Datos y Pago (\cref{sec:sp7-pago}). No hace falta cuenta.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{El pago}
+\label{sec:sp7-pago}
+
+\subsection{Medios de pago habituales}
+
+\filasazules
+\begin{longtable}{L{2.6cm}L{6.2cm}L{6.2cm}}
+  \caption{Medios de pago para una tienda en línea en España.\label{tab:sp7-medios}}\\
+  \toprule
+  \rowcolor{white}\textbf{Medio} & \textbf{Cómo se integra} & \textbf{Para Hermagas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Medio} & \textbf{Cómo se integra} & \textbf{Para Hermagas} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Tarjeta & TPV virtual del banco. En España casi todos los bancos usan la pasarela de \textbf{Redsys}. También Stripe, Adyen y otros. & \textbf{Imprescindible} (lo pide el enunciado). Es la que programamos. \\
+  Bizum & A través del mismo TPV virtual de Redsys, si el banco lo activa para el comercio. & Muy conocido en España; recomendable como segunda opción para importes pequeños (alquileres cortos). \\
+  PayPal & Botón de PayPal; el cliente paga con su cuenta. & Comisión más alta que la tarjeta; útil para clientes de fuera. \\
+  Transferencia & Se dan los datos de la cuenta y el pedido queda pendiente hasta que llega el dinero. & Sin comisión y habitual entre empresas para importes altos (venta de una máquina). Hay que comprobar los ingresos a mano. \\
+  Financiación & Pago aplazado o \emph{renting} con una financiera. & Interesante para máquinas caras; queda fuera del alcance de esta web. \\
+\end{longtable}
+\finfilasazules
+
+Según el Banco de España (noviembre de 2025), la tarjeta es el segundo medio de pago principal en comercios físicos (\qty{27}{\percent} de la población) y Bizum ya es el habitual entre particulares para el \qty{37}{\percent}. En compras por internet la tarjeta es la más usada, y Bizum y PayPal crecen detrás de ella.
+
+\subsection{Cómo funciona una pasarela real: Redsys por redirección}
+
+\begin{enumerate}
+  \item La tienda prepara un formulario con tres campos: \texttt{Ds\_MerchantParameters} (en JSON y codificado en Base64: importe en céntimos, número de pedido, código de comercio, terminal, moneda y las direcciones de vuelta y de notificación), \texttt{Ds\_SignatureVersion} (\texttt{HMAC\_SHA256\_V1}) y \texttt{Ds\_Signature}, la firma HMAC-SHA256 de los parámetros con la clave secreta que el banco da al comercio.
+  \item El navegador del cliente lleva ese formulario a Redsys. Redsys comprueba la firma: así sabe que el importe no se ha cambiado por el camino.
+  \item El cliente escribe la tarjeta \emph{en la página de Redsys}, nunca en la de la tienda, y su banco le pide confirmarlo (3-D Secure).
+  \item Redsys avisa a la tienda \textbf{de servidor a servidor} (notificación en línea) con el resultado firmado. Ese aviso es el que vale para dar el pedido por pagado.
+  \item El navegador vuelve a la dirección de «correcto» o de «error» de la tienda, que enseña el resultado.
+\end{enumerate}
+
+\subsection{Nuestra pasarela simulada}
+
+No hay un comercio real con el que contratar un TPV, así que el grupo decidió (23/11/2026) programar una \textbf{pasarela simulada} que hace de banco y sigue el mismo protocolo (\cref{fig:sp7-pago}):
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      actor/.style={draw=ualazul, fill=ualazul!10, rounded corners=2pt, minimum width=3.4cm, minimum height=0.75cm, font=\small\bfseries},
+      paso/.style={-latex, thick, ualazul},
+      txt/.style={above, inner sep=2pt, font=\footnotesize}]
+    \node[actor] (n) at (0,0)    {Navegador};
+    \node[actor] (t) at (6.3,0)  {Tienda (PHP)};
+    \node[actor] (p) at (12.6,0)   {Pasarela};
+    \node[actor] (b) at (6.3,-9.6) {Base de datos};
+    \foreach \x in {0,6.3,12.6} \draw[gray!50, dashed] (\x,-0.45) -- (\x,-9.1);
+    \draw[paso] (0,-1.1) -- node[txt]{1. Datos de entrega y facturación} (6.3,-1.1);
+    \draw[paso] (6.3,-2.2) -- node[txt, text width=5.6cm, align=center]{2. Importe calculado en el servidor; referencia y pago en la sesión} (0,-2.2);
+    \draw[paso] (0,-3.2) -- node[txt]{3. Va a la pasarela con la referencia} (12.6,-3.2);
+    \draw[paso] (12.6,-4.2) -- node[txt]{4. Pide la tarjeta} (0,-4.2);
+    \draw[paso] (0,-5.2) -- node[txt]{5. Titular, número, caducidad y CVV} (12.6,-5.2);
+    \draw[paso] (12.6,-6.2) -- node[txt]{6. Vuelve con el resultado, las 4 últimas cifras y la firma HMAC-SHA256} (0,-6.2);
+    \draw[paso] (0,-7.2) -- node[txt]{7. Entrega la respuesta} (6.3,-7.2);
+    \draw[paso] (6.3,-7.6) -- node[right, font=\footnotesize, text width=6cm, align=left, xshift=3pt]{8. Firma y referencia correctas: guarda pedido, artículos, alquileres y pago en una transacción} (6.3,-9.15);
+  \end{tikzpicture}
+  \caption{Pago con la pasarela simulada.}\label{fig:sp7-pago}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{El importe lo pone el servidor.} \texttt{preparar\_pago()} lo calcula con los precios de la base de datos y lo guarda en la sesión con una referencia única (\texttt{HG} + fecha + código al azar). El navegador nunca manda un importe.
+  \item \textbf{La pasarela} comprueba el número con el algoritmo de Luhn (la última cifra de toda tarjeta es de control) y que la caducidad no haya pasado. Tarjetas de prueba: \texttt{4548 8120 4940 0004} se acepta y \texttt{4000 0000 0000 0002} se deniega. También se puede cancelar.
+  \item \textbf{La respuesta va firmada} con HMAC-SHA256 y una clave que solo conocen la tienda y la pasarela, como en Redsys. Si alguien cambia «denegado» por «aceptado» en la dirección, la firma no cuadra y se rechaza.
+  \item \textbf{Un pago solo se registra una vez}: la referencia tiene que ser la de su sesión y se borra al usarla. Recargar la página no crea otro pedido.
+  \item \textbf{De la tarjeta solo se guardan las cuatro últimas cifras}, nunca el número entero ni el CVV.
+\end{itemize}
+
+\subsection{Anotación de la venta}
+\label{sec:sp7-venta}
+
+Si el pago se acepta, \texttt{registrar\_venta()} (\nolinkurl{php/compra.php}) guarda en \textbf{una sola transacción}:
+
+\begin{enumerate}
+  \item Una fila en \texttt{datos} (tipo pedido, estado pagado, importe y datos de entrega) y otra en \texttt{pedidos} (origen compra o presupuesto, NIF o CIF, dirección de facturación, referencia y fecha del pago).
+  \item Los artículos en \texttt{datos\_items}: los de la cesta, o copiados del presupuesto, que pasa a «aceptado».
+  \item Una fila en \texttt{alquileres} (estado reservado) por cada máquina alquilada, para que Hermagas lleve su seguimiento.
+  \item El pago en \texttt{pagos} (aceptado, importe, referencia, cuatro últimas cifras).
+\end{enumerate}
+
+Si se deniega, solo se guarda el intento en \texttt{pagos} con el motivo. Después se vacía la cesta y se enseña el número de pedido, que el cliente ve en «Mis pedidos» con su seguimiento.
+
+% ---------------------------------------------------------------
+\section{Reordenar los productos sin consultar la base de datos}
+\label{sec:sp7-reordenar}
+
+El catálogo recibe \textbf{todas} las máquinas publicadas de una vez, en una lista de JavaScript que genera PHP (\nolinkurl{js/maquinas.php}). A partir de ahí, filtrar (venta o alquiler, tipo, nueva o de segunda mano, texto buscado) y ordenar (más recientes, precio de menor a mayor o de mayor a menor, nombre) lo hace el navegador con \texttt{Array.sort()}, sin volver a preguntar al servidor (\cref{lst:sp7-ordenar}). El cambio es inmediato.
+
+\begin{lstlisting}[language=JavaScript,caption={Criterios de orden del catálogo (\texttt{web/js/catalogo.js}).},label=lst:sp7-ordenar]
+const criterios = {
+  recientes: (a, b) => b.creado_en.localeCompare(a.creado_en),
+  'precio-menor': porPrecio(1),    // las "a consultar", al final
+  'precio-mayor': porPrecio(-1),
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true })
+};
+return resultado.sort(criterios[estado.orden]);
+\end{lstlisting}
+
+Es la mejor opción con un catálogo pequeño (decenas de máquinas). Con miles, habría que paginar y ordenar en la base de datos (\texttt{ORDER BY} con \texttt{LIMIT}).
+
+% ---------------------------------------------------------------
+\section{La capa lógica: qué hace la web con la base de datos}
+\label{sec:sp7-logica}
+
+\filasazules
+\begin{longtable}{L{4.6cm}L{6.2cm}L{4.2cm}}
+  \caption{Objetivos del enunciado y requisitos del cliente programados.\label{tab:sp7-logica}}\\
+  \toprule
+  \rowcolor{white}\textbf{Qué} & \textbf{Cómo} & \textbf{Ficheros} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{white}\textbf{Qué} & \textbf{Cómo} & \textbf{Ficheros} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Guardar usuarios y perfiles; distinguirlos al entrar & Alta de clientes con contraseña cifrada (\emph{bcrypt}); al entrar, la sesión guarda el rol y cada página comprueba que se tiene. & \nolinkurl{php/usuarios.php}, \nolinkurl{acceso.php} \\
+  Dar de alta productos & Altas de máquinas (con fotos), servicios, trabajos, clientes y alquileres desde el panel. & \nolinkurl{php/panel.php}, \nolinkurl{admin/} \\
+  Recuperar para editar y volver a guardar & En «Editar\ldots» se elige el registro y el formulario se rellena por \textbf{AJAX}: \texttt{fetch} a \nolinkurl{admin/api.php}, que responde en \textbf{JSON}. & \nolinkurl{admin/api.php}, \nolinkurl{js/panel.js} \\
+  Borrar & En «Editar\ldots», con casilla de confirmación. Si el registro se usa en un pedido, la base de datos lo impide y se avisa. Los pedidos no se borran: cambian de estado. & \nolinkurl{php/panel-formularios.php} \\
+  Listados con criterios & Catálogo, trabajos, clientes, presupuestos, pedidos y alquileres, con filtros y buscador. & \nolinkurl{admin/*.php} \\
+  Presupuestos & El cliente pide; Hermagas responde con importe y validez; el cliente acepta, rechaza o pide otro; la conversación queda guardada. & \nolinkurl{php/cliente.php}, \nolinkurl{admin/presupuestos-responder.php} \\
+  Compra y pago & \Cref{sec:sp7-carrito,sec:sp7-pago}. & \nolinkurl{php/compra.php}, \nolinkurl{pasarela/} \\
+  Área del cliente & Sus presupuestos, sus pedidos con el seguimiento, y Mi cuenta (datos y contraseña). Cada consulta va filtrada por el cliente de la sesión: no se ven los de otro cambiando el número de la dirección. & \nolinkurl{cliente/} \\
+  Contacto & El formulario se guarda y el Administrador lo lee en la portada del panel. & \nolinkurl{contacto.php} \\
+  Web en dos idiomas & Selector ES/EN; textos de la base de datos con su traducción. & \nolinkurl{php/idiomas/} \\
+\end{longtable}
+\finfilasazules
+
+\textbf{Filtros de entrada.} Todos los formularios se comprueban dos veces con los mismos filtros: en el navegador, para avisar al momento con un mensaje que dice cómo corregirlo, y en el servidor, que es el que manda, porque lo del navegador se puede saltar.
+
+\textbf{Pruebas.} Cada camino se probó contra XAMPP con peticiones automáticas antes de darlo por bueno: altas, cambios y borrados de cada tabla; una foto falsa (un texto con extensión \texttt{.jpg}, rechazada); borrar una máquina que está en un pedido (bloqueado); la API sin haber entrado (error \num{403}); compra con datos erróneos, con tarjeta denegada, con la firma cambiada (rechazada) y correcta, y recargando al final (no se duplica); abrir el presupuesto de otro cliente (no se ve); aceptar, pagar un presupuesto y cambiar la contraseña.
+
+% ---------------------------------------------------------------
+\section{Puntos fuertes y débiles de nuestra solución}
+\label{sec:sp7-fuertes-debiles}
+
+\textbf{Puntos fuertes.}
+\begin{itemize}
+  \item La base de datos vigila las reglas importantes (claves ajenas, \texttt{CHECK}, \texttt{UNIQUE}) y las operaciones de varias tablas van en transacciones: no puede quedar un pedido sin artículos ni un pago sin pedido.
+  \item Ningún precio viene del navegador: la cesta y el pago calculan siempre con la base de datos, y el resultado del pago va firmado.
+  \item Todas las consultas son preparadas: la web no es vulnerable a inyección SQL.
+  \item El diseño multiidioma admite un idioma nuevo sin cambiar ninguna tabla, y si falta una traducción sale el español.
+  \item El catálogo se ordena y se filtra al instante, sin esperar al servidor.
+  \item Lo que no es de la tienda, el banco, está separado y sigue el protocolo de Redsys: cambiar a una pasarela real es cambiar \nolinkurl{pasarela/} por la de Redsys y verificar su firma, no rehacer la compra.
+\end{itemize}
+
+\textbf{Puntos débiles.}
+\begin{itemize}
+  \item La pasarela es simulada: no cobra. Además, damos el pedido por pagado cuando vuelve el navegador; con Redsys real habría que hacerlo con la notificación de servidor a servidor, porque el cliente puede cerrar la ventana antes de volver.
+  \item Solo hay pago con tarjeta: faltan Bizum y transferencia, que encajan con los clientes de Hermagas.
+  \item La web no manda correos (confirmación de pedido, respuesta de presupuesto): el cliente tiene que entrar en su área para enterarse.
+  \item Presupuestos y pedidos comparten la tabla \texttt{datos}: simplifica pasar de uno a otro, pero obliga a reglas \texttt{CHECK} más complicadas.
+  \item Cargar el catálogo entero solo es razonable mientras haya pocas máquinas.
+  \item El transporte se cobra en el presupuesto porque depende de los kilómetros; la web no lo calcula.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Fuentes consultadas}
+\label{sec:sp7-fuentes}
+
+Consultadas entre el 23 de noviembre y el 11 de diciembre de 2026.
+
+\begin{itemize}
+  \item DB-Engines. \emph{DB-Engines Ranking}: \url{https://db-engines.com/en/ranking}. Cifras de julio de 2026 tomadas de HelloGitHub, \emph{July 2026 Database Ranking}: \url{https://hellogithub.com/en/report/db-engines}
+  \item MariaDB Foundation. \emph{About MariaDB Server}: \url{https://mariadb.org/about/}
+  \item The PHP Group. \emph{Manual de PHP: PDO}: \url{https://www.php.net/manual/es/book.pdo.php}
+  \item The PHP Group. \emph{Manual de PHP: sentencias preparadas}: \url{https://www.php.net/manual/es/pdo.prepared-statements.php}
+  \item The PHP Group. \emph{Manual de PHP: hash\_hmac}: \url{https://www.php.net/manual/es/function.hash-hmac.php}
+  \item Redsys. \emph{Manual de integración para conexión por redirección}: \url{https://canales.redsys.es/ayuda/documentacion/Manual%20integracion%20para conexion%20por%20Redireccion.pdf}
+  \item Redsys. \emph{Guía de migración a HMAC SHA256, conexión por redirección}: \url{https://canales.redsys.es/ayuda/documentacion/Guia%20migracion%20a%20HMAC%20SHA256%20-%20conexion%20por%20redireccion.pdf}
+  \item Banco de España. \emph{El efectivo sigue siendo el medio de pago principal en los establecimientos físicos} (nota de prensa, 12/11/2025): \url{https://www.bde.es/f/webbe/GAP/Secciones/SalaPrensa/NotasInformativas/25/presbe2025_110.pdf}
+  \item Stripe. \emph{Métodos de pago en España}: \url{https://stripe.com/es-us/resources/more/payment-methods-in-spain}
+  \item OWASP. \emph{SQL Injection Prevention Cheat Sheet}: \url{https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html}
+\end{itemize}
+
+\end{document}
